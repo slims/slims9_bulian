@@ -95,7 +95,7 @@ if (isset($_POST['saveData']))
         'enable' => true,
         'server' => trim($_POST['server'] ?? ''),
         'server_port' => trim($_POST['serverport'] ?? ''),
-        'auth_enable' => true,
+        'auth_enable' => trim($_POST['authusername'] ?? '') !== '',
         'auth_username' => trim($_POST['authusername'] ?? ''),
         'auth_password' => trim($_POST['authpassword'] ?? ''),
         'from' => trim($_POST['from'] ?? ''),
