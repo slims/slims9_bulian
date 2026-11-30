@@ -5,9 +5,7 @@
  * @File name           : index.php
  */
 
-// installer is disabled once the application is configured, or when it has
-// been locked because the folder could not be removed (config/installer.lock)
-if (file_exists(__DIR__ . '/../config/database.php') || file_exists(__DIR__ . '/../config/installer.lock')) {
+if (file_exists(__DIR__ . '/../config/database.php')) {
     header('Location: ../index.php');
     exit();
 }

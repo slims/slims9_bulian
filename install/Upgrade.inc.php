@@ -3,7 +3,7 @@
 /**
  * @Created by          : Waris Agung Widodo (ido.alit@gmail.com)
  * @Date                : 2020-01-12 08:36
- * @File name           : Upgrade.inc.php
+ * @File name           : Upgrade.inc.revised.php
  */
 
 namespace Install;
@@ -197,14 +197,14 @@ class Upgrade
 (13, 'allow_file_download', 'b:1;'),
 (14, 'session_timeout', 's:4:\"7200\";');";
 
-    $sql['alter'][] = "ALTER TABLE `mst_item_status` ADD `no_loan` SMALLINT( 1 ) NOT NULL DEFAULT '0' AFTER `rules`, ADD INDEX ( no_loan );
-ALTER TABLE `mst_item_status` ADD `skip_stock_take` SMALLINT( 1 ) NOT NULL DEFAULT '0' AFTER `no_loan`, ADD INDEX ( skip_stock_take );
-UPDATE `mst_item_status` SET `no_loan`=1 WHERE `rules` LIKE '%s:1:\"1\";%';
-UPDATE `mst_item_status` SET `skip_stock_take`=1 WHERE `rules` LIKE '%s:1:\"2\";%';";
+    $sql['alter'][] = "ALTER TABLE `mst_item_status` ADD `no_loan` SMALLINT(1) NOT NULL DEFAULT '0' AFTER `rules`, ADD INDEX (`no_loan`);";
+    $sql['alter'][] = "ALTER TABLE `mst_item_status` ADD `skip_stock_take` SMALLINT(1) NOT NULL DEFAULT '0' AFTER `no_loan`, ADD INDEX (`skip_stock_take`);";
+    $sql['update'][] = "UPDATE `mst_item_status` SET `no_loan` = 1 WHERE `rules` LIKE '%s:1:\"1\";%';";
+    $sql['update'][] = "UPDATE `mst_item_status` SET `skip_stock_take` = 1 WHERE `rules` LIKE '%s:1:\"2\";%';";
 
     $sql['alter'][] = "ALTER TABLE `biblio` CHANGE `labels` `labels` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL;";
 
-    return $this->slims->query($sql, ['truncate', 'alter', 'insert'], 9);
+    return $this->slims->query($sql, ['truncate', 'alter', 'update', 'insert'], 9);
   }
 
   /**
@@ -278,13 +278,13 @@ UPDATE `mst_item_status` SET `skip_stock_take`=1 WHERE `rules` LIKE '%s:1:\"2\";
   FULLTEXT `labels` (`labels`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='index table for advance searching technique for SLiMS';";
 
-    $sql['alter'][] = "ALTER TABLE `biblio` CHANGE `publish_year` `publish_year` VARCHAR( 20 ) NULL DEFAULT NULL;";
+    $sql['alter'][] = "ALTER TABLE `biblio` CHANGE `publish_year` `publish_year` VARCHAR(20) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL;";
 
-    $sql['alter'][] = "ALTER TABLE `member` ADD `member_mail_address` varchar(255) collate utf8_unicode_ci default NULL AFTER `member_address`;";
+    $sql['alter'][] = "ALTER TABLE `member` ADD `member_mail_address` varchar(255) CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL AFTER `member_address`;";
 
     $sql['alter'][] = "ALTER TABLE `mst_author` DROP INDEX `author_name`;";
 
-    $sql['alter'][] = "ALTER TABLE `mst_author` ADD `author_year` VARCHAR( 20 ) NULL DEFAULT NULL AFTER `author_name`;";
+    $sql['alter'][] = "ALTER TABLE `mst_author` ADD `author_year` VARCHAR(20) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL AFTER `author_name`;";
 
     $sql['alter'][] = "ALTER TABLE `mst_author` ADD UNIQUE (`author_name` ,`authority_type`);";
 
@@ -297,9 +297,9 @@ UPDATE `mst_item_status` SET `skip_stock_take`=1 WHERE `rules` LIKE '%s:1:\"2\";
     $sql['alter'][] = "ALTER TABLE `content` ADD UNIQUE (`content_path`);";
 
     $sql['create'][] = "CREATE TABLE IF NOT EXISTS `member_custom` (
-`member_id` VARCHAR(20) NOT NULL ,
-PRIMARY KEY ( `member_id` )
-) ENGINE = MYISAM COMMENT = 'one to one relation with real member table';";
+  `member_id` varchar(20) COLLATE utf8_unicode_ci NOT NULL,
+  PRIMARY KEY (`member_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='one to one relation with real member table';";
 
     $sql['alter'][] = "ALTER TABLE `content` ADD `content_ownpage` ENUM( '1', '2' ) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT '1';";
 
@@ -325,7 +325,7 @@ PRIMARY KEY ( `member_id` )
   function upgrade_role_14()
   {
     $sql['alter'][] = "ALTER TABLE  `mst_topic` ADD  `classification` VARCHAR( 50 ) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL COMMENT  'Classification Code' AFTER  `auth_list` ;";
-    $sql['alter'][] = "ALTER TABLE `biblio` ADD `sor` VARCHAR( 200 ) COLLATE utf8_unicode_ci NULL AFTER `title` ;";
+    $sql['alter'][] = "ALTER TABLE `biblio` ADD `sor` VARCHAR(200) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `title`;";
     $sql['insert'][] = "INSERT INTO `setting` (`setting_id`, `setting_name`, `setting_value`) VALUES (NULL , 'ignore_holidays_fine_calc', 'b:0;');";
 
     return $this->slims->query($sql, ['alter', 'insert'], 14);
@@ -362,10 +362,10 @@ VALUES (18, 'barcode_print_settings', 'a:12:{s:19:\"barcode_page_margin\";d:0.20
     $sql['update'][] = "UPDATE `content` SET `content_desc`='<div class=\"container admin_home\">\r\n<div class=\"row\">\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>Bibliography</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon biblioIcon notAJAX\" href=\"index.php?mod=bibliography\"></a></div>\r\n<div class=\"col-sm-8\">The Bibliography module lets you manage your library bibliographical data. It also include collection items management to manage a copies of your library collection so it can be used in library circulation.</div>\r\n</div>\r\n</div>\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>Circulation</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon circulationIcon notAJAX\" href=\"index.php?mod=circulation\"></a></div>\r\n<div class=\"col-sm-8\">The Circulation module is used for doing library circulation transaction such as collection loans and return. In this module you can also create loan rules that will be used in loan transaction proccess.</div>\r\n</div>\r\n</div>\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>Membership</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon memberIcon notAJAX\" href=\"index.php?mod=membership\"></a></div>\r\n<div class=\"col-sm-8\">The Membership module lets you manage library members such adding, updating and also removing. You can also manage membership type in this module.</div>\r\n</div>\r\n</div>\r\n</div>\r\n<div class=\"row\">\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>Stock Take</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon stockTakeIcon notAJAX\" href=\"index.php?mod=stock_take\"></a></div>\r\n<div class=\"col-sm-8\">The Stock Take module is the easy way to do Stock Opname for your library collections. Follow several steps that ease your pain in Stock Opname proccess.</div>\r\n</div>\r\n</div>\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>Serial Control</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon serialIcon notAJAX\" href=\"index.php?mod=serial_control\"></a></div>\r\n<div class=\"col-sm-8\">Serial Control module help you manage library''s serial publication subscription. You can track issues for each subscription.</div>\r\n</div>\r\n</div>\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>Reporting</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon reportIcon notAJAX\" href=\"index.php?mod=reporting\"></a></div>\r\n<div class=\"col-sm-8\">Reporting lets you view various type of reports regardings membership data, circulation data and bibliographic data. All compiled on-the-fly from current library database.</div>\r\n</div>\r\n</div>\r\n</div>\r\n<div class=\"row\">\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>Master File</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon masterFileIcon notAJAX\" href=\"index.php?mod=master_file\"></a></div>\r\n<div class=\"col-sm-8\">The Master File modules lets you manage referential data that will be used by another modules. It include Authority File management such as Authority, Subject/Topic List, GMD and other data.</div>\r\n</div>\r\n</div>\r\n<div class=\"col-xs-6 col-md-4\">\r\n<h3>System</h3>\r\n<div class=\"row\">\r\n<div class=\"col-sm-2\"><a class=\"icon systemIcon notAJAX\" href=\"index.php?mod=system\"></a></div>\r\n<div class=\"col-sm-8\">The System module is used to configure application globally, manage index, manage librarian, and also backup database.</div>\r\n</div>\r\n</div>\r\n</div>\r\n</div>'
   WHERE `content_path`='adminhome';";
 
-    $sql['alter'][] = "ALTER TABLE `user` ADD `email` VARCHAR( 200 ) NULL DEFAULT NULL AFTER `passwd` ,
-ADD `user_type` SMALLINT( 2 ) NULL DEFAULT NULL AFTER `email` ,
-ADD `user_image` VARCHAR( 250 ) NULL DEFAULT NULL AFTER `user_type` ,
-ADD `social_media` TEXT NULL AFTER `user_image`;";
+    $sql['alter'][] = "ALTER TABLE `user` ADD `email` VARCHAR(200) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL AFTER `passwd`,
+ADD `user_type` SMALLINT(2) NULL DEFAULT NULL AFTER `email`,
+ADD `user_image` VARCHAR(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL AFTER `user_type`,
+ADD `social_media` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `user_image`;";
 
     return $this->slims->query($sql, ['create', 'alter', 'insert', 'update'], 15);
   }
@@ -385,8 +385,8 @@ ADD `social_media` TEXT NULL AFTER `user_image`;";
   ADD `carrier_type_id` INT NULL DEFAULT NULL AFTER `media_type_id`,
   ADD INDEX (`content_type_id`, `media_type_id`, `carrier_type_id`) ;";
 
-    $sql['alter'][] = "ALTER TABLE `search_biblio` ADD `content_type` VARCHAR(100) NULL DEFAULT NULL AFTER `image`, ADD `media_type` VARCHAR(100) NULL DEFAULT NULL AFTER `content_type`,
-  ADD `carrier_type` VARCHAR(100) NULL DEFAULT NULL AFTER `media_type`, ADD INDEX (`content_type`, `media_type`, `carrier_type`);";
+    $sql['alter'][] = "ALTER TABLE `search_biblio` ADD `content_type` VARCHAR(100) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL AFTER `image`, ADD `media_type` VARCHAR(100) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL AFTER `content_type`,
+  ADD `carrier_type` VARCHAR(100) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL AFTER `media_type`, ADD INDEX (`content_type`, `media_type`, `carrier_type`);";
 
     $sql['alter'][] = "ALTER TABLE `user` CHANGE `passwd` `passwd` VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL;";
     $sql['alter'][] = "ALTER TABLE `member` CHANGE `mpasswd` `mpasswd` VARCHAR(64) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL;";
@@ -586,7 +586,7 @@ ADD `social_media` TEXT NULL AFTER `user_image`;";
 `vocabolary_id` int(11) NOT NULL,
   `rt_id` varchar(11) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `related_topic_id` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL
-) ENGINE=MyISAM  DEFAULT CHARSET=latin1 AUTO_INCREMENT=43 ;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=43;";
 
 
     $sql['insert'][] = "INSERT IGNORE INTO `setting` (`setting_name`, `setting_value`) VALUES
@@ -669,20 +669,20 @@ ADD INDEX (  `uid` ) ;";
     $sql['alter'][] = "ALTER TABLE  `item` ADD  `uid` INT( 11 ) NULL DEFAULT NULL ,
 ADD INDEX (  `uid` ) ;";
 
-    $sql['create'][] = "CREATE TABLE `mst_servers` (
+    $sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_servers` (
   `server_id` int(11) NOT NULL,
   `name` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
-  `uri` text COLLATE utf8_unicode_ci NOT NULL, 
+  `uri` text COLLATE utf8_unicode_ci NOT NULL,
   `server_type` tinyint(1) NOT NULL DEFAULT '1' COMMENT '1 - p2p server; 2 - z3950; 3 - z3950  SRU',
   `input_date` datetime NOT NULL,
   `last_update` datetime DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
     $sql['alter'][] = "ALTER TABLE `mst_servers` ADD PRIMARY KEY (`server_id`);";
 
     $sql['alter'][] = "ALTER TABLE `mst_servers` MODIFY `server_id` int(11) NOT NULL AUTO_INCREMENT;";
 
-    $sql['alter'][] = "ALTER TABLE `mst_voc_ctrl` ADD `scope` TEXT NULL DEFAULT NULL; ";
+    $sql['alter'][] = "ALTER TABLE `mst_voc_ctrl` ADD `scope` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL;";
 
     return $this->slims->query($sql, ['create', 'alter'], 18);
   }
@@ -698,13 +698,13 @@ ADD INDEX (  `uid` ) ;";
   `biblio_log_id` int(11) NOT NULL AUTO_INCREMENT,
   `biblio_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
-  `realname` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `ip` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `action` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `affectedrow` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `rawdata` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `additional_information` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `realname` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
+  `title` text COLLATE utf8_unicode_ci NOT NULL,
+  `ip` varchar(200) COLLATE utf8_unicode_ci NOT NULL,
+  `action` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
+  `affectedrow` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
+  `rawdata` text COLLATE utf8_unicode_ci NOT NULL,
+  `additional_information` text COLLATE utf8_unicode_ci NOT NULL,
   `date` datetime NOT NULL,
   PRIMARY KEY (`biblio_log_id`),
   KEY `realname` (`realname`),
@@ -717,7 +717,7 @@ ADD INDEX (  `uid` ) ;";
   FULLTEXT KEY `title` (`title`),
   FULLTEXT KEY `rawdata` (`rawdata`),
   FULLTEXT KEY `additional_information` (`additional_information`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=1 ;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1;";
 
     $sql['alter'][] = "ALTER TABLE  `loan` ADD  `input_date` DATETIME NULL DEFAULT NULL ,
 ADD  `last_update` DATETIME NULL DEFAULT NULL ,
@@ -784,7 +784,7 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
         `member_name`,
         `member_type_name`
         )
-    (SELECT l.loan_id,
+    SELECT l.loan_id,
         l.item_code,
         b.biblio_id,
         l.member_id,
@@ -794,25 +794,27 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
         l.is_lent,
         l.is_return,
         l.return_date,
-        IF(day(l.input_date) IS NULL,NULL, l.input_date),
-        IF(day(l.last_update) IS NULL,NULL, l.last_update),
+        IF(DAY(l.input_date) IS NULL, NULL, l.input_date),
+        IF(DAY(l.last_update) IS NULL, NULL, l.last_update),
         b.title,
-        IF(i.call_number IS NULL,b.call_number,i.call_number),
+        IF(i.call_number IS NULL, b.call_number, i.call_number),
         b.classification,
         g.gmd_name,
         ml.language_name,
         mlc.location_name,
         mct.coll_type_name,
         m.member_name,
-        mmt.member_type_name 
-    FROM loan l LEFT JOIN item i ON i.item_code=l.item_code
-    LEFT JOIN biblio b ON b.biblio_id=i.biblio_id
-    LEFT JOIN mst_gmd g ON g.gmd_id=b.gmd_id
-    LEFT JOIN mst_language ml ON ml.language_id=b.language_id 
-    LEFT JOIN mst_location mlc ON mlc.location_id=i.location_id
-    LEFT JOIN member m ON m.member_id=l.member_id
-    LEFT JOIN mst_coll_type mct ON mct.coll_type_id=i.coll_type_id
-    LEFT JOIN mst_member_type mmt ON mmt.member_type_id=m.member_type_id WHERE m.member_id IS NOT NULL AND b.biblio_id IS NOT NULL);";
+        mmt.member_type_name
+    FROM `loan` l
+    LEFT JOIN `item` i ON i.item_code=l.item_code
+    LEFT JOIN `biblio` b ON b.biblio_id=i.biblio_id
+    LEFT JOIN `mst_gmd` g ON g.gmd_id=b.gmd_id
+    LEFT JOIN `mst_language` ml ON ml.language_id=b.language_id
+    LEFT JOIN `mst_location` mlc ON mlc.location_id=i.location_id
+    LEFT JOIN `member` m ON m.member_id=l.member_id
+    LEFT JOIN `mst_coll_type` mct ON mct.coll_type_id=i.coll_type_id
+    LEFT JOIN `mst_member_type` mmt ON mmt.member_type_id=m.member_type_id
+    WHERE m.member_id IS NOT NULL AND b.biblio_id IS NOT NULL;";
 
     $error = $this->slims->query($sql, ['create', 'insert'], 20);
 
@@ -860,8 +862,8 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
      language_name=(SELECT l.language_name FROM biblio b LEFT JOIN item i ON i.biblio_id=b.biblio_id LEFT JOIN mst_language l ON b.language_id=l.language_id WHERE i.item_code=NEW.item_code),
      location_name=(SELECT ml.location_name FROM item i LEFT JOIN mst_location ml ON i.location_id=ml.location_id WHERE i.item_code=NEW.item_code),
      collection_type_name=(SELECT mct.coll_type_name FROM mst_coll_type mct LEFT JOIN item i ON i.coll_type_id=mct.coll_type_id WHERE i.item_code=NEW.item_code),
-     member_name=(SELECT m.member_name FROM member m WHERE m.member_id=NEW.member_id),
-     member_type_name=(SELECT mmt.member_type_name FROM mst_member_type mmt LEFT JOIN member m ON m.member_type_id=mmt.member_type_id WHERE m.member_id=NEW.member_id);";
+     member_name=(SELECT m.member_name FROM `member` m WHERE m.member_id=NEW.member_id),
+     member_type_name=(SELECT mmt.member_type_name FROM `mst_member_type` mmt LEFT JOIN `member` m ON m.member_type_id=mmt.member_type_id WHERE m.member_id=NEW.member_id);";
 
     // $error_trigger = $this->slims->queryTrigger($query_trigger,20);
     $error = array_merge($error, /*$error_trigger*/);
@@ -894,15 +896,15 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
    */
   function upgrade_role_23()
   {
-    $sql['alter'][] = "ALTER TABLE `user` ADD `forgot` VARCHAR(80) COLLATE 'utf8_unicode_ci' DEFAULT NULL AFTER `groups`;";
+    $sql['alter'][] = "ALTER TABLE `user` ADD `forgot` VARCHAR(80) CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL AFTER `groups`;";
 
-    $sql['alter'][] = "ALTER TABLE `user` ADD `admin_template` text COLLATE 'utf8_unicode_ci' DEFAULT NULL AFTER `forgot`;";
+    $sql['alter'][] = "ALTER TABLE `user` ADD `admin_template` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL AFTER `forgot`;";
 
     $sql['alter'][] = "ALTER TABLE `backup_log` CHANGE `backup_time` `backup_time` datetime NULL AFTER `user_id`;";
 
     $sql['alter'][] = "ALTER TABLE `user` CHANGE `input_date` `input_date` date NULL AFTER `groups`;";
 
-    $sql['alter'][] = "ALTER TABLE `stock_take_item` CHANGE `checked_by` `checked_by` varchar(50) COLLATE 'utf8_unicode_ci' NULL AFTER `status`;";
+    $sql['alter'][] = "ALTER TABLE `stock_take_item` CHANGE `checked_by` `checked_by` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `status`;";
 
     $sql['alter'][] = "ALTER TABLE `biblio_author` ADD INDEX `biblio_id` (`biblio_id`), ADD INDEX `author_id` (`author_id`);";
 
@@ -910,8 +912,7 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
 
     $sql['insert'][] = "INSERT INTO `setting` (`setting_name`, `setting_value`) VALUES ('logo_image', NULL);";
 
-    $sql['create'][] = "
-    CREATE TABLE IF NOT EXISTS `mst_custom_field` (
+    $sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_custom_field` (
       `field_id` int(11) NOT NULL AUTO_INCREMENT,
       `primary_table` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
       `dbfield` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
@@ -929,14 +930,13 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
       UNIQUE KEY `field_id` (`field_id`)
     ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-    $sql['create'][] = "
-    CREATE TABLE IF NOT EXISTS `files_read` (
+    $sql['create'][] = "CREATE TABLE IF NOT EXISTS `files_read` (
       `filelog_id` int(11) NOT NULL AUTO_INCREMENT,
       `file_id` int(11) NOT NULL,
       `date_read` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       `member_id` int(11) DEFAULT NULL,
       `user_id` int(11) DEFAULT NULL,
-      `client_ip` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+      `client_ip` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL,
       PRIMARY KEY (`filelog_id`)
     ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
@@ -960,22 +960,17 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
    */
   function upgrade_role_26()
   {
-    $sql['create'][] = "
-        CREATE TABLE IF NOT EXISTS `plugins` (
-          `id` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
-          `path` text COLLATE utf8mb4_unicode_ci NOT NULL,
+    $sql['create'][] = "CREATE TABLE IF NOT EXISTS `plugins` (
+          `id` varchar(32) COLLATE utf8_unicode_ci NOT NULL,
+          `path` text COLLATE utf8_unicode_ci NOT NULL,
           `created_at` datetime NOT NULL,
           `uid` int(11) NOT NULL
-        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-    $sql['alter'][] = "ALTER TABLE `group_access` ADD `menus` json NULL AFTER `module_id`;";
-
-    $sql['alter'][] = "ALTER TABLE `biblio_attachment` ADD `placement` enum('link','popup','embed') COLLATE 'utf8_unicode_ci' NULL AFTER `file_id`;";
-
-    $sql['alter'][] = "ALTER TABLE `system_log` ADD `sub_module` varchar(50) COLLATE 'utf8_unicode_ci' NULL AFTER `log_location`, ADD `action` varchar(50) COLLATE 'utf8_unicode_ci' NULL AFTER `sub_module`;";
-
-    $sql['alter'][] = "ALTER TABLE `files_read` CHANGE `member_id` `member_id` varchar(20) NULL AFTER `date_read`;";
-
+    $sql['alter'][] = "ALTER TABLE `group_access` ADD `menus` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `module_id`;";
+    $sql['alter'][] = "ALTER TABLE `biblio_attachment` ADD `placement` enum('link','popup','embed') CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `file_id`;";
+    $sql['alter'][] = "ALTER TABLE `system_log` ADD `sub_module` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `log_location`, ADD `action` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `sub_module`;";
+    $sql['alter'][] = "ALTER TABLE `files_read` CHANGE `member_id` `member_id` varchar(20) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `date_read`;";
     $sql['alter'][] = "ALTER TABLE `backup_log` CHANGE `backup_file` `backup_file` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL;";
 
     return $this->slims->query($sql, ['create', 'alter'], 26);
@@ -992,9 +987,9 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
   function upgrade_role_28()
   {
     $sql['alter'][] = "ALTER TABLE `plugins`
-                                ADD `options` json NULL AFTER `path`,
-                                ADD `updated_at` datetime NULL AFTER `created_at`,
-                                ADD `deleted_at` datetime NULL AFTER `updated_at`;";
+      ADD `options` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `path`,
+      ADD `updated_at` datetime NULL AFTER `created_at`,
+      ADD `deleted_at` datetime NULL AFTER `updated_at`;";
     $sql['alter'][] = "ALTER TABLE `plugins` ADD UNIQUE `id` (`id`);";
 
     return $this->slims->query($sql, ['alter'], 28);
@@ -1015,30 +1010,30 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
    */
   function upgrade_role_31()
   {
-    $sql['alter'][] = "ALTER TABLE `files` ADD `file_key` text COLLATE 'utf8_unicode_ci' NULL AFTER `file_desc`;";
+    $sql['alter'][] = "ALTER TABLE `files` ADD `file_key` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `file_desc`;";
     if ($_POST['oldVersion'] ?? 0 > 19) {
       $sql['alter'][] = "ALTER TABLE `biblio` DROP `update_date`;";
     }
-    $sql['alter'][] = "ALTER TABLE `mst_topic` CHANGE `classification` `classification` varchar(50) COLLATE 'utf8_unicode_ci' NULL COMMENT 'Classification Code' AFTER `auth_list`;";
+    $sql['alter'][] = "ALTER TABLE `mst_topic` CHANGE `classification` `classification` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL COMMENT 'Classification Code' AFTER `auth_list`;";
     $sql['alter'][] = "ALTER TABLE `content` ADD `is_draft` smallint(1) NULL DEFAULT '0' AFTER `is_news`, ADD `publish_date` date NULL AFTER `is_draft`;";
 
     $sql['create'][] = "CREATE TABLE IF NOT EXISTS `index_words` (
           `id` bigint NOT NULL AUTO_INCREMENT PRIMARY KEY,
-          `word` varchar(255) COLLATE 'utf8mb4_unicode_ci' NOT NULL,
+          `word` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
           `num_hits` int NOT NULL,
           `doc_hits` int NOT NULL
-        ) ENGINE='MyISAM' COLLATE 'utf8mb4_unicode_ci';";
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
     $sql['create'][] = "CREATE TABLE IF NOT EXISTS `index_documents` (
           `document_id` int(11) NOT NULL,
           `word_id` bigint(20) NOT NULL,
-          `location` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+          `location` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
           `hit_count` int(11) NOT NULL,
           PRIMARY KEY (`document_id`,`word_id`,`location`),
           KEY `document_id` (`document_id`),
           KEY `word_id` (`word_id`),
           KEY `location` (`location`)
-        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
     return $this->slims->query($sql, ['create', 'alter'], 31);
   }
@@ -1052,16 +1047,16 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
    */
   function upgrade_role_33()
   {
-    $sql['alter'][] = 'ALTER TABLE `search_biblio` DROP INDEX `title`, ADD FULLTEXT `title` (`title`, `series_title`)';
+    $sql['alter'][] = 'ALTER TABLE `search_biblio` DROP INDEX `title`, ADD FULLTEXT `title` (`title`, `series_title`);';
     $sql['create'][] = "CREATE TABLE IF NOT EXISTS `biblio_mark` (
-          `id` varchar(32) NOT NULL,
-          `member_id` varchar(20) NOT NULL,
+          `id` varchar(32) COLLATE utf8_unicode_ci NOT NULL,
+          `member_id` varchar(20) COLLATE utf8_unicode_ci NOT NULL,
           `biblio_id` int(11) NOT NULL,
-          `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+          `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
           UNIQUE KEY `id` (`id`),
           KEY `member_id_idx` (`member_id`),
           KEY `biblio_id_idx` (`biblio_id`)
-        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
     return $this->slims->query($sql, ['create', 'alter'], 33);
   }
@@ -1071,28 +1066,28 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
    */
   function upgrade_role_34()
   {
-    $sql['alter'][] = "ALTER TABLE `user` ADD `2fa` text COLLATE 'utf8_unicode_ci' NULL AFTER `passwd`;";
+    $sql['alter'][] = "ALTER TABLE `user` ADD `2fa` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `passwd`;";
     $sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_visitor_room` (
           `id` int(11) NOT NULL AUTO_INCREMENT,
-          `name` varchar(50) NOT NULL,
-          `unique_code` varchar(5) NOT NULL COMMENT 'Code for identification each room',
+          `name` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
+          `unique_code` varchar(5) COLLATE utf8_unicode_ci NOT NULL COMMENT 'Code for identification each room',
           `created_at` datetime DEFAULT NULL,
-          `updated_at`datetime NOT NULL DEFAULT current_timestamp(),
+          `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
           PRIMARY KEY (`id`),
           UNIQUE KEY `unique_code_unq` (`unique_code`),
           KEY `unique_code_idx` (`unique_code`)
-        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
-    $sql['alter'][] = "ALTER TABLE `visitor_count` ADD `room_code` varchar(5) COLLATE 'utf8_unicode_ci' NULL AFTER `institution`;";
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
+    $sql['alter'][] = "ALTER TABLE `visitor_count` ADD `room_code` varchar(5) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `institution`;";
     $sql['alter'][] = "ALTER TABLE `visitor_count` ADD INDEX `room_code` (`room_code`);";
     $sql['create'][] = "CREATE TABLE IF NOT EXISTS `cache` (
-          `name` varchar(64) NOT NULL,
-          `contents` text NOT NULL,
+          `name` varchar(64) COLLATE utf8_unicode_ci NOT NULL,
+          `contents` text COLLATE utf8_unicode_ci NOT NULL,
           `created_at` datetime NOT NULL,
           `updated_at` datetime NOT NULL,
           `expired_at` datetime DEFAULT NULL,
           UNIQUE KEY `name` (`name`)
-        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
-    $sql['update'][] = "UPDATE `mst_item_status` SET `skip_stock_take` = 1 WHERE `item_status_id` IN ('NL','R')";
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
+    $sql['update'][] = "UPDATE `mst_item_status` SET `skip_stock_take` = 1 WHERE `item_status_id` IN ('NL','R');";
 
     return $this->slims->query($sql, ['create', 'alter', 'update'], 34);
   }
@@ -1107,27 +1102,28 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
    */
   function upgrade_role_36()
   {
-    $sql['create'][] = "CREATE TABLE `user_tokens` (
+    $sql['create'][] = "CREATE TABLE IF NOT EXISTS `user_tokens` (
             `id` int NOT NULL AUTO_INCREMENT,
-            `selector` varchar(255) NOT NULL,
-            `hashed_validator` varchar(255) NOT NULL,
+            `selector` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
+            `hashed_validator` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
             `user_id` int NOT NULL,
             `expires_at` datetime NOT NULL,
             `created_at` datetime NOT NULL,
             PRIMARY KEY (`id`)
-        ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
     $sql['create'][] = "CREATE TABLE IF NOT EXISTS `item_custom` (
-          `item_id` INT NOT NULL ,
-          PRIMARY KEY ( `item_id` )
-        ) ENGINE=MyISAM COMMENT = 'one to one relation with real item table';";
+          `item_id` INT NOT NULL,
+          PRIMARY KEY (`item_id`)
+        ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='one to one relation with real item table';";
 
     $sql['alter'][] = "ALTER TABLE `biblio` ADD INDEX `publisher_id` (`publisher_id`);";
-    $sql['alter'][] = "ALTER TABLE `biblio` CHANGE `source` `source` varchar(10) COLLATE 'utf8mb3_unicode_ci' NULL AFTER `language_id`;";
-    $sql['alter'][] = "ALTER TABLE `member` CHANGE `last_login_ip` `last_login_ip` varchar(50) COLLATE 'utf8mb3_unicode_ci' NULL AFTER `last_login`;";
-    $sql['alter'][] = "ALTER TABLE `user` CHANGE `last_login_ip` `last_login_ip` varchar(50) COLLATE 'utf8mb3_unicode_ci' NULL AFTER `last_login`;";
-    $sql['alter'][] = "ALTER IGNORE TABLE mst_voc_ctrl ADD UNIQUE idx_heading(topic_id, related_topic_id);";
-    return $this->slims->query($sql, ['create', 'alter'], 36);
+    $sql['alter'][] = "ALTER TABLE `biblio` CHANGE `source` `source` varchar(10) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `language_id`;";
+    $sql['alter'][] = "ALTER TABLE `member` CHANGE `last_login_ip` `last_login_ip` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `last_login`;";
+    $sql['alter'][] = "ALTER TABLE `user` CHANGE `last_login_ip` `last_login_ip` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL AFTER `last_login`;";
+    $sql['delete'][] = "DELETE t1 FROM `mst_voc_ctrl` t1 INNER JOIN `mst_voc_ctrl` t2 ON t1.`topic_id` = t2.`topic_id` AND t1.`related_topic_id` = t2.`related_topic_id` WHERE t1.`vocabolary_id` > t2.`vocabolary_id`;";
+    $sql['alter'][] = "ALTER TABLE `mst_voc_ctrl` ADD UNIQUE INDEX `idx_heading` (`topic_id`, `related_topic_id`);";
+    return $this->slims->query($sql, ['create', 'delete', 'alter'], 36);
   }
 
   /**
@@ -1144,9 +1140,9 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
     $dbs = $this->slims->getDb();
 
     $dropTriggers = [
-      "DROP TRIGGER IF EXISTS `delete_loan_history`",
-      "DROP TRIGGER IF EXISTS `update_loan_history`",
-      "DROP TRIGGER IF EXISTS `insert_loan_history`"
+      "DROP TRIGGER IF EXISTS `delete_loan_history`;",
+      "DROP TRIGGER IF EXISTS `update_loan_history`;",
+      "DROP TRIGGER IF EXISTS `insert_loan_history`;"
     ];
 
     $error = [];
@@ -1183,12 +1179,11 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
   function upgrade_role_39()
   {
     // Optimize index
-    $sql['alter'][] = "ALTER TABLE `index_words` ADD INDEX `idx_word` (`word`(250));";
+    $sql['alter'][] = "ALTER TABLE `index_words` MODIFY COLUMN `word` VARCHAR(255) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL;";
+    $sql['alter'][] = "ALTER TABLE `index_words` ADD INDEX `idx_word` (`word`(255));";
     $sql['alter'][] = "ALTER TABLE `index_words` ADD INDEX `idx_word_hits` (`word`(245), `num_hits`);";
     $sql['alter'][] = "ALTER TABLE `index_documents` ADD INDEX `idx_word_location` (`word_id`, `location`, `hit_count`);";
     $sql['alter'][] = "ALTER TABLE `index_documents` ADD INDEX `idx_document_id` (`document_id`);";
-    $sql['alter'][] = "ALTER TABLE `index_words` MODIFY COLUMN `word` VARCHAR(255) NOT NULL;";
-
 
     // Analyze index
     $sql['analyze'][] = "ANALYZE TABLE `index_words`;";

@@ -1,8 +1,8 @@
-	<?php
+<?php
 /**
  * @Created by          : Waris Agung Widodo (ido.alit@gmail.com)
  * @Date                : 2020-01-11 21:41
- * @File name           : install.sql.php
+ * @File name           : install.sql.revised.php
  */
 
 $sql = [];
@@ -118,8 +118,7 @@ $sql['insert'][] = 'INSERT INTO `content` (`content_id`, `content_title`, `conte
 (8, \'Model Pengembangan Open Source\', \'<p><!--intro_awal-->Sumber terbuka (Inggris: open source) adalah sistem pengembangan yang tidak dikoordinasi oleh suatu individu / lembaga pusat, tetapi oleh para pelaku yang bekerja sama dengan memanfaatkan kode sumber (source-code) yang tersebar dan tersedia bebas (biasanya menggunakan fasilitas komunikasi internet). Pola pengembangan ini mengambil model ala bazaar, sehingga pola Open Source ini memiliki ciri bagi komunitasnya yaitu adanya dorongan yang bersumber dari budaya memberi.<!--intro_akhir--><br /><br />Pola Open Source lahir karena kebebasan berkarya, tanpa intervensi berpikir dan mengungkapkan apa yang diinginkan dengan menggunakan pengetahuan dan produk yang cocok. Kebebasan menjadi pertimbangan utama ketika dilepas ke publik. Komunitas yang lain mendapat kebebasan untuk belajar, mengutak-ngatik, merevisi ulang, membenarkan ataupun bahkan menyalahkan, tetapi kebebasan ini juga datang bersama dengan tanggung jawab, bukan bebas tanpa tanggung jawab.<br /><br />Pada intinya konsep sumber terbuka adalah membuka "kode sumber" dari sebuah perangkat lunak. Konsep ini terasa aneh pada awalnya dikarenakan kode sumber merupakan kunci dari sebuah perangkat lunak. Dengan diketahui logika yang ada di kode sumber, maka orang lain semestinya dapat membuat perangkat lunak yang sama fungsinya. Sumber terbuka hanya sebatas itu. Artinya, dia tidak harus gratis. Definisi sumber terbuka yang asli adalah seperti tertuang dalam OSD (Open Source Definition)/Definisi sumber terbuka.</p>\r\n<p>Pengembangan Senayan awalnya diinisiasi oleh pengelola Perpustakaan Depdiknas. Tetapi sekarang komunitas pengembang Senayan (Senayan Developer Community) yang lebih banyak mengambil peran dalam mengembangkan Senayan. Beberapa hal dibawah ini merupakan kultur yang dibangun dalam mengembangkan Senayan:<br />1.&nbsp;&nbsp;&nbsp; Meritokrasi. Siapa saja bisa berkontribusi. Mereka yang banyak memberikan kontribusi, akan mendapatkan privilege lebih dibandingkan yang lain.<br />2.&nbsp;&nbsp;&nbsp; Minimal punya concern terhadap pengembangan perpustakaan. Contoh lain: berlatar belakang pendidikan ilmu perpustakaan dan informasi, bekerja di perpustakaan, mengelola perpustakaan, dan lain-lain. Diharapkan dengan kondisi ini, sense of librarianship melekat di tiap developer/pengguna Senayan. Sejauh ini, semua developer senayan merupakan pustakawan atau berlatarbelakang pendidikan kepustakawanan (Information and Librarianship).<br />3.&nbsp;&nbsp;&nbsp; Release early, release often, and listen to your customer. Release early artinya setiap perbaikan dan penambahan fitur, secepat mungkin dirilis ke publik. Diharapkan bugs yang ada, bisa cepat ditemukan oleh komunitas, dilaporkan ke developer, untuk kemudian dirilis perbaikannya. Release often, artinya sesering mungkin memberikan update perbaikan bugs dan penambahan fitur. Ini &ldquo;memaksa&rdquo; developer Senayan untuk terus kreatif menambahkan fitur Senayan. Release often juga membuat pengguna berkeyakinan bahwa Senayan punya sustainability yang baik dan terus aktif dikembangkan. Selain itu, release often juga mempunyai dampak pemasaran. Pengguna dan calon pengguna, selalu diingatkan tentang keberadaan Senayan. Tentunya dengan cara yang elegan, yaitu rilis-rilis Senayan. Sejak dirilis ke publi pertama kali November 2007 sampai Juli 2009 (kurang lebih 20 bulan) telah dirilis 18 rilis resmi Senayan. Listen to your customer. Developer Senayan selalu berusaha mengakomodasi kebutuhan pengguna baik yang masuk melalui report di mailing list, ataupun melalui bugs tracking system. Tentu tidak semua masukan diakomodasi, harus disesuaikan dengan desain dan roadmap pengembangan Senayan.<br />4.&nbsp;&nbsp;&nbsp; Dokumentasi. Developer Senayan meyakini pentingnya dokumentasi yang baik dalam mensukseskan implementasi Senayan dibanyak tempat. Karena itu pengembang Senayan mempunyai tim khusus yang bertanggungjawab yang mengembangkan dokumentasi Senayan agar terus uo-to-date mengikuti rilis terbaru.<br />5.&nbsp;&nbsp;&nbsp; Agar ada percepatan dalam pengembangan dan untuk mengakrabkan antar pengembang Senayan, minimal setahun sekali diadakan Senayan Developers Day yang mengumpulkan para developer Senayan dari berbagai kota, dan melakukan coding bersama-sama.</p>\', \'opensource\', \'2010-08-29 04:05:16\', \'2010-08-29 04:34:04\', \'1\');
 ';
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `files` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `files` (
   `file_id` int(11) NOT NULL auto_increment,
   `file_title` text collate utf8_unicode_ci NOT NULL,
   `file_name` text collate utf8_unicode_ci NOT NULL,
@@ -136,8 +135,7 @@ CREATE TABLE IF NOT EXISTS `files` (
   FULLTEXT KEY `file_dir` (`file_dir`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `fines` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `fines` (
   `fines_id` int(11) NOT NULL auto_increment,
   `fines_date` date NOT NULL,
   `member_id` varchar(20) collate utf8_unicode_ci NOT NULL,
@@ -148,18 +146,16 @@ CREATE TABLE IF NOT EXISTS `fines` (
   KEY `member_id` (`member_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `group_access` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `group_access` (
   `group_id` int(11) NOT NULL,
   `module_id` int(11) NOT NULL,
-  `menus` json NULL,
+  `menus` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL,
   `r` int(1) NOT NULL default '0',
   `w` int(1) NOT NULL default '0',
   PRIMARY KEY  (`group_id`,`module_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['insert'][] = "
-INSERT INTO `group_access` (`group_id`, `module_id`, `r`, `w`) VALUES
+$sql['insert'][] = "INSERT INTO `group_access` (`group_id`, `module_id`, `r`, `w`) VALUES
 (1, 1, 1, 1),
 (1, 2, 1, 1),
 (1, 3, 1, 1),
@@ -169,8 +165,7 @@ INSERT INTO `group_access` (`group_id`, `module_id`, `r`, `w`) VALUES
 (1, 7, 1, 1),
 (1, 8, 1, 1);";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `holiday` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `holiday` (
   `holiday_id` int(11) NOT NULL auto_increment,
   `holiday_dayname` varchar(20) collate utf8_unicode_ci NOT NULL,
   `holiday_date` date default NULL,
@@ -179,8 +174,7 @@ CREATE TABLE IF NOT EXISTS `holiday` (
   UNIQUE KEY `holiday_dayname` (`holiday_dayname`,`holiday_date`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=7 ;";
 
-$sql['insert'][] = "
-INSERT INTO `holiday` (`holiday_id`, `holiday_dayname`, `holiday_date`, `description`) VALUES
+$sql['insert'][] = "INSERT INTO `holiday` (`holiday_id`, `holiday_dayname`, `holiday_date`, `description`) VALUES
 (1, 'Mon', '2009-06-01', 'Tes Libur'),
 (2, 'Tue', '2009-06-02', 'Tes Libur'),
 (3, 'Wed', '2009-06-03', 'Tes Libur'),
@@ -188,8 +182,7 @@ INSERT INTO `holiday` (`holiday_id`, `holiday_dayname`, `holiday_date`, `descrip
 (5, 'Fri', '2009-06-05', 'Tes Libur'),
 (6, 'Sat', '2009-06-06', 'Tes Libur');";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `item` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `item` (
   `item_id` int(11) NOT NULL auto_increment,
   `biblio_id` int(11) default NULL,
   `call_number` varchar(50) collate utf8_unicode_ci default NULL,
@@ -218,14 +211,12 @@ CREATE TABLE IF NOT EXISTS `item` (
   KEY `biblio_id_idx` (`biblio_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-  CREATE TABLE IF NOT EXISTS `item_custom` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `item_custom` (
     `item_id` INT NOT NULL ,
     PRIMARY KEY ( `item_id` )
-  ) ENGINE=MyISAM COMMENT = 'one to one relation with real item table';";
+  ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='one to one relation with real item table';";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `kardex` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `kardex` (
   `kardex_id` int(11) NOT NULL auto_increment,
   `date_expected` date NOT NULL,
   `date_received` date default NULL,
@@ -238,8 +229,7 @@ CREATE TABLE IF NOT EXISTS `kardex` (
   KEY `fk_serial` (`serial_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `loan` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `loan` (
   `loan_id` int(11) NOT NULL AUTO_INCREMENT,
   `item_code` varchar(20) COLLATE utf8_unicode_ci DEFAULT NULL,
   `member_id` varchar(20) COLLATE utf8_unicode_ci DEFAULT NULL,
@@ -260,8 +250,7 @@ CREATE TABLE IF NOT EXISTS `loan` (
   KEY `input_date` (`input_date`,`last_update`,`uid`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `member` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `member` (
   `member_id` varchar(20) collate utf8_unicode_ci NOT NULL,
   `member_name` varchar(100) collate utf8_unicode_ci NOT NULL,
   `gender` int(1) NOT NULL,
@@ -292,8 +281,7 @@ CREATE TABLE IF NOT EXISTS `member` (
   KEY `member_type_id` (`member_type_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_author` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_author` (
   `author_id` int(11) NOT NULL auto_increment,
   `author_name` varchar(100) collate utf8_unicode_ci NOT NULL,
   `author_year` varchar(20) collate utf8_unicode_ci default NULL,
@@ -305,8 +293,7 @@ CREATE TABLE IF NOT EXISTS `mst_author` (
   UNIQUE KEY `author_name` (`author_name`, `authority_type`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_coll_type` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_coll_type` (
   `coll_type_id` int(3) NOT NULL auto_increment,
   `coll_type_name` varchar(30) collate utf8_unicode_ci NOT NULL,
   `input_date` date default NULL,
@@ -315,14 +302,12 @@ CREATE TABLE IF NOT EXISTS `mst_coll_type` (
   UNIQUE KEY `coll_type_name` (`coll_type_name`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=4 ;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_coll_type` (`coll_type_id`, `coll_type_name`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_coll_type` (`coll_type_id`, `coll_type_name`, `input_date`, `last_update`) VALUES
 (1, 'Reference', '2007-11-29', '2007-11-29'),
 (2, 'Textbook', '2007-11-29', '2007-11-29'),
 (3, 'Fiction', '2007-11-29', '2007-11-29');";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_frequency` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_frequency` (
   `frequency_id` int(11) NOT NULL auto_increment,
   `frequency` varchar(25) collate utf8_unicode_ci NOT NULL,
   `language_prefix` varchar(5) collate utf8_unicode_ci default NULL,
@@ -333,8 +318,7 @@ CREATE TABLE IF NOT EXISTS `mst_frequency` (
   PRIMARY KEY  (`frequency_id`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=9 ;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_frequency` (`frequency_id`, `frequency`, `language_prefix`, `time_increment`, `time_unit`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_frequency` (`frequency_id`, `frequency`, `language_prefix`, `time_increment`, `time_unit`, `input_date`, `last_update`) VALUES
 (1, 'Weekly', 'en', 1, 'week', '2009-05-23', '2009-05-23'),
 (2, 'Bi-weekly', 'en', 2, 'week', '2009-05-23', '2009-05-23'),
 (3, 'Fourth-Nightly', 'en', 14, 'day', '2009-05-23', '2009-05-23'),
@@ -344,8 +328,7 @@ INSERT INTO `mst_frequency` (`frequency_id`, `frequency`, `language_prefix`, `ti
 (7, '3 Times a Year', 'en', 4, 'month', '2009-05-23', '2009-05-23'),
 (8, 'Annualy', 'en', 1, 'year', '2009-05-23', '2009-05-23');";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_gmd` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_gmd` (
   `gmd_id` int(11) NOT NULL auto_increment,
   `gmd_code` varchar(3) collate utf8_unicode_ci default NULL,
   `gmd_name` varchar(30) collate utf8_unicode_ci NOT NULL,
@@ -357,8 +340,7 @@ CREATE TABLE IF NOT EXISTS `mst_gmd` (
   UNIQUE KEY `gmd_code` (`gmd_code`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=32 ;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_gmd` (`gmd_id`, `gmd_code`, `gmd_name`, `icon_image`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_gmd` (`gmd_id`, `gmd_code`, `gmd_name`, `icon_image`, `input_date`, `last_update`) VALUES
 (1, 'TE', 'Text', NULL, DATE(NOW()), DATE(NOW())),
 (2, 'AR', 'Art Original', NULL, DATE(NOW()), DATE(NOW())),
 (3, 'CH', 'Chart', NULL, DATE(NOW()), DATE(NOW())),
@@ -391,8 +373,7 @@ INSERT INTO `mst_gmd` (`gmd_id`, `gmd_code`, `gmd_name`, `icon_image`, `input_da
 (30, 'ER', 'Electronic Resource', NULL, DATE(NOW()), DATE(NOW())),
 (31, 'DVD', 'Digital Versatile Disc', NULL, DATE(NOW()), DATE(NOW()));";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_item_status` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_item_status` (
   `item_status_id` char(3) collate utf8_unicode_ci NOT NULL,
   `item_status_name` varchar(30) collate utf8_unicode_ci NOT NULL,
   `rules` varchar(255) collate utf8_unicode_ci default NULL,
@@ -409,8 +390,7 @@ $sql['insert'][] = 'INSERT INTO `mst_item_status` (`item_status_id`, `item_statu
 (\'NL\', \'No Loan\', \'a:1:{i:0;s:1:"1";}\', DATE(NOW()), DATE(NOW()), \'1\', \'1\'),
 (\'MIS\', \'Missing\', NULL, DATE(NOW()), DATE(NOW()), \'1\', \'1\');';
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_label` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_label` (
   `label_id` int(11) NOT NULL auto_increment,
   `label_name` varchar(20) collate utf8_unicode_ci NOT NULL,
   `label_desc` varchar(50) collate utf8_unicode_ci default NULL,
@@ -421,14 +401,12 @@ CREATE TABLE IF NOT EXISTS `mst_label` (
   UNIQUE KEY `label_name` (`label_name`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC AUTO_INCREMENT=4 ;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_label` (`label_id`, `label_name`, `label_desc`, `label_image`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_label` (`label_id`, `label_name`, `label_desc`, `label_image`, `input_date`, `last_update`) VALUES
 (1, 'label-new', 'New Title', 'label-new.png', DATE(NOW()), DATE(NOW())),
 (2, 'label-favorite', 'Favorite Title', 'label-favorite.png', DATE(NOW()), DATE(NOW())),
 (3, 'label-multimedia', 'Multimedia', 'label-multimedia.png', DATE(NOW()), DATE(NOW()));";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_language` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_language` (
   `language_id` char(5) collate utf8_unicode_ci NOT NULL,
   `language_name` varchar(20) collate utf8_unicode_ci NOT NULL,
   `input_date` date default NULL,
@@ -437,13 +415,11 @@ CREATE TABLE IF NOT EXISTS `mst_language` (
   UNIQUE KEY `language_name` (`language_name`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_language` (`language_id`, `language_name`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_language` (`language_id`, `language_name`, `input_date`, `last_update`) VALUES
 ('id', 'Indonesia', DATE(NOW()), DATE(NOW())),
 ('en', 'English', DATE(NOW()), DATE(NOW()));";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_loan_rules` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_loan_rules` (
   `loan_rules_id` int(11) NOT NULL auto_increment,
   `member_type_id` int(11) NOT NULL default '0',
   `coll_type_id` int(11) default '0',
@@ -458,8 +434,7 @@ CREATE TABLE IF NOT EXISTS `mst_loan_rules` (
   PRIMARY KEY  (`loan_rules_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_location` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_location` (
   `location_id` varchar(3) collate utf8_unicode_ci NOT NULL,
   `location_name` varchar(100) collate utf8_unicode_ci default NULL,
   `input_date` date NOT NULL,
@@ -468,12 +443,10 @@ CREATE TABLE IF NOT EXISTS `mst_location` (
   UNIQUE KEY `location_name` (`location_name`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_location` (`location_id`, `location_name`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_location` (`location_id`, `location_name`, `input_date`, `last_update`) VALUES
 ('SL', 'My Library', DATE(NOW()), DATE(NOW()));";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_member_type` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_member_type` (
   `member_type_id` int(11) NOT NULL auto_increment,
   `member_type_name` varchar(50) collate utf8_unicode_ci NOT NULL,
   `loan_limit` int(11) NOT NULL,
@@ -490,12 +463,10 @@ CREATE TABLE IF NOT EXISTS `mst_member_type` (
   UNIQUE KEY `member_type_name` (`member_type_name`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=2 ;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_member_type` (`member_type_id`, `member_type_name`, `loan_limit`, `loan_periode`, `enable_reserve`, `reserve_limit`, `member_periode`, `reborrow_limit`, `fine_each_day`, `grace_periode`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_member_type` (`member_type_id`, `member_type_name`, `loan_limit`, `loan_periode`, `enable_reserve`, `reserve_limit`, `member_periode`, `reborrow_limit`, `fine_each_day`, `grace_periode`, `input_date`, `last_update`) VALUES
 (1, 'Standard', 2, 7, 1, 2, 365, 1, 0, 0, DATE(NOW()), DATE(NOW()));";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_module` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_module` (
   `module_id` int(3) NOT NULL auto_increment,
   `module_name` varchar(50) collate utf8_unicode_ci NOT NULL,
   `module_path` varchar(200) collate utf8_unicode_ci default NULL,
@@ -504,8 +475,7 @@ CREATE TABLE IF NOT EXISTS `mst_module` (
   UNIQUE KEY `module_name` (`module_name`,`module_path`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci ROW_FORMAT=DYNAMIC AUTO_INCREMENT=9 ;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_module` (`module_id`, `module_name`, `module_path`, `module_desc`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_module` (`module_id`, `module_name`, `module_path`, `module_desc`) VALUES
 (1, 'bibliography', 'bibliography', 'Manage your bibliographic/catalog and items/copies database'),
 (2, 'circulation', 'circulation', 'Module for doing library items circulation such as loan and return'),
 (3, 'membership', 'membership', 'Manage your library membership and membership type'),
@@ -515,8 +485,7 @@ INSERT INTO `mst_module` (`module_id`, `module_name`, `module_path`, `module_des
 (7, 'reporting', 'reporting', 'Real time and dynamic report about library collections and circulation'),
 (8, 'serial_control', 'serial_control', 'Serial publication management');";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_place` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_place` (
   `place_id` int(11) NOT NULL auto_increment,
   `place_name` varchar(30) collate utf8_unicode_ci NOT NULL,
   `input_date` date default NULL,
@@ -525,8 +494,7 @@ CREATE TABLE IF NOT EXISTS `mst_place` (
   UNIQUE KEY `place_name` (`place_name`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_publisher` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_publisher` (
   `publisher_id` int(11) NOT NULL auto_increment,
   `publisher_name` varchar(100) collate utf8_unicode_ci NOT NULL,
   `input_date` date default NULL,
@@ -535,8 +503,7 @@ CREATE TABLE IF NOT EXISTS `mst_publisher` (
   UNIQUE KEY `publisher_name` (`publisher_name`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_supplier` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_supplier` (
   `supplier_id` int(11) NOT NULL auto_increment,
   `supplier_name` varchar(100) collate utf8_unicode_ci NOT NULL,
   `address` varchar(100) collate utf8_unicode_ci default NULL,
@@ -552,13 +519,12 @@ CREATE TABLE IF NOT EXISTS `mst_supplier` (
   UNIQUE KEY `supplier_name` (`supplier_name`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_topic` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_topic` (
   `topic_id` int(11) NOT NULL auto_increment,
   `topic` varchar(50) collate utf8_unicode_ci NOT NULL,
-  `topic_type` enum('t','g','n','tm','gr','oc') collate utf8_unicode_ci NOT NULL,
+  `topic_type` enum('t','g','n','tm','gr','oc') collate utf8_unicode_ci NOT NULL default 't',
   `auth_list` varchar(20) collate utf8_unicode_ci default NULL,
-  `classification` VARCHAR( 50 ) COLLATE utf8_unicode_ci NOT NULL COMMENT  'Classification Code',
+  `classification` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL COMMENT 'Classification Code',
   `input_date` date default NULL,
   `last_update` date default NULL,
   PRIMARY KEY  (`topic_id`),
@@ -584,8 +550,7 @@ $sql['insert'][] = "INSERT IGNORE INTO `mst_topic` (`topic_id`, `topic`, `input_
 (16, 'Development', '2007-11-29', '2007-11-29'),
 (17, 'Poverty', '2007-11-29', '2007-11-29');";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `reserve` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `reserve` (
   `reserve_id` int(11) NOT NULL auto_increment,
   `member_id` varchar(20) collate utf8_unicode_ci NOT NULL,
   `biblio_id` int(11) NOT NULL,
@@ -596,8 +561,7 @@ CREATE TABLE IF NOT EXISTS `reserve` (
   KEY `item_code_idx` (`item_code`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `serial` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `serial` (
   `serial_id` int(11) NOT NULL auto_increment,
   `date_start` date NOT NULL,
   `date_end` date DEFAULT NULL,
@@ -612,8 +576,7 @@ CREATE TABLE IF NOT EXISTS `serial` (
   KEY `fk_serial_gmd` (`gmd_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `setting` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `setting` (
   `setting_id` int(3) NOT NULL auto_increment,
   `setting_name` varchar(30) collate utf8_unicode_ci NOT NULL,
   `setting_value` text collate utf8_unicode_ci,
@@ -644,8 +607,7 @@ $sql['insert'][] = "INSERT IGNORE INTO `setting` (`setting_id`, `setting_name`, 
 (20, 'membercard_print_settings', 'a:19:{s:18:\"front_header1_text\";s:19:\"Library Member Card\";s:18:\"front_header2_text\";s:10:\"My Library\";s:17:\"back_header1_text\";s:10:\"My Library\";s:17:\"back_header2_text\";s:35:\"My Library Full Address and Website\";s:9:\"box_width\";s:3:\"8.6\";s:10:\"box_height\";s:3:\"5.4\";s:6:\"factor\";s:12:\"37.795275591\";s:13:\"barcode_scale\";s:3:\"100\";s:5:\"rules\";s:150:\"&lt;ul&gt;&lt;li&gt;This card is published by Library.&lt;/li&gt;&lt;li&gt;Please return this card to its owner if you found it.&lt;/li&gt;&lt;/ul&gt;\";s:7:\"f_color\";s:7:\"#000000\";s:8:\"fr_color\";s:7:\"#e5e5e5\";s:7:\"b_color\";s:7:\"#ffffff\";s:4:\"city\";s:9:\"City Name\";s:5:\"title\";s:15:\"Library Manager\";s:9:\"officials\";s:14:\"Librarian Name\";s:12:\"officials_id\";s:12:\"Librarian ID\";s:15:\"back_side_image\";s:11:\"bg-back.svg\";s:3:\"css\";s:0:\"\";s:8:\"template\";s:7:\"classic\";}')
 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `stock_take` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `stock_take` (
   `stock_take_id` int(11) NOT NULL auto_increment,
   `stock_take_name` varchar(200) collate utf8_unicode_ci NOT NULL,
   `start_date` datetime NOT NULL,
@@ -661,8 +623,7 @@ CREATE TABLE IF NOT EXISTS `stock_take` (
   PRIMARY KEY  (`stock_take_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `stock_take_item` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `stock_take_item` (
   `stock_take_id` int(11) NOT NULL,
   `item_id` int(11) NOT NULL,
   `item_code` varchar(20) collate utf8_unicode_ci NOT NULL,
@@ -681,14 +642,13 @@ CREATE TABLE IF NOT EXISTS `stock_take_item` (
   KEY `item_properties_idx` (`gmd_name`,`classification`,`coll_type_name`,`location`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `system_log` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `system_log` (
   `log_id` int(11) NOT NULL auto_increment,
   `log_type` enum('staff','member','system') collate utf8_unicode_ci NOT NULL default 'staff',
   `id` varchar(50) collate utf8_unicode_ci default NULL,
   `log_location` varchar(50) collate utf8_unicode_ci NOT NULL,
-  `sub_module` varchar(50) COLLATE 'utf8_unicode_ci' NULL,
-  `action` varchar(50) COLLATE 'utf8_unicode_ci' NULL,
+  `sub_module` varchar(50) COLLATE utf8_unicode_ci NULL,
+  `action` varchar(50) COLLATE utf8_unicode_ci NULL,
   `log_msg` text collate utf8_unicode_ci NOT NULL,
   `log_date` datetime NOT NULL,
   PRIMARY KEY  (`log_id`),
@@ -696,8 +656,7 @@ CREATE TABLE IF NOT EXISTS `system_log` (
   KEY `id` (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `user` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `user` (
   `user_id` int(11) NOT NULL AUTO_INCREMENT,
   `username` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
   `realname` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
@@ -722,8 +681,7 @@ CREATE TABLE IF NOT EXISTS `user` (
 $sql['insert'][] = 'INSERT INTO `user` (`user_id`, `username`, `realname`, `passwd`, `last_login`, `last_login_ip`, `groups`, `input_date`, `last_update`) VALUES
 (1, \'admin\', \'Administrator\', \'$2y$10$pG0dqMrd2r39zRTSFSyp8.Z7sMy4cY7s/18UDQsV50Vn0TnR6UORm\', null, \'127.0.0.1\', \'a:1:{i:0;s:1:"1";}\', DATE(NOW()), DATE(NOW()));';
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `user_group` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `user_group` (
   `group_id` int(11) NOT NULL auto_increment,
   `group_name` varchar(30) collate utf8_unicode_ci NOT NULL,
   `input_date` date default NULL,
@@ -732,12 +690,10 @@ CREATE TABLE IF NOT EXISTS `user_group` (
   UNIQUE KEY `group_name` (`group_name`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=2 ;";
 
-$sql['insert'][] = "
-INSERT INTO `user_group` (`group_id`, `group_name`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `user_group` (`group_id`, `group_name`, `input_date`, `last_update`) VALUES
 (1, 'Administrator', DATE(NOW()), DATE(NOW()));";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `visitor_count` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `visitor_count` (
   `visitor_id` int(11) NOT NULL AUTO_INCREMENT,
   `member_id` varchar(20) COLLATE utf8_unicode_ci DEFAULT NULL,
   `member_name` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
@@ -749,14 +705,12 @@ CREATE TABLE IF NOT EXISTS `visitor_count` (
   KEY `room_code` (`room_code`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `biblio_custom` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `biblio_custom` (
 `biblio_id` INT NOT NULL ,
 PRIMARY KEY ( `biblio_id` )
-) ENGINE=MyISAM COMMENT = 'one to one relation with real biblio table';";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='one to one relation with real biblio table';";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `search_biblio` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `search_biblio` (
   `biblio_id` int(11) NOT NULL,
   `title` text COLLATE utf8_unicode_ci,
   `edition` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL,
@@ -800,12 +754,11 @@ CREATE TABLE IF NOT EXISTS `search_biblio` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='index table for advance searching technique for SLiMS';";
 
 $sql['create'][] = "CREATE TABLE IF NOT EXISTS `member_custom` (
-`member_id` VARCHAR(20) NOT NULL ,
-PRIMARY KEY ( `member_id` )
-) ENGINE=MyISAM COMMENT = 'one to one relation with real member table';";
+  `member_id` varchar(20) COLLATE utf8_unicode_ci NOT NULL,
+  PRIMARY KEY (`member_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='one to one relation with real member table';";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `comment` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `comment` (
   `comment_id` int(11) NOT NULL AUTO_INCREMENT,
   `biblio_id` int(11) NOT NULL,
   `member_id` varchar(20) COLLATE utf8_unicode_ci NOT NULL,
@@ -815,8 +768,7 @@ CREATE TABLE IF NOT EXISTS `comment` (
   PRIMARY KEY (`comment_id`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_carrier_type` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_carrier_type` (
 `id` int(11) NOT NULL AUTO_INCREMENT,
   `carrier_type` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
   `code` varchar(5) COLLATE utf8_unicode_ci NOT NULL,
@@ -828,8 +780,7 @@ CREATE TABLE IF NOT EXISTS `mst_carrier_type` (
   KEY `code` (`code`)
 ) ENGINE=MyISAM AUTO_INCREMENT=56 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_content_type` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_content_type` (
 `id` int(11) NOT NULL AUTO_INCREMENT,
   `content_type` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
   `code` varchar(5) COLLATE utf8_unicode_ci NOT NULL,
@@ -841,8 +792,7 @@ CREATE TABLE IF NOT EXISTS `mst_content_type` (
   KEY `code` (`code`)
 ) ENGINE=MyISAM AUTO_INCREMENT=26 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_media_type` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_media_type` (
 `id` int(11) NOT NULL AUTO_INCREMENT,
   `media_type` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
   `code` varchar(5) COLLATE utf8_unicode_ci NOT NULL,
@@ -854,16 +804,14 @@ CREATE TABLE IF NOT EXISTS `mst_media_type` (
   KEY `code` (`code`)
 ) ENGINE=MyISAM AUTO_INCREMENT=11 DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_relation_term` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_relation_term` (
 `ID` int(11) NOT NULL AUTO_INCREMENT,
   `rt_id` varchar(11) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `rt_desc` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   PRIMARY KEY (`ID`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=13 ;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_voc_ctrl` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_voc_ctrl` (
   `vocabolary_id` int(11) NOT NULL AUTO_INCREMENT,
   `topic_id` int(11) NOT NULL,
   `rt_id` varchar(11) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
@@ -872,16 +820,14 @@ CREATE TABLE IF NOT EXISTS `mst_voc_ctrl` (
   PRIMARY KEY (`vocabolary_id`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `biblio_relation` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `biblio_relation` (
   `biblio_id` int(11) NOT NULL DEFAULT '0',
   `rel_biblio_id` int(11) NOT NULL DEFAULT '0',
   `rel_type` int(1) DEFAULT '1',
   PRIMARY KEY (`biblio_id`,`rel_biblio_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['insert'][] = "
-INSERT INTO `mst_carrier_type` (`id`, `carrier_type`, `code`, `code2`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_carrier_type` (`id`, `carrier_type`, `code`, `code2`, `input_date`, `last_update`) VALUES
 (1, 'audio cartridge', 'sg', 'g', NOW(), NOW()),
 (2, 'audio cylinder', 'se', 'e', NOW(), NOW()),
 (3, 'audio disc', 'sd', 'd', NOW(), NOW()),
@@ -938,8 +884,7 @@ INSERT INTO `mst_carrier_type` (`id`, `carrier_type`, `code`, `code2`, `input_da
 (54, 'other (video)', 'vz', '', NOW(), NOW()),
 (55, 'unspecified', 'zu', 'u', NOW(), NOW());";
 
-$sql['insert'][] = "
-INSERT INTO `mst_content_type` (`id`, `content_type`, `code`, `code2`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_content_type` (`id`, `content_type`, `code`, `code2`, `input_date`, `last_update`) VALUES
 (1, 'cartographic dataset', 'crd', 'e', NOW(), NOW()),
 (2, 'cartographic image', 'cri', 'e', NOW(), NOW()),
 (3, 'cartographic moving image', 'crm', 'e', NOW(), NOW()),
@@ -966,8 +911,7 @@ INSERT INTO `mst_content_type` (`id`, `content_type`, `code`, `code2`, `input_da
 (24, 'other', 'xxx', 'o', NOW(), NOW()),
 (25, 'unspecified', 'zzz', ' ', NOW(), NOW());";
 
-$sql['insert'][] = "
-INSERT INTO `mst_media_type` (`id`, `media_type`, `code`, `code2`, `input_date`, `last_update`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_media_type` (`id`, `media_type`, `code`, `code2`, `input_date`, `last_update`) VALUES
 (1, 'audio', 's', 's', NOW(), NOW()),
 (2, 'computer', 'c', 'c', NOW(), NOW()),
 (3, 'microform', 'h', 'h', NOW(), NOW()),
@@ -979,8 +923,7 @@ INSERT INTO `mst_media_type` (`id`, `media_type`, `code`, `code2`, `input_date`,
 (9, 'other', 'x', 'z', NOW(), NOW()),
 (10, 'unspecified', 'z', 'z', NOW(), NOW());";
 
-$sql['insert'][] = "
-INSERT INTO `mst_relation_term` (`ID`, `rt_id`, `rt_desc`) VALUES
+$sql['insert'][] = "INSERT INTO `mst_relation_term` (`ID`, `rt_id`, `rt_desc`) VALUES
 (1, 'U', 'Use'),
 (2, 'UF', 'Use For'),
 (3, 'BT', 'Broader Term'),
@@ -988,14 +931,12 @@ INSERT INTO `mst_relation_term` (`ID`, `rt_id`, `rt_desc`) VALUES
 (5, 'RT', 'Related Term'),
 (6, 'SA', 'See Also');";
 
-$sql['insert'][] = "
-INSERT IGNORE INTO `setting` (`setting_name`, `setting_value`) VALUES
+$sql['insert'][] = "INSERT IGNORE INTO `setting` (`setting_name`, `setting_value`) VALUES
 ('enable_visitor_limitation', 's:1:\"0\";'),
 ('time_visitor_limitation', 's:2:\"60\";'),
 ('logo_image', NULL);";
 
-$sql['create'][] = "
-CREATE TABLE `mst_servers` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_servers` (
   `server_id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
   `uri` text COLLATE utf8_unicode_ci NOT NULL,
@@ -1005,18 +946,17 @@ CREATE TABLE `mst_servers` (
   PRIMARY KEY (`server_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `biblio_log` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `biblio_log` (
   `biblio_log_id` int(11) NOT NULL AUTO_INCREMENT,
   `biblio_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
-  `realname` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `ip` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `action` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `affectedrow` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `rawdata` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `additional_information` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `realname` varchar(100) COLLATE utf8_unicode_ci NOT NULL,
+  `title` text COLLATE utf8_unicode_ci NOT NULL,
+  `ip` varchar(200) COLLATE utf8_unicode_ci NOT NULL,
+  `action` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
+  `affectedrow` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
+  `rawdata` text COLLATE utf8_unicode_ci NOT NULL,
+  `additional_information` text COLLATE utf8_unicode_ci NOT NULL,
   `date` datetime NOT NULL,
   PRIMARY KEY (`biblio_log_id`),
   KEY `realname` (`realname`),
@@ -1032,8 +972,7 @@ CREATE TABLE IF NOT EXISTS `biblio_log` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci AUTO_INCREMENT=1 ;";
 
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `loan_history` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `loan_history` (
   `loan_id` int(11) NOT NULL,
   `item_code` varchar(20) COLLATE utf8_unicode_ci DEFAULT NULL,
   `biblio_id` int(11) NOT NULL,
@@ -1060,8 +999,7 @@ CREATE TABLE IF NOT EXISTS `loan_history` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `mst_custom_field` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_custom_field` (
   `field_id` int(11) NOT NULL AUTO_INCREMENT,
   `primary_table` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
   `dbfield` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
@@ -1079,82 +1017,80 @@ CREATE TABLE IF NOT EXISTS `mst_custom_field` (
   UNIQUE KEY `field_id` (`field_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `files_read` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `files_read` (
   `filelog_id` int(11) NOT NULL AUTO_INCREMENT,
   `file_id` int(11) NOT NULL,
   `date_read` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `member_id` varchar(20) DEFAULT NULL,
+  `member_id` varchar(20) COLLATE utf8_unicode_ci DEFAULT NULL,
   `user_id` int(11) DEFAULT NULL,
-  `client_ip` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `client_ip` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`filelog_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "
-CREATE TABLE IF NOT EXISTS `plugins` (
-  `id` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL UNIQUE ,
-  `options` json NULL,
-  `path` text COLLATE utf8mb4_unicode_ci NOT NULL,
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `plugins` (
+  `id` varchar(32) COLLATE utf8_unicode_ci NOT NULL UNIQUE,
+  `options` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL,
+  `path` text COLLATE utf8_unicode_ci NOT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NULL,
   `deleted_at` datetime NULL,
   `uid` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
 $sql['create'][] = "CREATE TABLE IF NOT EXISTS `index_words` (
   `id` bigint NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `word` varchar(255) COLLATE 'utf8mb4_unicode_ci' NOT NULL,
+  `word` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
   `num_hits` int NOT NULL,
   `doc_hits` int NOT NULL
-) ENGINE=MyISAM COLLATE 'utf8mb4_unicode_ci';";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
 $sql['create'][] = "CREATE TABLE IF NOT EXISTS `index_documents` (
   `document_id` int(11) NOT NULL,
   `word_id` bigint(20) NOT NULL,
-  `location` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `location` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
   `hit_count` int(11) NOT NULL,
   PRIMARY KEY (`document_id`,`word_id`,`location`),
   KEY `document_id` (`document_id`),
   KEY `word_id` (`word_id`),
   KEY `location` (`location`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
 $sql['create'][] = "CREATE TABLE IF NOT EXISTS `biblio_mark` (
-  `id` varchar(32) NOT NULL,
-  `member_id` varchar(20) NOT NULL,
+  `id` varchar(32) COLLATE utf8_unicode_ci NOT NULL,
+  `member_id` varchar(20) COLLATE utf8_unicode_ci NOT NULL,
   `biblio_id` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY `id` (`id`),
   KEY `member_id_idx` (`member_id`),
   KEY `biblio_id_idx` (`biblio_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
 $sql['create'][] = "CREATE TABLE IF NOT EXISTS `mst_visitor_room` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(50) NOT NULL,
-  `unique_code` varchar(5) NOT NULL COMMENT 'Code for identification each room',
+  `name` varchar(50) COLLATE utf8_unicode_ci NOT NULL,
+  `unique_code` varchar(5) COLLATE utf8_unicode_ci NOT NULL COMMENT 'Code for identification each room',
   `created_at` datetime DEFAULT NULL,
-  `updated_at`datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_code_unq` (`unique_code`),
   KEY `unique_code_idx` (`unique_code`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
 $sql['create'][] = "CREATE TABLE IF NOT EXISTS `cache` (
-  `name` varchar(64) NOT NULL,
-  `contents` text NOT NULL,
+  `name` varchar(64) COLLATE utf8_unicode_ci NOT NULL,
+  `contents` text COLLATE utf8_unicode_ci NOT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   `expired_at` datetime DEFAULT NULL,
   UNIQUE KEY `name` (`name`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
 
-$sql['create'][] = "CREATE TABLE `user_tokens` (
+$sql['create'][] = "CREATE TABLE IF NOT EXISTS `user_tokens` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `selector` varchar(255) NOT NULL,
-  `hashed_validator` varchar(255) NOT NULL,
+  `selector` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
+  `hashed_validator` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
   `user_id` int NOT NULL,
   `expires_at` datetime NOT NULL,
   `created_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+) ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;";
