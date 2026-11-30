@@ -20,14 +20,14 @@ require_once 'SLiMS.inc.php';
 $slims = new SLiMS();
 
 // success executed query list
-if (!isset($_SESSION['success_quries'])) {
-  $_SESSION['success_quries'] = [
+if (!isset($_SESSION['success_queries'])) {
+  $_SESSION['success_queries'] = [
     'trigger' => [],
     'regular' => []
   ];
 }
 
-// if (isset($_GET['success_query'])) exit(json_encode($_SESSION['success_quries']??''));
+// if (isset($_GET['success_query'])) exit(json_encode($_SESSION['success_queries']??''));
 
 // switch request
 $_POST = json_decode(file_get_contents('php://input'), true);
@@ -247,10 +247,6 @@ switch ($action) {
     try {
       define('ACTION', 'upgrade');
       $slims->createConnection($_SESSION['db_host'], $_SESSION['db_port'], $_SESSION['db_user'], $_SESSION['db_pass'], $_SESSION['db_name']);
-      // write configuration file
-      $slims->createConfigFile($_SESSION);
-      // write environment file
-      $slims->createEnvFile();
 
       if ($action === 're-upgrade') {
         $_POST['oldVersion'] = $_SESSION['oldVersion'];
@@ -287,7 +283,12 @@ switch ($action) {
         die(json_encode(['status' => false, 'message' => $upgrade, 'code' => 5006]));
       }
 
-      unset($_SESSION['success_quries']);
+      // write configuration file
+      $slims->createConfigFile($_SESSION);
+      // write environment file
+      $slims->createEnvFile();
+
+      unset($_SESSION['success_queries']);
 
       die(json_encode(['status' => true]));
     } catch (Exception $exception) {

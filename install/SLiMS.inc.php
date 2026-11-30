@@ -432,12 +432,12 @@ SQL;
       if (array_key_exists($type, $array)) {
         foreach ($array[$type] as $order => $item) {
           // Continue iteration if query is successed previously
-          if (!isset($_SESSION['success_quries']['regular'][$role_number])) {
-            $_SESSION['success_quries']['regular'][$role_number] = [];
+          if (!isset($_SESSION['success_queries']['regular'][$role_number])) {
+            $_SESSION['success_queries']['regular'][$role_number] = [];
           }
 
           // no repetition for success query except in install action
-          if (ACTION !== 'install' && in_array($type . ' ' . $order, $_SESSION['success_quries']['regular'][$role_number])) continue;
+          // if (ACTION !== 'install' && in_array($type . ' ' . $order, $_SESSION['success_queries']['regular'][$role_number])) continue;
 
           try {
             if (isset($_POST['engine']) && $_POST['engine'] !== 'MyISAM') 
@@ -448,7 +448,7 @@ SQL;
             if (!$stmt) throw new Exception($this->db->error . '. Your syntax: ' . $item);
             $stmt->execute();
             $stmt->close();
-            $_SESSION['success_quries']['regular'][$role_number][] = $type . ' ' . $order;
+            $_SESSION['success_queries']['regular'][$role_number][] = $type . ' ' . $order;
           } catch (Exception $exception) {
             $_return[] = $this->showErrorIfNeeded($exception, $role_number, $type . '-' . $order);
           }
@@ -463,14 +463,14 @@ SQL;
   {
     $_return = [];
     foreach ($array as $key => $item) {
-      if (!isset($_SESSION['success_quries']['trigger'][$role_number])) {
-        $_SESSION['success_quries']['trigger'][$role_number] = [];
+      if (!isset($_SESSION['success_queries']['trigger'][$role_number])) {
+        $_SESSION['success_queries']['trigger'][$role_number] = [];
       }
-      if (in_array($key, $_SESSION['success_quries']['trigger'][$role_number])) continue;
+      if (in_array($key, $_SESSION['success_queries']['trigger'][$role_number])) continue;
       try{
         $sql = $this->db->query($item);
         if(!$sql) throw new Exception($this->db->error . '. Your syntax: ' . $item);
-        $_SESSION['success_quries']['trigger'][$role_number][] = $key;
+        $_SESSION['success_queries']['trigger'][$role_number][] = $key;
       } catch (Exception $exception) {
         $_return[] = $this->showErrorIfNeeded($exception, $role_number, $key, 'trigger');
       }

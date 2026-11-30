@@ -42,7 +42,10 @@ if ($_SESSION['uid'] == 1) {
 $menu['system.content'] = array(__('Content'), MWB.'system/content.php', __('Content'));
 // only administrator have privileges for below menus
 if ($_SESSION['uid'] == 1) {
-    $_active_engine = \SLiMS\SearchEngine\Engine::active();
+    $_active_engine = 'Default';
+    if (class_exists( "\SLiMS\SearchEngine\Engine" )) {
+      $_active_engine = \SLiMS\SearchEngine\Engine::active();
+    }
     if (in_array($_active_engine, [\SLiMS\SearchEngine\ElasticSearchEngine::class, \SLiMS\SearchEngine\SolrSearchEngine::class], true)) {
       // these engines keep their index on another server
       $menu['system.biblio-indexes'] = array(__('Biblio Indexes'), MWB.'system/biblio_indexes_engine.php', __('Bibliographic Indexes management'));
