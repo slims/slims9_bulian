@@ -90,6 +90,14 @@ class DB
     {
         self::getConfig();
 
+        // override database instance based on profile in session data
+        if ( isset($_COOKIE['slims_library_profile']) ) {
+            $profile = $_COOKIE['slims_library_profile'];
+            $dbconn = new Connection($profile, self::$config['nodes'][$profile], $driver);
+            // load the database profile and override current database connection
+            return $dbconn->getConn();
+        }
+
         // Create collection instance
         if (is_null(self::$connectionCollection)) self::$connectionCollection = new Collection(Connection::class);
 

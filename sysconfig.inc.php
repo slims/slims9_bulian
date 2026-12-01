@@ -84,7 +84,7 @@ if ((bool) ini_get('safe_mode')) {
 
 // senayan version
 define('SENAYAN_VERSION', 'SLiMS 9 (Bulian D Ace)');
-define('SENAYAN_VERSION_TAG', 'v9.8.0');
+define('SENAYAN_VERSION_TAG', 'v9.8.1');
 
 // senayan session cookies name
 define('COOKIES_NAME', 'SenayanAdmin');
@@ -806,6 +806,9 @@ $sanitizer = \SLiMS\Sanitizer::fromGlobal(config('custom_sanitizer_options', [
 \SLiMS\Config::createFromSampleIfNotExists([
   'csp','auth'
 ]);
+
+// allow for library profile switching
+define('PROFILE_SWITCHING_ENABLE', true);
 
 // sysconfig ini hook execution
 $plugins->execute(Plugins::SYSCONFIG_ALL_INIT, [&$sysconf]);

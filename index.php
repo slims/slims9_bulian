@@ -40,6 +40,12 @@ do_checkIP('opac');
 
 // member session params
 require LIB.'member_session.inc.php';
+
+// profile switching
+if (PROFILE_SWITCHING_ENABLE) {
+  include LIB.'libraryprofileswitch.inc.php';
+}
+
 if ($sysconf['template']['base'] == 'html') {
   require SIMBIO.'simbio_GUI/template_parser/simbio_template_parser.inc.php';
 }
