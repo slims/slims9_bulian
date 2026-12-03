@@ -136,7 +136,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                     $custom_data[$cf_dbfield] = serialize($arr);
                     }
                     else{
-                    $cf_val = $dbs->escape_string(strip_tags(trim($_POST[$cf_dbfield]), $sysconf['content']['allowable_tags']));
+                    $cf_val = strip_tags(trim($_POST[$cf_dbfield]), $sysconf['content']['allowable_tags']);
                     if($cfield['type'] == 'numeric' && (!is_numeric($cf_val) && $cf_val!='')){
                         toastr(sprintf(__('Field %s only number for allowed'),$cfield['label']))->error(__('Membership'));      
                         exit();        
@@ -157,16 +157,16 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
         // Register advance custom field data
         Plugins::getInstance()->execute(Plugins::MEMBERSHIP_CUSTOM_FIELD_DATA, ['custom_data' => &$custom_data]);
 
-        $data['member_id'] = $dbs->escape_string($memberID);
-        $data['member_name'] = $dbs->escape_string($memberName);
+        $data['member_id'] = $memberID;
+        $data['member_name'] = $memberName;
         $data['member_type_id'] = (integer)$_POST['memberTypeID'];
-        $data['inst_name'] = trim($dbs->escape_string(strip_tags($_POST['instName'])));
-        $data['gender'] = trim($dbs->escape_string(strip_tags($_POST['gender'])));
-        $data['birth_date'] = trim($dbs->escape_string(strip_tags($_POST['birthDate'])));
+        $data['inst_name'] = trim(strip_tags($_POST['instName']));
+        $data['gender'] = trim(strip_tags($_POST['gender']));
+        $data['birth_date'] = trim(strip_tags($_POST['birthDate']));
         $data['birth_date'] = $data['birth_date'] == '' ? null : $data['birth_date'];
-        $data['register_date'] = trim($dbs->escape_string(strip_tags($_POST['regDate'])));
+        $data['register_date'] = trim(strip_tags($_POST['regDate']));
         // member since date
-        $member_since = trim($dbs->escape_string(strip_tags($_POST['sinceDate'])));
+        $member_since = trim(strip_tags($_POST['sinceDate']));
         if (isset($_POST['updateRecordID'])) {
             $data['member_since_date'] = $member_since;
         } else {
@@ -177,7 +177,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
             }
         }
 
-        $data['expire_date'] = trim($dbs->escape_string(strip_tags($_POST['expDate'])));
+        $data['expire_date'] = trim(strip_tags($_POST['expDate']));
         // extending membership
         if (isset($_POST['extend']) AND !empty($_POST['extend'])) {
             // get membership periode from database
@@ -186,14 +186,14 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
             $data['register_date'] = date('Y-m-d');
             $data['expire_date'] = simbio_date::getNextDate($mtype_data[0], $data['register_date']);
         }
-        $data['pin'] = trim($dbs->escape_string(strip_tags($_POST['memberPIN'])));
-        $data['member_address'] = trim($dbs->escape_string(strip_tags($_POST['memberAddress'])));
-        $data['member_mail_address'] = trim($dbs->escape_string(strip_tags($_POST['memberMailAddress'])));
-        $data['member_phone'] = trim($dbs->escape_string(strip_tags($_POST['memberPhone'])));
-        $data['member_fax'] = trim($dbs->escape_string(strip_tags($_POST['memberFax'])));
-        $data['postal_code'] = trim($dbs->escape_string(strip_tags($_POST['memberPostal'])));
-        $data['member_notes'] = trim($dbs->escape_string(strip_tags($_POST['memberNotes'])));
-        $data['member_email'] = trim($dbs->escape_string(strip_tags($_POST['memberEmail'])));
+        $data['pin'] = trim(strip_tags($_POST['memberPIN']));
+        $data['member_address'] = trim(strip_tags($_POST['memberAddress']));
+        $data['member_mail_address'] = trim(strip_tags($_POST['memberMailAddress']));
+        $data['member_phone'] = trim(strip_tags($_POST['memberPhone']));
+        $data['member_fax'] = trim(strip_tags($_POST['memberFax']));
+        $data['postal_code'] = trim(strip_tags($_POST['memberPostal']));
+        $data['member_notes'] = trim(strip_tags($_POST['memberNotes']));
+        $data['member_email'] = trim(strip_tags($_POST['memberEmail']));
         $data['is_pending'] = isset($_POST['isPending'])? intval($_POST['isPending']) : '0';
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
@@ -237,7 +237,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                         @$imageDisk->delete('persons/'.$_POST['old_member_image']);
                     }
                     
-                    $data['member_image'] = $dbs->escape_string($new_filename);
+                    $data['member_image'] = $new_filename;
                     if (!defined('UPLOAD_SUCCESS')) define('UPLOAD_SUCCESS', 1);
                     $upload_status = UPLOAD_SUCCESS;
                 }
@@ -261,7 +261,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                 if (empty($image->getError())) $image->cleanExifInfo();
             })->as('persons/' . 'member_'.$data['member_id']);
             if ($upload->getUploadStatus()) {
-                $data['member_image'] = $dbs->escape_string($upload->getUploadedFileName());
+                $data['member_image'] = $upload->getUploadedFileName();
                 if (!defined('UPLOAD_SUCCESS')) define('UPLOAD_SUCCESS', 1);
                 $upload_status = UPLOAD_SUCCESS;
             } else {
@@ -300,15 +300,16 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                     if ($check_custom_q->num_rows) {
                         @$sql_op->update('member_custom', $custom_data, 'member_id=\''.$updateRecordID.'\'');
                     } else {
-                        $custom_data['member_id'] = $updateRecordID;
+                        $custom_data['member_id'] = trim($_POST['updateRecordID']);
                         @$sql_op->insert('member_custom', $custom_data);
                     }
                 }
                 // update other tables contain this member ID
-                @$dbs->query('UPDATE loan SET member_id=\''.$data['member_id'].'\' WHERE member_id=\''.$old_member_ID.'\'');
+                $new_member_ID = $dbs->escape_string($data['member_id']);
+                @$dbs->query('UPDATE loan SET member_id=\''.$new_member_ID.'\' WHERE member_id=\''.$old_member_ID.'\'');
                 // update loan_history to match loan table changes (replaces update_loan_history trigger)
-                @$dbs->query('UPDATE loan_history SET member_id=\''.$data['member_id'].'\' WHERE member_id=\''.$old_member_ID.'\'');
-                @$dbs->query('UPDATE fines SET member_id=\''.$data['member_id'].'\' WHERE member_id=\''.$old_member_ID.'\'');
+                @$dbs->query('UPDATE loan_history SET member_id=\''.$new_member_ID.'\' WHERE member_id=\''.$old_member_ID.'\'');
+                @$dbs->query('UPDATE fines SET member_id=\''.$new_member_ID.'\' WHERE member_id=\''.$old_member_ID.'\'');
                 toastr(__('Member Data Successfully Updated'))->success();
                 // upload status alert
                 if (isset($upload_status)) {
