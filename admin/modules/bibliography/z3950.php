@@ -95,7 +95,7 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['z3950result'])) {
         $biblio['publish_place_id'] = utility::getID($dbs, 'mst_place', 'place_id', 'place_name', $biblio['publish_place'], $place_cache);
         unset($biblio['publish_place']);
         // language
-        $biblio['language_id'] = utility::getID($dbs, 'mst_language', 'language_id', 'language_name', $biblio['language'], $lang_cache);
+        $biblio['language_id'] = utility::getLanguageID($dbs, $biblio['language'] ?? '', '', $lang_cache);
         unset($biblio['language']);
         // author primary
         $author_main = $biblio['author_main'];
