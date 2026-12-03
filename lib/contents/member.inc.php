@@ -804,7 +804,9 @@ if ($is_member_login) :
         $card_signature = $card_path.IMG.DS.$card_conf['signature_file'];
         $size = 2;
 
-        include UPLOAD . DS . 'membercard' . DS . 'individual-membercard.php';
+        // a theme may ship its own card layout; otherwise use the default one
+        $theme_card = SB . $sysconf['template']['dir'] . DS . $sysconf['template']['theme'] . DS . 'membercard_template.php';
+        include file_exists($theme_card) ? $theme_card : UPLOAD . DS . 'membercard' . DS . 'individual-membercard.php';
         exit();
     endif;
     ?>
