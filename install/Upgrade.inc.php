@@ -22,7 +22,7 @@ class Upgrade
    *
    * @var int
    */
-  private $version = 39;
+  private $version = 40;
 
   /**
    * @param SLiMS $slims
@@ -1195,6 +1195,11 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
 
     return $this->slims->query($sql, ['create', 'alter', 'analyze', 'optimize'], 39);
   }
+
+  /**
+   * Upgrade role to v9.9.0
+   */
+  function upgrade_role_40() {}
 
   private function getSubMenuFromAllModules()
   {

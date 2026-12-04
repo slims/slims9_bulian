@@ -43,6 +43,20 @@ Code enhancement: John Antony (john.antony@iamplus.com)
 
 THANKS TO OUR USERS AND COMMUNITIES, YOU ARE DEVELOPERS TOO!
 
+SLiMS 9.9.0 (...)
+========================================================================
+• Security: Hardened SQL queries, CSRF validation, AJAX lookup (table/field allowlist), environment settings writes, theme customization includes, nested input filtering, and OPAC comment output; added missing privilege checks for circulation actions, plugin actions, environment info, and mail/UCS/backup/site configuration; Secure flag on session cookies over HTTPS; corrected X-Content-Type-Options header; database settings can no longer enable PHP uploads.
+• Install/Upgrade: Install folder is removed after a successful install or upgrade, and super administrators are prompted to remove it while it remains; installer can no longer run after installation; config files are no longer created when installation fails; improved MySQL and MariaDB SQL syntax compatibility.
+• Search: Elasticsearch and Solr moved into lib/SearchEngine as engines selectable in System Configuration; fixed index existence check timeouts.
+• Extensibility: Added plugin hooks across all modules: data hooks for every insert/update/delete (also per table), admin module pages, login/logout, circulation return/extend/reservation, membership save/delete, stock take, and serial kardex; near-zero cost when no plugin is listening. Full hook list in plugins/README.md.
+• Plugins: Added Custom Authority Manager plugin.
+• Member: Custom themes for the member card layout.
+• Bibliography: Custom cover search popup; fixed item code batch generator skipping numbers and missing search index after CSV import.
+• Circulation: last_update is synced to loan history on return and renew.
+• OPAC: Video attachments now stream with seeking support (HTTP range).
+• System: Configuration settings stored as JSON instead of serialized data; mail configuration moved from file to database; default Z39.50 SRU server URL uses HTTPS.
+• Fixes: User profile image upload, webcam image upload, image upload sanitization, and 2FA configuration error.
+
 SLiMS 9.8.0 (Bulian D Ace)
 ========================================================================
 • Security: Hardened upload, image scraping, attachment handling, backup download/delete, lookup, visitor counter, and output escaping against SQLi, XSS, SSRF, CSRF, path traversal, and unsafe image metadata.

@@ -107,6 +107,7 @@ if (isset($_GET['versionlist'])) {
     'SLiMS 9.7.0 | Bulian D. Roger',
     'SLiMS 9.7.1 | Bulian D. Roger',
     'SLiMS 9.7.2 | Bulian D. Roger',
+    'SLiMS 9.8.0 | Bulian D Ace',
   ];
   die(json_encode(['status' => true, 'data' => $versionList]));
 }
