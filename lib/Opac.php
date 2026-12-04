@@ -100,7 +100,13 @@ class Opac
         if ($hasKeywords || $hasAdvanceSearch) 
         {
             $result = preg_replace('@\b(exact|and|or|not)\b@i', '', $_GET['keywords']??implode(' ', $hasAdvanceSearch));
-            $result = explode(' ', preg_replace('/[^A-Za-z0-9\s]/i', '', $result));
+            // Keep Unicode letters/digits (so accented words such as "gesù"
+            // are not truncated) and hyphens between word characters (so
+            // "1923-1985" is not merged into "19231985"); turn any other
+            // punctuation into a space instead of deleting it.
+            $result = preg_replace('/[^\p{L}\p{N}\s-]+/u', ' ', $result);
+            $result = preg_replace('/(?<![\p{L}\p{N}])-+|-+(?![\p{L}\p{N}])/u', ' ', $result);
+            $result = preg_split('/\s+/u', trim($result), -1, PREG_SPLIT_NO_EMPTY);
         }
 
         return Json::stringify($result);
