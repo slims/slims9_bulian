@@ -72,9 +72,9 @@ if (isset($_POST['saveData'])) {
         if (empty($_POST['finesDate'])) {
             $data['fines_date'] = date('Y-m-d');
         } else {
-            $data['fines_date'] = trim($dbs->escape_string(strip_tags($_POST['finesDate'])));
+            $data['fines_date'] = trim(strip_tags($_POST['finesDate']));
         }
-        $data['description'] = trim($dbs->escape_string(strip_tags($_POST['finesDesc'])));
+        $data['description'] = trim(strip_tags($_POST['finesDesc']));
         $data['debet'] = $debet;
         $data['credit'] = $credit;
 

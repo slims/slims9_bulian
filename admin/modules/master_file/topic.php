@@ -74,10 +74,10 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Subject'), __('Subject can\'t be empty'),'error');
         exit();
     } else {
-        $data['topic'] = $dbs->escape_string($topic);
-        $data['topic_type'] = trim($dbs->escape_string($_POST['subjectType']));
-        $data['auth_list'] = trim($dbs->escape_string(strip_tags($_POST['authList'])));
-        $data['classification'] = trim($dbs->escape_string($_POST['class']));
+        $data['topic'] = $topic;
+        $data['topic_type'] = trim($_POST['subjectType']);
+        $data['auth_list'] = trim(strip_tags($_POST['authList']));
+        $data['classification'] = trim($_POST['class']);
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

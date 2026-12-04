@@ -55,10 +55,10 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr( __('Frequency'),__('Required fields (*)  must be filled correctly!'),'error');
         exit();
     } else {
-        $data['frequency'] = $dbs->escape_string($frequency);
-        $data['language_prefix'] = $dbs->escape_string(strip_tags(trim($_POST['languagePrefix'])));
-        $data['time_increment'] = $dbs->escape_string(strip_tags(trim($_POST['timeIncrement'])));
-        $data['time_unit'] = $dbs->escape_string(strip_tags(trim($_POST['timeUnit'])));
+        $data['frequency'] = $frequency;
+        $data['language_prefix'] = strip_tags(trim($_POST['languagePrefix']));
+        $data['time_increment'] = strip_tags(trim($_POST['timeIncrement']));
+        $data['time_unit'] = strip_tags(trim($_POST['timeUnit']));
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

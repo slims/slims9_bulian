@@ -56,8 +56,8 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Doc. Language'),__('Language ID or Name can\'t be empty'),'error');
         exit();
     } else {
-        $data['language_id'] = $dbs->escape_string($langID);
-        $data['language_name'] = $dbs->escape_string($langName);
+        $data['language_id'] = $langID;
+        $data['language_name'] = $langName;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

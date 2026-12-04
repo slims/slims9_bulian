@@ -173,12 +173,12 @@ if (isset($_POST['doImport'])) {
       // Main title
       $title_main = $title_fld->getSubfields('a');
       // echo $title_main[0]->getData();
-      $data['title'] = $dbs->escape_string(trim($title_main[0]->getData()));
+      $data['title'] = trim($title_main[0]->getData());
       // Sub title
       $subtitle = $title_fld->getSubfields('b');
       if (isset($subtitle[0])) {
         // echo 'Subtitle: '.$subtitle[0]->getData();
-        $data['title'] .= $dbs->escape_string(trim($subtitle[0]->getData()));
+        $data['title'] .= trim($subtitle[0]->getData());
       }
 
       // GMD
@@ -192,7 +192,7 @@ if (isset($_POST['doImport'])) {
       $sor = $title_fld->getSubfields('c');
       if (isset($sor[0])) {
         // $data['title'] .= $sor[0]->getData();
-        $data['sor'] = $dbs->escape_string(trim($sor[0]->getData()));
+        $data['sor'] = trim($sor[0]->getData());
         // echo "\n"; echo 'Statement of responsibility: '.$sor[0]->getData();
         // $data['sor_id'] = utility::getID($dbs, 'mst_sor', 'sor_id', 'sor', $sor[0]->getData(), $sor_cache);
       }
@@ -204,11 +204,11 @@ if (isset($_POST['doImport'])) {
         $ed2 = $ed_fld->getSubfields('b');
         if (isset($ed[0])) {
           // echo "\n"; echo 'Edition: '.$ed[0]->getData();
-          $data['edition'] = $dbs->escape_string(trim($ed[0]->getData()));
+          $data['edition'] = trim($ed[0]->getData());
         }
         if (isset($ed2[0])) {
           // echo "\n"; echo 'Edition: '.$ed[0]->getData();
-          $data['edition'] .= $dbs->escape_string(trim($ed2[0]->getData()));
+          $data['edition'] .= trim($ed2[0]->getData());
         }
       }
 
@@ -295,7 +295,7 @@ if (isset($_POST['doImport'])) {
         $series = $series_fld->getSubfields('a');
         if (isset($series[0])) {
           // echo "\n"; echo 'Series: '.$series[0]->getData();
-          $data['series_title'] = $dbs->escape_string(trim($series[0]->getData()));
+          $data['series_title'] = trim($series[0]->getData());
         }
       }
 
@@ -308,7 +308,7 @@ if (isset($_POST['doImport'])) {
           if ($note_fld) {
             $notes = $note_fld->getSubfields('a');
             if (isset($notes[0])) {
-              $data['notes'] .= $dbs->escape_string(trim($notes[0]->getData()));
+              $data['notes'] .= trim($notes[0]->getData());
             }
           }
         }
@@ -338,7 +338,7 @@ if (isset($_POST['doImport'])) {
           if ($auth_fld) {
             $author = $auth_fld->getSubfields('a');
             if (isset($author[0])) {
-              $author_id = getAuthorID($dbs->escape_string(trim($author[0]->getData())), $author_type, $author_cache);
+              $author_id = getAuthorID(trim($author[0]->getData()), $author_type, $author_cache);
               @$dbs->query("INSERT IGNORE INTO biblio_author (biblio_id, author_id, level) VALUES ($biblio_id, $author_id, 1)");
             }
           }
@@ -363,7 +363,7 @@ if (isset($_POST['doImport'])) {
           if ($auth_fld) {
             $author = $auth_fld->getSubfields('a');
             if (isset($author[0])) {
-              $author_id = getAuthorID($dbs->escape_string(trim($author[0]->getData())), $author_type, $author_cache);
+              $author_id = getAuthorID(trim($author[0]->getData()), $author_type, $author_cache);
               @$dbs->query("INSERT IGNORE INTO biblio_author (biblio_id, author_id, level) VALUES ($biblio_id, $author_id, 2)");
             }
           }
@@ -380,7 +380,7 @@ if (isset($_POST['doImport'])) {
             if (isset($subject[0])) {
               // echo $subject[0]->getData();
               $subject_type = 't';
-              $subject_id = getSubjectID($dbs->escape_string(trim($subject[0]->getData())), $subject_type, $subject_cache);
+              $subject_id = getSubjectID(trim($subject[0]->getData()), $subject_type, $subject_cache);
               @$dbs->query("INSERT IGNORE INTO biblio_topic (biblio_id, topic_id, level) VALUES ($biblio_id, $subject_id, 1)");
             }
           }
