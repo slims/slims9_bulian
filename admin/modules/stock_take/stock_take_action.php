@@ -84,6 +84,8 @@ if (isset($_POST['itemCode'])) {
             $curr_time = date('Y-m-d H:i:s');
             $update = $dbs->query("UPDATE stock_take_item SET status='e', checked_by='".$_SESSION['realname']."', last_update='".$curr_time."' WHERE item_code='$item_code'");
             $update = $dbs->query("UPDATE stock_take SET total_item_lost=total_item_lost-1, total_item_exists=total_item_exists+1 WHERE is_active=1");
+            // execute registered hook
+            \SLiMS\Plugins::run(\SLiMS\Plugins::STOCKTAKE_AFTER_ITEM_CHECKED, [$item_code]);
 
             //update stocktake participants
             //get user participants

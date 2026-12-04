@@ -295,6 +295,8 @@ class circulation extends member
             $_returns['returnDate'] = $_return_date;
             $_SESSION['receipt_record']['return'][] = $_returns;
         }
+        // execute registered hook
+        \SLiMS\Plugins::run(\SLiMS\Plugins::CIRCULATION_AFTER_RETURN, [$int_loan_id, $this->member_id, $_fines]);
         // check if this item is being reserved by other member
         $_resv_q = $this->obj_db->query("SELECT l.item_code FROM reserve AS rs
             INNER JOIN loan AS l ON rs.item_code=l.item_code
@@ -369,6 +371,8 @@ class circulation extends member
             $_loans['dueDate'] = $_due_date;
             $_SESSION['receipt_record']['extend'][] = $_loans;
         }
+        // execute registered hook
+        \SLiMS\Plugins::run(\SLiMS\Plugins::CIRCULATION_AFTER_EXTEND, [$int_loan_id, $this->member_id, $_due_date]);
         return true;
     }
 

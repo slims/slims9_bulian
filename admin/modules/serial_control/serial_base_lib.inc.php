@@ -252,6 +252,8 @@ class serial
                     date_received=$_date_received, seq_number=$_seq_number, notes=$_notes, last_update='$_curr_date' WHERE kardex_id=".(int)$_kardexID." AND serial_id=$_serialID");
             }
         }
+        // execute registered hook
+        \SLiMS\Plugins::run(\SLiMS\Plugins::SERIAL_AFTER_KARDEX_SAVE, [$_serialID]);
     }
 
 
@@ -265,6 +267,8 @@ class serial
         $_kardexID = (integer)$int_kardex_id;
         $_delete = $this->obj_db->query('DELETE FROM kardex WHERE kardex_id='.$int_kardex_id);
         if ($this->obj_db->affected_rows > 0) {
+            // execute registered hook
+            \SLiMS\Plugins::run(\SLiMS\Plugins::SERIAL_AFTER_KARDEX_DELETE, [$_kardexID]);
             return true;
         }
         return false;

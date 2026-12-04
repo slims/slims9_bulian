@@ -291,7 +291,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
             $update = $sql_op->update('member', $data, "member_id='$updateRecordID'");
             if ($update) {
                 // execute registered hook
-                Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_UPDATE, ['data' => api::member_load($dbs, $updateRecordID)]);
+                if (Plugins::hasHook(Plugins::MEMBERSHIP_AFTER_UPDATE)) Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_UPDATE, ['data' => api::member_load($dbs, $updateRecordID)]);
                 // update custom data
                 if (isset($custom_data)) {
                     // check if custom data for this record exists
@@ -334,6 +334,8 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
         } else {
             /* INSERT RECORD MODE */
             if (!$mpasswd1 AND !$mpasswd2) { $data['mpasswd'] = 'literal{NULL}'; }
+            // execute registered hook
+            Plugins::getInstance()->execute(Plugins::MEMBERSHIP_BEFORE_SAVE, ['data' => $data]);
             // insert the data
             $insert = $sql_op->insert('member', $data);
             if ($insert) {
@@ -344,7 +346,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                   @$sql_op->insert('member_custom', $custom_data);
                 }
 
-                Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_SAVE, ['data' => api::member_load($dbs, $data['member_id'])]);
+                if (Plugins::hasHook(Plugins::MEMBERSHIP_AFTER_SAVE)) Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_SAVE, ['data' => api::member_load($dbs, $data['member_id'])]);
 
                 toastr(__('New Member Data Successfully Saved'))->success();
                 // upload status alert
@@ -412,9 +414,13 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
             WHERE m.member_id=\''.$itemID.'\' GROUP BY m.member_id');
         $loan_d = $loan_q->fetch_row();
         if ($loan_d[2] < 1) {
+            // execute registered hook
+            Plugins::run(Plugins::MEMBERSHIP_BEFORE_DELETE, [$itemID]);
             if (!$sql_op->delete('member', "member_id='$itemID'")) {
                 $error_num++;
             } else {
+                // execute registered hook
+                Plugins::run(Plugins::MEMBERSHIP_AFTER_DELETE, [$itemID]);
                 // delete custom data
                 $sql_op->delete('member_custom', "member_id='$itemID'");
                 // write log

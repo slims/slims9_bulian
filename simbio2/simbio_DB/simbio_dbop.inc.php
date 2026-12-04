@@ -35,6 +35,7 @@ class simbio_dbop extends simbio
     public $insert_id = 0;
     public $affected_rows = 0;
     public $error = '';
+    private static $in_hook = false;
 
     /**
      * A Class Constructor
@@ -45,6 +46,31 @@ class simbio_dbop extends simbio
     public function __construct($obj_db)
     {
         $this->obj_db = $obj_db;
+    }
+
+    /**
+     * Fire a plugin data hook, both generic (e.g. 'db_after_insert')
+     * and scoped to the table (e.g. 'db_after_insert.mst_publisher').
+     * Costs a single lookup per hook when no plugin is listening.
+     * Writes made by a plugin inside a data hook do not fire data hooks
+     * again, so e.g. an audit log plugin can not recurse forever.
+     *
+     * @param   string  $hook
+     * @param   string  $str_table
+     * @param   array   $args       first element is the table name, may hold references
+     * @return  void
+     */
+    private function fireHook($hook, $str_table, $args)
+    {
+        if (self::$in_hook || !class_exists(\SLiMS\Plugins::class, false)) return;
+        self::$in_hook = true;
+        try {
+            $plugins = \SLiMS\Plugins::getInstance();
+            $plugins->execute($hook, $args);
+            $plugins->execute($hook . '.' . $str_table, $args);
+        } finally {
+            self::$in_hook = false;
+        }
     }
 
     /**
@@ -117,6 +143,8 @@ class simbio_dbop extends simbio
             return false;
         }
 
+        $this->fireHook('db_before_insert', $str_table, [$str_table, &$array_data]);
+
         $_columns = array();
         $_placeholders = array();
         $_values = array();
@@ -169,6 +197,8 @@ class simbio_dbop extends simbio
             return false; 
         }
 
+        $this->fireHook('db_after_insert', $str_table, [$str_table, $array_data, $this->insert_id]);
+
         return true;
     }
 
@@ -187,6 +217,8 @@ class simbio_dbop extends simbio
         if (!is_array($array_update) OR count($array_update) == 0) {
             return false;
         }
+
+        $this->fireHook('db_before_update', $str_table, [$str_table, &$array_update, $str_criteria, $array_criteria_values]);
 
         $_set_clauses = array();
         $_values = array();
@@ -246,6 +278,8 @@ class simbio_dbop extends simbio
              return false; 
         }
 
+        $this->fireHook('db_after_update', $str_table, [$str_table, $array_update, $str_criteria, $this->affected_rows]);
+
         return true;
     }
 
@@ -260,6 +294,8 @@ class simbio_dbop extends simbio
      */
     public function delete($str_table, $str_criteria, $array_criteria_values = [])
     {
+        $this->fireHook('db_before_delete', $str_table, [$str_table, $str_criteria, $array_criteria_values]);
+
         $_values = array();
         $_types = '';
 
@@ -298,6 +334,8 @@ class simbio_dbop extends simbio
             }
             return false;
         }
+
+        $this->fireHook('db_after_delete', $str_table, [$str_table, $str_criteria, $this->affected_rows]);
 
         return true;
     }

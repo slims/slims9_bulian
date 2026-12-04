@@ -64,6 +64,8 @@ if (isset($_POST['confirmFinish'])) {
   $finish_time_q = $dbs->query('UPDATE stock_take SET end_date=NOW() WHERE is_active=1');
   $stk_take_report_filename = strtolower(str_replace(' ', '_', trim($stk_take_d[0]))).'_report.html';
   if ($dbs->affected_rows) {
+    // execute registered hook
+    \SLiMS\Plugins::run(\SLiMS\Plugins::STOCKTAKE_BEFORE_FINISH, [$stk_take_d[1], !empty($_POST['purge'])]);
     // purge item data
     if (isset($_POST['purge']) AND !empty($_POST['purge'])) {
       // purge data in item table
@@ -149,6 +151,8 @@ if (isset($_POST['confirmFinish'])) {
     $update_st_q = $dbs->query("UPDATE stock_take SET report_file='".$dbs->escape_string($stk_take_report_filename)."' WHERE is_active=1");
     // set currently active stock take process to unactive
     $inactive_q = $dbs->query('UPDATE stock_take SET is_active=0');
+    // execute registered hook
+    \SLiMS\Plugins::run(\SLiMS\Plugins::STOCKTAKE_AFTER_FINISH, [$stk_take_d[1], $stk_take_report_filename]);
     // clean all current stock take error log
     $error_log_q = $dbs->query('DELETE FROM system_log WHERE log_location=\'stock_take\' AND log_msg LIKE \'Stock Take ERROR%\'');
     // write log

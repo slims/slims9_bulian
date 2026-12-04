@@ -73,3 +73,17 @@ if ($timeout && !isset($_SESSION['remember_me'])) {
     // renew session logintime
     $_SESSION['logintime'] = time();
 }
+
+// let plugins hook into every admin module page,
+// e.g. $module = 'master_file', $page = 'publisher.php'
+if (\SLiMS\Plugins::hasHook(\SLiMS\Plugins::ADMIN_MODULE_PAGE_INIT)) {
+    $_admin_dir = str_replace('\\', '/', SB . 'admin/');
+    $_script = str_replace('\\', '/', realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: '');
+    $_page = strpos($_script, $_admin_dir) === 0 ? substr($_script, strlen($_admin_dir)) : basename($_script);
+    $_module = null;
+    if (strpos($_page, 'modules/') === 0) {
+        list($_module, $_page) = array_pad(explode('/', substr($_page, 8), 2), 2, '');
+    }
+    \SLiMS\Plugins::run(\SLiMS\Plugins::ADMIN_MODULE_PAGE_INIT, [$_module, $_page]);
+    unset($_admin_dir, $_script, $_page, $_module);
+}

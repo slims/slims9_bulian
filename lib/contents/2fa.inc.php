@@ -42,6 +42,7 @@ if (isset($_POST['code-6'])) {
         $logonMethodInstance = $logon->getMethodInstance();
         $logonMethodInstance->setData($user_info);
         $logonMethodInstance->generateSession();
+        \SLiMS\Plugins::run(\SLiMS\Plugins::AUTH_AFTER_LOGIN, ['admin', $user_info]);
         redirect('admin/index.php');
     }
 }

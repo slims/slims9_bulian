@@ -57,6 +57,35 @@ class Plugins
     const SYSTEM_BEFORE_CONFIG_SAVE = 'system_before_config_save';
     const SYSTEM_AFTER_CONFIG_SAVE = 'system_after_config_save';
 
+    /**
+     * Generic data hooks, fired by simbio_dbop for every insert/update/delete
+     * in all modules. Each one is also fired scoped to the table,
+     * e.g. 'db_after_insert.mst_publisher'.
+     */
+    const DB_BEFORE_INSERT = 'db_before_insert';
+    const DB_AFTER_INSERT = 'db_after_insert';
+    const DB_BEFORE_UPDATE = 'db_before_update';
+    const DB_AFTER_UPDATE = 'db_after_update';
+    const DB_BEFORE_DELETE = 'db_before_delete';
+    const DB_AFTER_DELETE = 'db_after_delete';
+
+    const ADMIN_MODULE_PAGE_INIT = 'admin_module_page_init';
+    const AUTH_AFTER_LOGIN = 'auth_after_login';
+    const AUTH_LOGIN_FAILED = 'auth_login_failed';
+    const AUTH_BEFORE_LOGOUT = 'auth_before_logout';
+    const MEMBERSHIP_BEFORE_DELETE = 'membership_before_delete';
+    const MEMBERSHIP_AFTER_DELETE = 'membership_after_delete';
+    const CIRCULATION_AFTER_RETURN = 'circulation_after_return';
+    const CIRCULATION_AFTER_EXTEND = 'circulation_after_extend';
+    const CIRCULATION_AFTER_RESERVE = 'circulation_after_reserve';
+    const CIRCULATION_AFTER_RESERVE_DELETE = 'circulation_after_reserve_delete';
+    const STOCKTAKE_AFTER_INIT = 'stocktake_after_init';
+    const STOCKTAKE_AFTER_ITEM_CHECKED = 'stocktake_after_item_checked';
+    const STOCKTAKE_BEFORE_FINISH = 'stocktake_before_finish';
+    const STOCKTAKE_AFTER_FINISH = 'stocktake_after_finish';
+    const SERIAL_AFTER_KARDEX_SAVE = 'serial_after_kardex_save';
+    const SERIAL_AFTER_KARDEX_DELETE = 'serial_after_kardex_delete';
+
     private static $instance;
     /**
      * Store plugins location, so plugins can stored in multiple location
@@ -531,16 +560,39 @@ class Plugins
 
     public function execute($hook, $params = [])
     {
-        $hook = $this->hooks[$hook]??[];
-        sort($hook);
-        foreach ($hook ?? [] as $hook) {
-            list($callback, $handler) = $hook;
+        // fast path: nothing registered for this hook
+        if (empty($this->hooks[$hook])) return;
+
+        // order by sequence (array key), sorted in place so later calls are cheap
+        ksort($this->hooks[$hook]);
+        foreach ($this->hooks[$hook] as $registered) {
+            list($callback, $handler) = $registered;
             if (is_callable($callback)) call_user_func_array($callback, array_values($params));
             if (!empty($handler) && is_string($callback) && method_exists(($handlerInstance = new $handler), $callback)) {
                 call_user_func_array([$handlerInstance, $callback], array_values($params));
             }
         }
         
+    }
+
+    /**
+     * Check whether a hook has any listener. Use it to skip
+     * building an expensive payload when nobody is listening.
+     *
+     * @param string $hook
+     * @return bool
+     */
+    public function has($hook): bool
+    {
+        return !empty($this->hooks[$hook]);
+    }
+
+    /**
+     * Shortcut to 'has'
+     */
+    public static function hasHook($hook): bool
+    {
+        return self::getInstance()->has($hook);
     }
 
     /**
