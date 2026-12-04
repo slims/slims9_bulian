@@ -56,7 +56,7 @@ if (isset($_POST['saveData'])) {
         utility::jsToastr(__('Collection Type'),__('Collection type name can\'t be empty'),'error');
         exit();
     } else {
-        $data['coll_type_name'] = $dbs->escape_string($collTypeName);
+        $data['coll_type_name'] = $collTypeName;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

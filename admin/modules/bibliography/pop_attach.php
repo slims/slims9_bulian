@@ -141,13 +141,13 @@ if (isset($_POST['upload']) AND trim(strip_tags($_POST['fileTitle'])) != '') {
     if ($file_upload->getUploadStatus()) {
         $file_ext = $file_upload->getExt($file_upload->getUploadedFileName());
         $fdata['uploader_id'] = $_SESSION['uid'];
-        $fdata['file_title'] = $dbs->escape_string($title);
-        $fdata['file_name'] = $dbs->escape_string($file_upload->getUploadedFileName());
-        $fdata['file_url'] = $dbs->escape_string($url);
-        $fdata['file_dir'] = $dbs->escape_string($file_dir);
-        $fdata['file_desc'] = $dbs->escape_string(trim(strip_tags($_POST['fileDesc'])));
+        $fdata['file_title'] = $title;
+        $fdata['file_name'] = $file_upload->getUploadedFileName();
+        $fdata['file_url'] = $url;
+        $fdata['file_dir'] = $file_dir;
+        $fdata['file_desc'] = trim(strip_tags($_POST['fileDesc']));
         if(isset($_POST['fileKey']) && trim($_POST['fileKey']) !== '')
-          $fdata['file_key'] = $dbs->escape_string(trim(strip_tags($_POST['fileKey'])));
+          $fdata['file_key'] = trim(strip_tags($_POST['fileKey']));
         $fdata['mime_type'] = $sysconf['mimetype'][trim($file_ext, '.')]??'';
         $fdata['input_date'] = date('Y-m-d H:i:s');
         $fdata['last_update'] = $fdata['input_date'];
@@ -165,13 +165,13 @@ if (isset($_POST['upload']) AND trim(strip_tags($_POST['fileTitle'])) != '') {
   } else {
     if (!empty($url)) {
       $fdata['uploader_id'] = $_SESSION['uid'];
-      $fdata['file_title'] = $dbs->escape_string($title);
-      $fdata['file_name'] = $dbs->escape_string($url);
-      $fdata['file_url'] = $dbs->escape_string($fdata['file_name']);
+      $fdata['file_title'] = $title;
+      $fdata['file_name'] = $url;
+      $fdata['file_url'] = $fdata['file_name'];
       $fdata['file_dir'] = 'literal{NULL}';
-      $fdata['file_desc'] = $dbs->escape_string(trim(strip_tags($_POST['fileDesc'])));
+      $fdata['file_desc'] = trim(strip_tags($_POST['fileDesc']));
       if(isset($_POST['fileKey']) && trim($_POST['fileKey']) !== '')
-           $fdata['file_key'] = $dbs->escape_string(trim(strip_tags($_POST['fileKey'])));
+           $fdata['file_key'] = trim(strip_tags($_POST['fileKey']));
       $fdata['mime_type'] = 'text/uri-list';
       $fdata['input_date'] = date('Y-m-d H:i:s');
       $fdata['last_update'] = $fdata['input_date'];
@@ -210,12 +210,12 @@ if (isset($_POST['upload']) AND trim(strip_tags($_POST['fileTitle'])) != '') {
 
       // file description update
       $file_desc_update = array(
-          'file_title' => $dbs->escape_string($title),
-          'file_url' => $dbs->escape_string($url),
-          'file_desc' => $dbs->escape_string(trim(strip_tags($_POST['fileDesc'])))
+          'file_title' => $title,
+          'file_url' => $url,
+          'file_desc' => trim(strip_tags($_POST['fileDesc']))
       );
       if(isset($_POST['fileKey']))
-          $file_desc_update['file_key'] = $dbs->escape_string(trim(strip_tags($_POST['fileKey'])));
+          $file_desc_update['file_key'] = trim(strip_tags($_POST['fileKey']));
 
       $update2 = $sql_op->update('files', $file_desc_update, 'file_id='.(integer)$fileID);
 

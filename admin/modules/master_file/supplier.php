@@ -50,19 +50,19 @@ if (!$can_read) {
 
 /* RECORD OPERATION */
 if (isset($_POST['saveData']) AND $can_read AND $can_write) {
-    $supplierName = trim($dbs->escape_string(strip_tags($_POST['supplierName'])));
+    $supplierName = trim(strip_tags($_POST['supplierName']));
     // check form validity
     if (empty($supplierName)) {
         utility::jsToastr(__('Supplier'),__('Supplier Name can\'t be empty'),'error');
         exit();
     } else {
-        $data['supplier_name'] = $dbs->escape_string($supplierName);
-        $data['address'] = trim($dbs->escape_string(strip_tags($_POST['supplierPlace'])));
-        $data['contact'] = trim($dbs->escape_string(strip_tags($_POST['supplierContact'])));
-        $data['phone'] = trim($dbs->escape_string(strip_tags($_POST['supplierPhone'])));
-        $data['fax'] = trim($dbs->escape_string(strip_tags($_POST['supplierFax'])));
-        $data['e_mail'] = trim($dbs->escape_string(strip_tags($_POST['supplierEmail'])));
-        $data['account'] = trim($dbs->escape_string(strip_tags($_POST['supplierAccount'])));
+        $data['supplier_name'] = $supplierName;
+        $data['address'] = trim(strip_tags($_POST['supplierPlace']));
+        $data['contact'] = trim(strip_tags($_POST['supplierContact']));
+        $data['phone'] = trim(strip_tags($_POST['supplierPhone']));
+        $data['fax'] = trim(strip_tags($_POST['supplierFax']));
+        $data['e_mail'] = trim(strip_tags($_POST['supplierEmail']));
+        $data['account'] = trim(strip_tags($_POST['supplierAccount']));
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

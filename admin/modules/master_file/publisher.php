@@ -64,7 +64,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Publisher'),__('Publisher Name can\'t be empty'),'error'); //mfc
         exit();
     } else {
-        $data['publisher_name'] = $dbs->escape_string($publisherName);
+        $data['publisher_name'] = $publisherName;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 
