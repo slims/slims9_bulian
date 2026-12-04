@@ -84,7 +84,12 @@ $datagrid->setSQLorder("l.loan_date DESC");
 
 // change the record order
 if (isset($_GET['fld']) AND isset($_GET['dir'])) {
-    $datagrid->setSQLorder("'".urldecode($_GET['fld'])."' ".$dbs->escape_string($_GET['dir']));
+    $allowed_fields = array('item_code','member_id','title','loan_date','due_date');
+    $fld = $_GET['fld'];
+    $dir = strtoupper($_GET['dir']);
+    if (in_array($fld, $allowed_fields) && in_array($dir, array('ASC','DESC'))) {
+        $datagrid->setSQLorder($fld . ' ' . $dir);
+    }
 }
 
 $checkout_criteria = ' (l.is_lent=1 AND l.is_return=0) ';
