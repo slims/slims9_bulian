@@ -56,6 +56,10 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) require __DIR__ . '/vendor/au
 // SLiMS Autoload
 require __DIR__ . '/lib/autoload.php';
 
+// senayan version
+define('SENAYAN_VERSION', 'SLiMS 9 (...)');
+define('SENAYAN_VERSION_TAG', 'v9.9.0');
+
 // Error handler
 require __DIR__ . '/lib/errorHandler.inc.php';
 registerSlimsHandler();
@@ -81,10 +85,6 @@ $plugins = Plugins::getInstance();
 if ((bool) ini_get('safe_mode')) {
     define('SENAYAN_IN_SAFE_MODE', 1);
 }
-
-// senayan version
-define('SENAYAN_VERSION', 'SLiMS 9 (...)');
-define('SENAYAN_VERSION_TAG', 'v9.9.0');
 
 // senayan session cookies name
 define('COOKIES_NAME', 'SenayanAdmin');
