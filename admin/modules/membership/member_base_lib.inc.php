@@ -46,11 +46,20 @@ class member
         // assign simbio database object to property
         $this->obj_db = $obj_db;
         // get member data from database
-        $_member_q = $this->obj_db->query(sprintf("SELECT m.*,mt.* FROM member AS m
+        // use a prepared statement: $str_member_id may come straight from user input
+        $_member_q = false;
+        $_member_stmt = $this->obj_db->prepare("SELECT m.*,mt.* FROM member AS m
             LEFT JOIN mst_member_type AS mt ON m.member_type_id=mt.member_type_id
-            WHERE member_id='%s'", $str_member_id));
+            WHERE m.member_id=?");
+        if ($_member_stmt) {
+            $_member_id_param = (string)$str_member_id;
+            $_member_stmt->bind_param('s', $_member_id_param);
+            if ($_member_stmt->execute()) {
+                $_member_q = $_member_stmt->get_result();
+            }
+        }
 
-        if ($_member_q->num_rows > 0) {
+        if ($_member_q && $_member_q->num_rows > 0) {
             // set the is_member property flag to TRUE
             $this->is_member = true;
             $_member_d = $_member_q->fetch_assoc();
@@ -127,12 +136,13 @@ class member
     {
         $_arr_on_loan = array();
         // count how many items is in loan for this member
+        $_member_id_esc = $this->obj_db->escape_string((string)$this->member_id);
         if ($int_loan_rules) {
             $_sql_str = "SELECT item_code FROM loan AS l
-                WHERE member_id='".$this->member_id."' AND is_lent=1 AND is_return=0 AND loan_rules_id=$int_loan_rules";
+                WHERE member_id='".$_member_id_esc."' AND is_lent=1 AND is_return=0 AND loan_rules_id=".(int)$int_loan_rules;
         } else {
             $_sql_str = "SELECT item_code FROM loan AS l
-                WHERE member_id='".$this->member_id."' AND is_lent=1 AND is_return=0";
+                WHERE member_id='".$_member_id_esc."' AND is_lent=1 AND is_return=0";
         }
         $_count_q = $this->obj_db->query($_sql_str);
         while ($_count_d = $_count_q->fetch_row()) {
@@ -154,7 +164,7 @@ class member
             FROM loan AS l
             LEFT JOIN item AS i ON l.item_code=i.item_code
             LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
-            WHERE (l.is_lent=1 AND l.is_return=0 AND TO_DAYS(due_date) < TO_DAYS(\''.date('Y-m-d').'\')) AND l.member_id=\'%s\'', $str_member_id));
+            WHERE (l.is_lent=1 AND l.is_return=0 AND TO_DAYS(due_date) < TO_DAYS(\''.date('Y-m-d').'\')) AND l.member_id=\'%s\'', $obj_db->escape_string((string)$str_member_id)));
         while ($_ovd_title_d = $_ovd_title_q->fetch_assoc()) {
             $_overdues[] = $_ovd_title_d;
         }

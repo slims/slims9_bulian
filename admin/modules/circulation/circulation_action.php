@@ -482,6 +482,8 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         // clear previous sessions
         $_SESSION['temp_loan'] = array();
         $memberID = trim(preg_replace('@\s*(<.+)$@i', '', $_POST['memberID']));
+        // member_id column is varchar(20): longer input can never be a valid member
+        if (mb_strlen($memberID) > 20) $memberID = mb_substr($memberID, 0, 20);
 
         // Hook new transaction
         Plugins::getInstance()->execute(Plugins::CIRCULATION_AFTER_START_TRANSACTION);
@@ -491,7 +493,7 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
     }
     $member = new member($dbs, $memberID);
     if (!$member->valid()) {
-        echo '<div class="errorBox">'.__('Member ID').' '.$memberID.' '.__(' not valid (unregistered in database)').'</div>'; //mfc
+        echo '<div class="errorBox">'.__('Member ID').' '.htmlspecialchars($memberID, ENT_QUOTES, 'UTF-8').' '.__(' not valid (unregistered in database)').'</div>'; //mfc
     } else {
         // get member information
         $member_type_d = $member->getMemberTypeProp();

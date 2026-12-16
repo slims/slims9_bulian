@@ -289,9 +289,12 @@ if (basename($_SERVER['PHP_SELF']) == basename(__FILE__)) {
             
         $(function () {
 
+            // admin API routes need a short lived token issued for this admin session
+            const apiHeaders = {'SLiMS-Http-Cache': 'cache', '<?= \SLiMS\AdminApiToken::HEADER ?>': '<?= \SLiMS\AdminApiToken::issue() ?>'};
+
             async function getTotal(url, selector = null) {
                 if(selector !== null) $(selector).text('...');
-                let res = await (await fetch(url,{headers: {'SLiMS-Http-Cache': 'cache'}})).json();
+                let res = await (await fetch(url,{headers: apiHeaders})).json();
                 if(selector !== null) $(selector).text(new Intl.NumberFormat('id-ID').format(res.data));
                 return res.data;
             }
@@ -302,7 +305,7 @@ if (basename($_SERVER['PHP_SELF']) == basename(__FILE__)) {
             getTotal('<?= SWB ?>index.php?p=api/item/total/available', '.item_total_available');
 
             // get summary
-            fetch('<?= SWB ?>index.php?p=api/loan/summary', {headers: {'SLiMS-Http-Cache': 'cache'}})
+            fetch('<?= SWB ?>index.php?p=api/loan/summary', {headers: apiHeaders})
                 .then(res => res.json())
                 .then(res => {
 
@@ -363,7 +366,7 @@ if (basename($_SERVER['PHP_SELF']) == basename(__FILE__)) {
             // bar chart
             // ===================================
 
-            fetch('<?= SWB ?>index.php?p=api/loan/getdate/<?= $start_date ?>', {headers: {'SLiMS-Http-Cache': 'cache'}})
+            fetch('<?= SWB ?>index.php?p=api/loan/getdate/<?= $start_date ?>', {headers: apiHeaders})
             .then(res => res.json())
             .then(res => {
 
