@@ -143,7 +143,9 @@ if (!$reportView) {
         global $date_criteria;
 
         // member name
-        $member_q = $obj_db->query('SELECT member_name, member_email, member_phone, member_mail_address FROM member WHERE member_id=\'' . $array_data[0] . '\'');
+        // member ID comes from the database: escape it for the queries below
+        $member_id_sql = $obj_db->escape_string((string)$array_data[0]);
+        $member_q = $obj_db->query('SELECT member_name, member_email, member_phone, member_mail_address FROM member WHERE member_id=\'' . $member_id_sql . '\'');
         $member_d = $member_q->fetch_row();
         $member_name = $member_d[0];
         $member_mail_address = $member_d[3];
@@ -154,10 +156,10 @@ if (!$reportView) {
             FROM loan AS l
                 LEFT JOIN item AS i ON l.item_code=i.item_code
                 LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
-            WHERE (l.is_lent=1 AND l.is_return=0 AND ( (TO_DAYS(due_date)-TO_DAYS(\'' . date('Y-m-d') . '\')) BETWEEN 0 AND 3) AND l.member_id=\'' . $array_data[0] . '\')');
+            WHERE (l.is_lent=1 AND l.is_return=0 AND ( (TO_DAYS(due_date)-TO_DAYS(\'' . date('Y-m-d') . '\')) BETWEEN 0 AND 3) AND l.member_id=\'' . $member_id_sql . '\')');
         $_buffer = '<div class="font-weight-bold">' . $member_name . ' (' . $array_data[0] . ')';
         $_buffer .= '<div>' . $member_mail_address;
-        if (!empty($member_d[1])) $_buffer .= '<div id="' . $array_data[0] . 'emailStatus"></div>' . __('E-mail') . ': <a href="mailto:' . $member_d[1] . '">' . $member_d[1] . '</a> - <a class="usingAJAX btn btn-sm btn-outline-primary" href="' . MWB . 'membership/duedate_mail.php' . '" postdata="memberID=' . $array_data[0] . '" loadcontainer="' . $array_data[0] . 'emailStatus"><i class="fa fa-paper-plane-o"></i>&nbsp;' . __('Send Notification e-mail') . '</a><br/>';
+        if (!empty($member_d[1])) $_buffer .= '<div id="' . $array_data[0] . 'emailStatus"></div>' . __('E-mail') . ': <a href="mailto:' . $member_d[1] . '">' . $member_d[1] . '</a> - <a class="usingAJAX btn btn-sm btn-outline-primary" href="' . MWB . 'membership/duedate_mail.php' . '" postdata="' . htmlspecialchars('memberID=' . rawurlencode($array_data[0])) . '" loadcontainer="' . $array_data[0] . 'emailStatus"><i class="fa fa-paper-plane-o"></i>&nbsp;' . __('Send Notification e-mail') . '</a><br/>';
         $_buffer .= __('Phone Number') . ': ' . $member_d[2] . '</div></div>';
         $_buffer .= '<table width="100%" cellspacing="0">';
         while ($_title_d = $_title_q->fetch_assoc()) {

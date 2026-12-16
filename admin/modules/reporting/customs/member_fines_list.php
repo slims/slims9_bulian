@@ -196,7 +196,9 @@ if (!$reportView) {
     {
         global $date_criteria;
         // member name
-        $member_q = $obj_db->query('SELECT member_name, member_email, member_phone FROM member WHERE member_id=\'' . $array_data[0] . '\'');
+        // member ID comes from the database: escape it for the queries below
+        $member_id_sql = $obj_db->escape_string((string)$array_data[0]);
+        $member_q = $obj_db->query('SELECT member_name, member_email, member_phone FROM member WHERE member_id=\'' . $member_id_sql . '\'');
         $member_d = $member_q->fetch_row();
         $member_name = $member_d[0];
         unset($member_q);
@@ -204,7 +206,7 @@ if (!$reportView) {
         if (!isset($_SESSION['csvData'])) $_SESSION['csvData'] = [];
 
         $fines_q = $obj_db->query('SELECT f.debet,f.credit, f.description, f.fines_date
-            FROM fines AS f WHERE f.member_id=\'' . $array_data[0] . '\'' . (!empty($date_criteria) ? $date_criteria : ''));
+            FROM fines AS f WHERE f.member_id=\'' . $member_id_sql . '\'' . (!empty($date_criteria) ? $date_criteria : ''));
         $_buffer = '<div style="font-weight: bold; color: black; font-size: 10pt; margin-bottom: 3px; border-bottom:solid 5px #eaeaea;">' . $member_name . ' (' . $array_data[0] . ')</div>';
 
         $_SESSION['csvData'][$array_data[0]] = ['data' => $member_d, 'dateCriteria' => (!empty($date_criteria) ? $date_criteria : '')];
