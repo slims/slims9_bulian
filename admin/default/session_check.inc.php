@@ -88,5 +88,8 @@ if (\SLiMS\Plugins::hasHook(\SLiMS\Plugins::ADMIN_MODULE_PAGE_INIT)) {
     unset($_admin_dir, $_script, $_page, $_module);
 }
 
+// extra admin headers
+\SLiMS\SecurityHeaders::sendAdmin();
+
 // CSRF protection for every request that changes data (Origin/Referer + token)
 \SLiMS\AdminCsrf::enforce();

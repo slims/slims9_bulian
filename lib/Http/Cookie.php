@@ -31,6 +31,8 @@ final class Cookie
     public function set(string $name, string $value):void
     {
         if (empty($this->options['samesite'])) unset($this->options['samesite']);
+        // cookies set over HTTPS are marked Secure unless the caller decided otherwise
+        if (empty($this->options['secure']) && \SLiMS\SecurityHeaders::isHttps()) $this->options['secure'] = true;
         setcookie($name, $value, $this->options);
     }
 
