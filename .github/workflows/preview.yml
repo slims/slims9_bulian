@@ -77,12 +77,23 @@ jobs:
             --data-urlencode "userName=admin" --data-urlencode "passWord=$ADMIN_PASS" \
             --data-urlencode "$N=$V" --data-urlencode "logMeIn=Login" \
             "http://localhost:8080/index.php?p=login"
+          # Upstream menahan dashboard super admin selama folder install/ masih ada
+          curl -s -b cj2 -c cj2 http://localhost:8080/admin/index.php -o gate.html
+          grep -q "One more step before you continue" gate.html || { echo "GATE: halaman penahan installer tidak muncul"; head -c 600 gate.html; exit 1; }
+          echo "gate installer: muncul (sesuai harapan)"
+          T=$(grep -oE 'name="gateToken" value="[a-f0-9]+"' gate.html | head -1 | sed -E 's/.*value="([^"]+)"/\1/')
+          [ -n "$T" ]
+          curl -s -b cj2 -c cj2 -L -o /dev/null --data-urlencode "gateToken=$T" --data-urlencode "removeInstaller=1" http://localhost:8080/admin/index.php
+          [ ! -d install ] || { echo "folder install/ masih ada setelah dihapus lewat gate"; exit 1; }
+          echo "folder install/ terhapus lewat gate"
+          curl -s -b cj2 -c cj2 http://localhost:8080/admin/index.php -o dash.html
+          grep -qi "Senayan Library Management System" dash.html || { echo "dashboard tidak tampil"; head -c 600 dash.html; exit 1; }
+          echo "dashboard: tampil"
           for m in bibliography circulation membership system; do
             c=$(code -b cj2 "http://localhost:8080/admin/index.php?mod=$m")
             echo "modul $m: $c"
             [ "$c" = "200" ]
           done
-          curl -s -b cj2 http://localhost:8080/admin/index.php | grep -qi "Senayan Library Management System"
 
       - name: Buka tunnel publik
         run: |
