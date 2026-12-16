@@ -85,7 +85,7 @@ if (isset($_SESSION['memberID'])) {
     $memberID = trim($_SESSION['memberID']);
     $reserve_list_q = $dbs->query("SELECT r.*, b.title FROM reserve AS r
         LEFT JOIN biblio AS b ON r.biblio_id=b.biblio_id
-        WHERE r.member_id='$memberID'");
+        WHERE r.member_id='".$dbs->escape_string($memberID)."'");
 
     // create table object
     $reserve_list = new simbio_table();

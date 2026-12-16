@@ -87,7 +87,7 @@ if (isset($_SESSION['memberID'])) {
         LEFT JOIN mst_member_type AS mt ON m.member_type_id=mt.member_type_id
         LEFT JOIN mst_loan_rules AS lr ON mt.member_type_id=lr.member_type_id AND i.coll_type_id = lr.coll_type_id
         LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
-        WHERE L.is_lent=1 AND L.is_return=0 AND L.member_id='%s'", $memberID)); // query modified by Indra Sutriadi
+        WHERE L.is_lent=1 AND L.is_return=0 AND L.member_id='%s'", $dbs->escape_string($memberID))); // query modified by Indra Sutriadi
 
     // create table object
     $loan_list = new simbio_table();
@@ -178,7 +178,7 @@ if (isset($_SESSION['memberID'])) {
         echo '  <div class="alert alert-danger p-2 rounded-0">
                     <div class="row">
                         <div class="pt-2 col"><strong>'.__('Total amount of fine is').' '.currency($_total_temp_fines).'</strong></div>
-                        <div class="col text-right"><a class="btn btn-danger sendEmail usingAJAX" href="'.MWB.'membership/overdue_mail.php'.'" postdata="memberID='.$memberID.'" loadcontainer="emailStatus">'.__('Send overdues notice e-mail').'</a></div>
+                        <div class="col text-right"><a class="btn btn-danger sendEmail usingAJAX" href="'.MWB.'membership/overdue_mail.php'.'" postdata="'.htmlspecialchars('memberID='.rawurlencode($memberID)).'" loadcontainer="emailStatus">'.__('Send overdues notice e-mail').'</a></div>
                     </div>
                 </div>
                 <div id="emailStatus" class="text-danger alert"></div>';

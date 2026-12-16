@@ -41,14 +41,15 @@ class member
     protected $obj_db = false;
 
     # class constructor
+    # $str_member_id is the raw (unescaped) member ID; it is bound, never interpolated
     public function __construct($obj_db, $str_member_id)
     {
         // assign simbio database object to property
         $this->obj_db = $obj_db;
         // get member data from database
-        $_member_q = $this->obj_db->query(sprintf("SELECT m.*,mt.* FROM member AS m
+        $_member_q = self::queryByMemberId($this->obj_db, "SELECT m.*,mt.* FROM member AS m
             LEFT JOIN mst_member_type AS mt ON m.member_type_id=mt.member_type_id
-            WHERE member_id='%s'", $str_member_id));
+            WHERE member_id=?", $str_member_id);
 
         if ($_member_q->num_rows > 0) {
             // set the is_member property flag to TRUE
@@ -85,6 +86,18 @@ class member
                 $this->is_expire = false;
             }
         }
+    }
+
+
+    # run a query whose only parameter (?) is a member ID
+    # return : mysqli_result
+    protected static function queryByMemberId($obj_db, $str_sql, $str_member_id)
+    {
+        $_member_id = (string)$str_member_id;
+        $_stmt = $obj_db->prepare($str_sql);
+        $_stmt->bind_param('s', $_member_id);
+        $_stmt->execute();
+        return $_stmt->get_result();
     }
 
 
@@ -127,14 +140,12 @@ class member
     {
         $_arr_on_loan = array();
         // count how many items is in loan for this member
+        $_sql_str = "SELECT item_code FROM loan AS l
+            WHERE member_id=? AND is_lent=1 AND is_return=0";
         if ($int_loan_rules) {
-            $_sql_str = "SELECT item_code FROM loan AS l
-                WHERE member_id='".$this->member_id."' AND is_lent=1 AND is_return=0 AND loan_rules_id=$int_loan_rules";
-        } else {
-            $_sql_str = "SELECT item_code FROM loan AS l
-                WHERE member_id='".$this->member_id."' AND is_lent=1 AND is_return=0";
+            $_sql_str .= ' AND loan_rules_id='.(int)$int_loan_rules;
         }
-        $_count_q = $this->obj_db->query($_sql_str);
+        $_count_q = self::queryByMemberId($this->obj_db, $_sql_str, $this->member_id);
         while ($_count_d = $_count_q->fetch_row()) {
             $_arr_on_loan[] = $_count_d[0];
         }
@@ -148,13 +159,13 @@ class member
     {   //      
 
         $_overdues = array();
-        $_ovd_title_q = $obj_db->query(sprintf('SELECT l.loan_id, l.item_code, i.price, i.price_currency,
+        $_ovd_title_q = self::queryByMemberId($obj_db, 'SELECT l.loan_id, l.item_code, i.price, i.price_currency,
             b.title, l.loan_date,
             l.due_date, (TO_DAYS(DATE(NOW()))-TO_DAYS(due_date)) AS \'Overdue Days\', b.image
             FROM loan AS l
             LEFT JOIN item AS i ON l.item_code=i.item_code
             LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
-            WHERE (l.is_lent=1 AND l.is_return=0 AND TO_DAYS(due_date) < TO_DAYS(\''.date('Y-m-d').'\')) AND l.member_id=\'%s\'', $str_member_id));
+            WHERE (l.is_lent=1 AND l.is_return=0 AND TO_DAYS(due_date) < TO_DAYS(\''.date('Y-m-d').'\')) AND l.member_id=?', $str_member_id);
         while ($_ovd_title_d = $_ovd_title_q->fetch_assoc()) {
             $_overdues[] = $_ovd_title_d;
         }

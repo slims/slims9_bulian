@@ -104,7 +104,7 @@ if (isset($_SESSION['memberID']) AND !empty($_SESSION['memberID'])) {
   </script>
   <?php }
     if (isset($_POST['finishID'])) {
-      $msg = str_ireplace('{member_id}', $_POST['finishID'], __('Transaction with member {member_id} is completed'));
+      $msg = str_ireplace('{member_id}', htmlspecialchars($_POST['finishID']), __('Transaction with member {member_id} is completed'));
       echo '<div class="infoBox">'.$msg.'</div>';
     }
 }

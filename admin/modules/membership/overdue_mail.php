@@ -39,8 +39,8 @@ require MDLBS.'membership/member_base_lib.inc.php';
 if (is_null(config('mail'))) die('<div class="alert alert-warning">'.__('E-Mail configuration is not ready!').'</div>');
 
 // get data
-$memberID = $dbs->escape_string(trim($_POST['memberID']));
-// create member Instance
+$memberID = trim($_POST['memberID']);
+// create member Instance (the ID is bound as a query parameter)
 $member = new member($dbs, $memberID);
 // send e-mail
 $status = $member->sendOverdueNotice();
