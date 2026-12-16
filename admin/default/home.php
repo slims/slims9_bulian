@@ -145,6 +145,7 @@ if (basename($_SERVER['PHP_SELF']) == basename(__FILE__)) {
             }
         }
 
+        $alreadyBackup = true;
         if (utility::havePrivilege('system', 'r') && utility::havePrivilege('system', 'w'))
         {
             // info

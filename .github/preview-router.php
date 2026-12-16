@@ -31,6 +31,9 @@ $host = trim(explode(',', $host)[0]);
 $https = strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 $name = preg_replace('/:\d+$/', '', $host);
 $_SERVER['SERVER_NAME'] = $name;
+// SLiMS ties the admin session to SERVER_ADDR; keep it constant (the tunnel may connect via ::1 or 127.0.0.1)
+$_SERVER['SERVER_ADDR'] = '127.0.0.1';
+$_SERVER['LOCAL_ADDR'] = '127.0.0.1';
 $_SERVER['SERVER_PORT'] = $https ? 443 : (int)(preg_match('/:(\d+)$/', $host, $m) ? $m[1] : 80);
 if ($https) $_SERVER['HTTPS'] = 'on';
 

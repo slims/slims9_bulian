@@ -91,7 +91,7 @@ jobs:
           URL=""
           for attempt in 1 2 3 4 5 6 7 8; do
             : > tunnel.log
-            nohup ./cloudflared tunnel --url http://localhost:8080 > tunnel.log 2>&1 &
+            nohup ./cloudflared tunnel --url http://127.0.0.1:8080 > tunnel.log 2>&1 &
             CFPID=$!
             for i in $(seq 1 40); do
               URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | grep -v '^https://api\.' | head -1 || true)
