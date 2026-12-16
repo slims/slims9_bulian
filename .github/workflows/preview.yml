@@ -87,12 +87,22 @@ jobs:
           sed -i "s/'force_https' => false/'force_https' => true/" config/url.php
           curl -sL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
           chmod +x cloudflared
-          nohup ./cloudflared tunnel --url http://localhost:8080 > tunnel.log 2>&1 &
+          # quick tunnel kadang ditolak (HTTP 429); ulangi dengan jeda
           URL=""
-          for i in $(seq 1 40); do
-            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -1 || true)
+          for attempt in 1 2 3 4 5 6 7 8; do
+            : > tunnel.log
+            nohup ./cloudflared tunnel --url http://localhost:8080 > tunnel.log 2>&1 &
+            CFPID=$!
+            for i in $(seq 1 40); do
+              URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | grep -v '^https://api\.' | head -1 || true)
+              [ -n "$URL" ] && break
+              kill -0 $CFPID 2>/dev/null || break
+              sleep 2
+            done
             [ -n "$URL" ] && break
-            sleep 2
+            echo "Percobaan tunnel $attempt gagal:"; tail -3 tunnel.log
+            kill $CFPID 2>/dev/null || true
+            sleep $(( attempt * 20 ))
           done
           [ -n "$URL" ] || { cat tunnel.log; exit 1; }
           echo "PUBLIC_URL=$URL" >> "$GITHUB_ENV"
