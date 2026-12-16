@@ -199,32 +199,30 @@ class admin_logon
         }
 
         // binding
-        $_bind = @ldap_bind($_ds,
-            str_ireplace('#loginUserName', $this->username, $ldap_configs['ldap_bind_dn']),
-            $this->password);
+        $_bound_dn = \SLiMS\Auth\LdapQuery::bind($_ds, $ldap_configs['ldap_bind_dn'], $this->username, $this->password);
 
-        if (!$_bind) {
+        if ($_bound_dn === null) {
             $this->errors = 'Failed to bind to directory server!';
             return false;
         }
 
-        $_filter = str_ireplace('#loginUserName', $this->username, $ldap_configs['ldap_search_filter']);
+        $_filter = \SLiMS\Auth\LdapQuery::filter($ldap_configs['ldap_search_filter'], $this->username);
 
         // run query
         // $_search = @ldap_search($_ds, $ldap_configs['ldap_base_dn'], $_filter);
-        $_search = @ldap_search($_ds, str_ireplace('#loginUserName', $this->username, $ldap_configs['ldap_bind_dn']), $_filter);
+        $_search = @ldap_search($_ds, $_bound_dn, $_filter);
         if (!$_search) {
             $this->errors = 'LDAP search failed because of error!';
             return false;
         }
 
-        // get query entry
-        $_entries = @ldap_get_entries($_ds, $_search);
-        if ($_entries) {
-            $_username = $_entries[0][$ldap_configs['userid_field']][0];
+        // get the entry of the bound user
+        $_entry = \SLiMS\Auth\LdapQuery::entryOf(@ldap_get_entries($_ds, $_search), $_bound_dn);
+        if (isset($_entry[$ldap_configs['userid_field']][0])) {
+            $_username = $_entry[$ldap_configs['userid_field']][0];
             // check if User data exists in database
             $_check_q = $this->obj_db->query("SELECT u.user_id, u.username, u.realname, u.groups
-                FROM user AS u WHERE u.username='".$_username."'");
+                FROM user AS u WHERE u.username='".$this->obj_db->escape_string((string)$_username)."'");
             if ($_check_q->num_rows < 1) {
                 $this->errors = 'You don\'t have enough privileges to enter this section!';
                 return false;

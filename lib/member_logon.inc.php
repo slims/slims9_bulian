@@ -86,16 +86,14 @@ class member_logon
         // LDAP binding
         // for Active Directory Server login active line below
         // $_bind = ldap_bind($_ds, ( $ldap_configs['ldap_suffix']?$this->username.'@'.$ldap_configs['ldap_suffix']:$this->username ), $this->password);
-        $_bind = @ldap_bind($_ds,
-            str_ireplace('#loginUserName', $this->username, $ldap_configs['ldap_bind_dn']),
-            $this->password);
+        $_bound_dn = \SLiMS\Auth\LdapQuery::bind($_ds, $ldap_configs['ldap_bind_dn'], $this->username, $this->password);
 
-        if (!$_bind) {
+        if ($_bound_dn === null) {
             $this->errors = 'Failed to bind to directory server!';
             return false;
         }
 
-        $_filter = str_ireplace('#loginUserName', $this->username, $ldap_configs['ldap_search_filter']);
+        $_filter = \SLiMS\Auth\LdapQuery::filter($ldap_configs['ldap_search_filter'], $this->username);
 
         // run query
         $_search = @ldap_search($_ds, $ldap_configs['ldap_base_dn'], $_filter);
@@ -104,10 +102,10 @@ class member_logon
             return false;
         }
 
-        // get query entry
-        $_entries = @ldap_get_entries($_ds, $_search);
-        if ($_entries) {
-            $this->user_info['member_id'] = $_entries[0][$ldap_configs['userid_field']][0];
+        // get the entry of the bound user
+        $_entry = \SLiMS\Auth\LdapQuery::entryOf(@ldap_get_entries($_ds, $_search), $_bound_dn);
+        if (isset($_entry[$ldap_configs['userid_field']][0])) {
+            $this->user_info['member_id'] = $_entry[$ldap_configs['userid_field']][0];
             // check member in database
             $_check_q = $this->obj_db->query('SELECT m.member_id, m.member_name, m.inst_name,
                 m.member_email, m.expire_date, m.register_date, m.is_pending,
@@ -119,11 +117,11 @@ class member_logon
                 $_userid_field = strtolower($ldap_configs['userid_field']);
                 $_fullname_field = strtolower($ldap_configs['fullname_field']);
                 // insert member data to database
-                $this->user_info['member_id'] = $_entries[0][$_userid_field][0];
-                $this->user_info['member_name'] = $_entries[0][$_fullname_field][0];
+                $this->user_info['member_id'] = $_entry[$_userid_field][0];
+                $this->user_info['member_name'] = $_entry[$_fullname_field][0];
                 $this->user_info['gender'] = '1';
                 $this->user_info['inst_name'] = 'New registered member';
-                $this->user_info['member_email'] = $_entries[0][$ldap_configs['mail_field']][0];
+                $this->user_info['member_email'] = $_entry[$ldap_configs['mail_field']][0];
                 $this->user_info['expire_date'] = '0000-00-00';
                 $this->user_info['register_date'] = '0000-00-00';
                 $this->user_info['is_pending'] = '1';

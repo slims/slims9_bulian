@@ -11,6 +11,7 @@
 namespace SLiMS\Auth\Methods;
 
 use SLiMS\Auth\Exception;
+use SLiMS\Auth\LdapQuery;
 use SLiMS\DB;
 
 class Ldap extends Native
@@ -85,22 +86,21 @@ class Ldap extends Native
         // LDAP binding
         // for Active Directory Server login active line below
         // $_bind = ldap_bind($_ds, ( $ldap_configs['suffix']?$this->username.'@'.$ldap_configs['suffix']:$this->username ), $this->password);
-        $_bind = @ldap_bind($_ds,
-            str_ireplace('#loginUserName', $this->username, $member_ldap_configs['bind_dn']), $this->password);
+        $_bound_dn = LdapQuery::bind($_ds, $member_ldap_configs['bind_dn'], $this->username, $this->password);
 
-        if (!$_bind) throw new Exception(__('Failed to bind to directory server!'), 500);
+        if ($_bound_dn === null) throw new Exception(__('Failed to bind to directory server!'), 500);
 
-        $_filter = str_ireplace('#loginUserName', $this->username, $member_ldap_configs['search_filter']);
+        $_filter = LdapQuery::filter($member_ldap_configs['search_filter'], $this->username);
 
         // run query
         $base = 'ou=' . $member_ldap_configs['ou'] . ',' . $ldap_configs['base_dn'];
         $_search = @ldap_search($_ds, $base, $_filter);
         if (!$_search) throw new Exception(__('LDAP search failed because of error!'), 500);
 
-        // get query entry
-        $_entries = @ldap_get_entries($_ds, $_search);
-        if ($_entries) {
-            $memberId = $_entries[0][$member_ldap_configs['userid_field']][0];
+        // get the entry of the bound user
+        $_entry = LdapQuery::entryOf(@ldap_get_entries($_ds, $_search), $_bound_dn);
+        if (isset($_entry[$member_ldap_configs['userid_field']][0])) {
+            $memberId = $_entry[$member_ldap_configs['userid_field']][0];
             $this->getMemberDetail($memberId);            
 
             if (count($this) < 1) {
@@ -108,10 +108,10 @@ class Ldap extends Native
                 $_fullname_field = strtolower($member_ldap_configs['fullname_field']);
                 // insert member data to database
                 $entryData['member_id'] = $memberId;
-                $entryData['member_name'] = $_entries[0][$member_ldap_configs['fullname_field']][0];
+                $entryData['member_name'] = $_entry[$member_ldap_configs['fullname_field']][0];
                 $entryData['gender'] = '1';
                 $entryData['inst_name'] = 'New registered member';
-                $entryData['member_email'] = $_entries[0][$member_ldap_configs['mail_field']][0];
+                $entryData['member_email'] = $_entry[$member_ldap_configs['mail_field']][0];
                 $entryData['expire_date'] = '0000-00-00';
                 $entryData['register_date'] = '0000-00-00';
                 $entryData['is_pending'] = '1';
@@ -174,26 +174,24 @@ class Ldap extends Native
         if (!$_ds) throw new Exception(__('Failed to connect to LDAP server'), 500);
 
         // binding
-        $_bind = @ldap_bind($_ds,
-            str_ireplace('#loginUserName', $this->username, $user_ldap_configs['bind_dn']),
-            $this->password);
+        $_bound_dn = LdapQuery::bind($_ds, $user_ldap_configs['bind_dn'], $this->username, $this->password);
 
-        if (!$_bind) throw new Exception(__('Failed to bind to directory server!'), 500);
+        if ($_bound_dn === null) throw new Exception(__('Failed to bind to directory server!'), 500);
 
-        $_filter = str_ireplace('#loginUserName', $this->username, $user_ldap_configs['search_filter']);
+        $_filter = LdapQuery::filter($user_ldap_configs['search_filter'], $this->username);
 
         // run query
         $base = 'ou=' . $user_ldap_configs['ou'] . ',' . $ldap_configs['base_dn'];
-        $_search = @ldap_search($_ds, str_ireplace('#loginUserName', $this->username, $base), $_filter);
+        $_search = @ldap_search($_ds, LdapQuery::dn($base, $this->username), $_filter);
         if (!$_search) throw new Exception(__('LDAP search failed because of error!'), 404);
 
-        // get query entry
-        $_entries = @ldap_get_entries($_ds, $_search);
-        
-        if ($_entries) {
+        // get the entry of the bound user
+        $_entry = LdapQuery::entryOf(@ldap_get_entries($_ds, $_search), $_bound_dn);
+
+        if (isset($_entry[$user_ldap_configs['userid_field']][0])) {
             // check if User data exists in database
-            $username = $_entries[0][$user_ldap_configs['userid_field']][0];
-            $realname = $_entries[0][$user_ldap_configs['fullname_field']][0];
+            $username = $_entry[$user_ldap_configs['userid_field']][0];
+            $realname = $_entry[$user_ldap_configs['fullname_field']][0];
             
             DB::query("INSERT IGNORE INTO `user` SET `username` = ?, `realname` = ?", [
                 $username,
