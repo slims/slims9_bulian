@@ -23,8 +23,10 @@
  */
 
 use SLiMS\SearchEngine\DefaultEngine;
+use SLiMS\SearchEngine\ElasticSearchEngine;
 use SLiMS\SearchEngine\FuzzySearchEngine;
 use SLiMS\SearchEngine\SearchBiblioEngine;
+use SLiMS\SearchEngine\SolrSearchEngine;
 use SLiMS\SearchEngine\SphinxSearchEngine;
 
 /* Biblio Index Management section */
@@ -158,6 +160,30 @@ if (isset($_POST['updateData'])) {
             writeLog('staff', $_SESSION['uid'], 'system', $_SESSION['realname'] . ' updated Sphinx Search Engine settings', 'Search Engine Config', 'Update');
 
             $info[] = __('Sphinx Search Engine settings saved successfully');
+        } else if (in_array($engine, [ElasticSearchEngine::class, SolrSearchEngine::class], true)) {
+            $es_current = config($engine::CONFIG_KEY);
+            $es_current = is_array($es_current) ? $es_current : [];
+
+            $es_config = [];
+            $es_config['host'] = $engine::normalizeHost((string)($_POST['es_host'] ?? ''));
+            $es_config['index_name'] = $engine::normalizeIndexName((string)($_POST['es_index'] ?? ''));
+            $es_config['username'] = trim((string)($_POST['es_username'] ?? ''));
+            // an empty password field keeps the stored one
+            $es_password = (string)($_POST['es_password'] ?? '');
+            $es_config['password'] = $es_config['username'] === '' ? '' : ($es_password !== '' ? $es_password : (string)($es_current['password'] ?? ''));
+            $es_config['verify_ssl'] = !isset($_POST['es_skip_verify']);
+
+            if (!filter_var($es_config['host'], FILTER_VALIDATE_URL)) {
+                utility::jsToastr(__('Search Engine Settings'), __('Server URL is not valid'), 'error');
+                exit();
+            }
+
+            addOrUpdateSetting($engine::CONFIG_KEY, $es_config);
+
+            // Write log
+            writeLog('staff', $_SESSION['uid'], 'system', $_SESSION['realname'] . ' updated ' . $engine::LABEL . ' Search Engine settings', 'Search Engine Config', 'Update');
+
+            $info[] = __('Search Engine settings saved successfully');
         }
         utility::jsToastr(__('Search Engine Settings'), __('Settings saved. Refreshing page'), 'success');
         // echo '<script type="text/javascript">setTimeout(() => { top.location.reload(); }, 2000);</script>';
@@ -234,6 +260,22 @@ if ($engine === FuzzySearchEngine::class) {
     $form->addTextField('text', 'sphinx_host', __('Sphinx Host'), $sphinx_config['host'] ?? 'localhost', 'class="form-control col-4" required', __('Hostname or IP address of the Sphinx search server'));
     $form->addTextField('text', 'sphinx_port', __('Sphinx Port'), $sphinx_config['port'] ?? '9312', 'class="form-control col-2" type="number" required', __('Port number of the Sphinx search server'));
     $form->addTextField('text', 'sphinx_index', __('Sphinx Index Name'), $sphinx_config['index_name'] ?? 'slims', 'class="form-control col-4" required', __('Name of the Sphinx index to use for searching bibliography records'));
+    // Print form
+    echo $form->printOut();
+} else if (in_array($engine, [ElasticSearchEngine::class, SolrSearchEngine::class], true)) {
+    $es_config = config($engine::CONFIG_KEY);
+    $es_config = is_array($es_config) ? $es_config : [];
+
+    $es_is_solr = $engine === SolrSearchEngine::class;
+    $form->addTextField('text', 'es_host', $engine::LABEL . ' URL', $es_config['host'] ?? $engine::DEFAULT_HOST, 'class="form-control col-6" required',
+        ($es_is_solr ? __('Address of the Solr server (version 7 or newer), for example') : __('Address of the Elasticsearch server (version 7 or 8), for example')) . ' ' . $engine::DEFAULT_HOST);
+    $form->addTextField('text', 'es_index', $es_is_solr ? __('Core Name') : __('Index Name'), $es_config['index_name'] ?? 'slims', 'class="form-control col-4" required',
+        __('Lowercase letters, numbers, dash and underscore only') . ($es_is_solr ? '. ' . __('The core must already exist on the Solr server, for example: bin/solr create -c slims') : ''));
+    $form->addTextField('text', 'es_username', __('Username'), $es_config['username'] ?? '', 'class="form-control col-4" autocomplete="off"', __('Leave empty when the server does not ask for a login'));
+    $form->addTextField('password', 'es_password', __('Password'), '', 'class="form-control col-4" autocomplete="new-password"', __('Leave empty to keep the saved password'));
+    $es_verify_options[] = array('1', __('Yes'));
+    $form->addCheckBox('es_skip_verify', __('Skip TLS Certificate Check'), $es_verify_options, ($es_config['verify_ssl'] ?? true) ? '' : '1', __('Only for a server that uses a self signed certificate'));
+    $form->addAnything(__('Next Step'), __('After saving, select this engine in System Configuration, then open System > Biblio Indexes and press Re-create Index.'));
     // Print form
     echo $form->printOut();
 } else {

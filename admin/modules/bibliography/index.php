@@ -31,6 +31,7 @@ use SLiMS\Filesystems\Storage;
 use SLiMS\Form\FormAjaxWithCustomField;
 use SLiMS\Plugins;
 use SLiMS\SearchEngine\DefaultEngine;
+use SLiMS\SearchEngine\RemoteIndexEngine;
 use SLiMS\SearchEngine\Engine;
 use SLiMS\SearchEngine\SphinxSearchEngine;
 use SLiMS\Ucs;
@@ -374,9 +375,6 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                     api::bibliolog_compare($dbs, $updateRecordID, $_SESSION['uid'], $_SESSION['realname'], $data['title'], $_currrawdata, $_SESSION['_prevrawdata'][$updateRecordID]);
                     unset($_SESSION['_prevrawdata'][$updateRecordID]);
                 }
-                if ($sysconf['index']['engine']['enable']) {
-                    api::update_to_index($_currrawdata);
-                }
                 // close window OR redirect main page
                 if ($in_pop_up) {
                     $itemCollID = (integer)$_POST['itemCollID'];
@@ -387,6 +385,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 }
                 // update index
                 $indexer->updateIndex($updateRecordID);
+                RemoteIndexEngine::sync($dbs, (int)$updateRecordID);
             } else {
                 utility::jsToastr('Bibliography', __('Bibliography Data FAILED to Updated. Please Contact System Administrator') . "\n" . $sql_op->error, 'error');
             }
@@ -445,9 +444,6 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                     api::bibliolog_write($dbs, $last_biblio_id, $_SESSION['uid'], $_SESSION['realname'], $data['title'], 'create', 'description', $_rawdata, 'New data. Bibliography.');
                     api::bibliolog_compare($dbs, $last_biblio_id, $_SESSION['uid'], $_SESSION['realname'], $data['title'], $_rawdata, NULL);
                 }
-                if ($sysconf['index']['engine']['enable']) {
-                    api::update_to_index($_rawdata);
-                }
                 // clear related sessions
                 $_SESSION['biblioAuthor'] = array();
                 $_SESSION['biblioTopic'] = array();
@@ -457,6 +453,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 // make index
                 $indexer->makeIndex($last_biblio_id);
                 $indexer->makeIndexWord($last_biblio_id);
+                RemoteIndexEngine::sync($dbs, (int)$last_biblio_id);
 
                 // auto insert catalog to UCS if enabled
                 if ($sysconf['ucs']['enable'] && $sysconf['ucs']['auto_insert']) {
@@ -485,7 +482,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             $safe_chars_first = preg_quote($chars_first, '/');
             $safe_chars_last = preg_quote($chars_last, '/');
             $sql_pattern = '^' . $safe_chars_first . '[0-9]{'.$zeros.',}' . $safe_chars_last . '$';
-            $last_q = $dbs->query("SELECT item_code FROM item WHERE item_code REGEXP '{$sql_pattern}' ORDER BY item_code DESC LIMIT 1");
+            $last_q = $dbs->query("SELECT item_code FROM item WHERE item_code REGEXP '" . $dbs->escape_string($sql_pattern) . "' ORDER BY item_code DESC LIMIT 1");
             if (!$dbs->errno && $last_q->num_rows > 0) {
                 $last_d = $last_q->fetch_row();
                 $ptn = '/' . $safe_chars_first . '|' . $safe_chars_last . '$/';
@@ -512,6 +509,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
 
             // update items data into search_biblio
             $indexer->updateItems((isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
+            RemoteIndexEngine::sync($dbs, (int)(isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
         }
 
         #$isset = array_key_exists('last_biblio_id', get_defined_vars());
@@ -581,6 +579,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
 
                 # delete from index
                 $indexer->deleteIndex($itemID);
+                RemoteIndexEngine::forget((int)$itemID);
 
                 // delete serial data
                 // check kardex if exist
@@ -698,7 +697,7 @@ if (!$in_pop_up) {
 /* main content */
 if (isset($_GET['action']) && $_GET['action'] == 'history') {
 
-    $biblioID = utility::filterData('biblioID', 'get', true, true, true);
+    $biblioID = (int)utility::filterData('biblioID', 'get', true, true, true);
     $table_spec = 'biblio_log AS bl';
     $criteria = 'bl.biblio_id=' . $biblioID;
     // create datagrid
@@ -759,7 +758,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
     }
     /* RECORD FORM */
     // try query
-    $itemID = (integer)isset($_POST['itemID']) ? $_POST['itemID'] : 0;
+    $itemID = (int)($_POST['itemID'] ?? 0);
     $_sql_rec_q = sprintf('SELECT b.*, p.publisher_name, pl.place_name FROM biblio AS b
     LEFT JOIN mst_publisher AS p ON b.publisher_id=p.publisher_id
     LEFT JOIN mst_place AS pl ON b.publish_place_id=pl.place_id

@@ -65,7 +65,7 @@ function visitOnLoan($member_id)
         $mquery = $dbs->query('SELECT member_name, inst_name FROM member WHERE member_id=\''.$member_id.'\'');
         $mdata = $mquery->fetch_row();
         $member_name = $dbs->escape_string($mdata[0]);
-        $institution = $mdata[1];
+        $institution = $dbs->escape_string((string)$mdata[1]);
         // insert visit
         $checkin_date  = date('Y-m-d H:i:s');
         $insert = $dbs->query("INSERT INTO visitor_count (member_id, member_name, institution, checkin_date) VALUES ('$member_id', '$member_name', '$institution', '$checkin_date')");
@@ -258,7 +258,7 @@ if (isset($_POST['overrideID']) AND !empty($_POST['overrideID'])) {
     $circulation->holiday_dayname = $_SESSION['holiday_dayname'];
     $circulation->holiday_date = $_SESSION['holiday_date'];
     // add item to loan session
-    $add = $circulation->addLoanSession($_POST['overrideID']);
+    $add = $circulation->addLoanSession($dbs->escape_string(trim($_POST['overrideID'])));
     echo '<script type="text/javascript">';
     echo 'location.href = \'loan.php\';';
     echo '</script>';
@@ -422,7 +422,9 @@ if (isset($_POST['reserveItemID'])) {
         writeLog('member', $dbs->escape_string($_SESSION['memberID']), 'circulation', $dbs->escape_string($_SESSION['realname']).' reserve item '.$item_id.' for member ('.$dbs->escape_string($_SESSION['memberID']).')', 'Reservation', 'Add');
         // add reservation to database
         $reserve_date = date('Y-m-d H:i:s');
-        $dbs->query('INSERT INTO reserve(member_id, biblio_id, item_code, reserve_date) VALUES (\''.$dbs->escape_string($_SESSION['memberID']).'\', \''.$biblio_d[0].'\', \''.$item_id.'\', \''.$reserve_date.'\')');
+        $reserved = $dbs->query('INSERT INTO reserve(member_id, biblio_id, item_code, reserve_date) VALUES (\''.$dbs->escape_string($_SESSION['memberID']).'\', \''.$biblio_d[0].'\', \''.$item_id.'\', \''.$reserve_date.'\')');
+        // execute registered hook
+        if ($reserved) Plugins::run(Plugins::CIRCULATION_AFTER_RESERVE, [$_SESSION['memberID'], $biblio_d[0], $item_id]);
         toastr(__('Reservation added'))->success();
         echo '<script type="text/javascript">';
         echo 'location.href = \'reserve_list.php\';';
@@ -443,7 +445,9 @@ if (isset($_POST['reserveID']) AND !empty($_POST['reserveID'])) {
     $reserve_q = $dbs->query('SELECT item_code FROM reserve WHERE reserve_id='.$reserveID);
     $reserve_d = $reserve_q->fetch_row();
     // delete reservation record from database
-    $dbs->query('DELETE FROM reserve WHERE reserve_id='.$reserveID);
+    $reserve_deleted = $dbs->query('DELETE FROM reserve WHERE reserve_id='.$reserveID);
+    // execute registered hook
+    if ($reserve_deleted) Plugins::run(Plugins::CIRCULATION_AFTER_RESERVE_DELETE, [$reserveID, $reserve_d[0] ?? null]);
     // write log
     writeLog('member', $dbs->escape_string($_SESSION['memberID']), 'circulation', $dbs->escape_string($_SESSION['realname']).' remove reservation for item '.$reserve_d[0].' for member ('.$dbs->escape_string($_SESSION['memberID']).')', 'Reservation', 'Delete');
     toastr(__('Reservation removed'))->success();

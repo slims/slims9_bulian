@@ -108,7 +108,7 @@ if ($file_d['mime_type'] == 'application/pdf') {
 /**
  * Video strema file
  */
-if (strpos($file_d['mime_type'], 'video') === true) {
+if (strpos($file_d['mime_type'], 'video/') === 0) {
   require_once LIB . 'VideoStream.php';
   $stream = new VideoStream($repository, $file_loc, $file_d['mime_type']);
   $stream->start();

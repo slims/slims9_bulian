@@ -4,6 +4,7 @@ namespace SLiMS\Auth;
 use SLiMS\Auth\Exception;
 use SLiMS\Auth\Methods\Contract;
 use SLiMS\DB;
+use SLiMS\Plugins;
 
 class Validator
 {
@@ -51,9 +52,12 @@ class Validator
 
             $authenticate->generateSession();
 
+            Plugins::run(Plugins::AUTH_AFTER_LOGIN, [$type, $authenticate->getData()]);
+
             return true;
         } catch (\Exception $e) {
             $this->error = $e->getMessage();
+            Plugins::run(Plugins::AUTH_LOGIN_FAILED, [$type, $this->error]);
             return false;
         }
     }
@@ -298,6 +302,8 @@ class Validator
     function logout($destroy= true): void
     {
         if ($this->isUserLoggedIn()) {
+
+            Plugins::run(Plugins::AUTH_BEFORE_LOGOUT, [$_SESSION['uid'] ?? null]);
 
             // delete the user token
             $this->deleteUserToken($_SESSION['uid']);

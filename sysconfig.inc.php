@@ -56,6 +56,10 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) require __DIR__ . '/vendor/au
 // SLiMS Autoload
 require __DIR__ . '/lib/autoload.php';
 
+// senayan version
+define('SENAYAN_VERSION', 'SLiMS 9 (...)');
+define('SENAYAN_VERSION_TAG', 'v9.9.0');
+
 // Error handler
 require __DIR__ . '/lib/errorHandler.inc.php';
 registerSlimsHandler();
@@ -81,10 +85,6 @@ $plugins = Plugins::getInstance();
 if ((bool) ini_get('safe_mode')) {
     define('SENAYAN_IN_SAFE_MODE', 1);
 }
-
-// senayan version
-define('SENAYAN_VERSION', 'SLiMS 9 (Bulian D Ace)');
-define('SENAYAN_VERSION_TAG', 'v9.8.0');
 
 // senayan session cookies name
 define('COOKIES_NAME', 'SenayanAdmin');
@@ -443,19 +443,6 @@ $sysconf['index']['sphinx_opts'] = array(
 	'select' => null, 'limit' => 20,
     'max_limit' => 100000, // must be less or same with max_matches in sphinx.conf
 	'ranker' => null);
-
-$sysconf['index']['engine']['enable'] = FALSE;
-$sysconf['index']['engine']['type'] = 'es'; // value can be 'solr' OR 'es' for ElasticSearch
-$sysconf['index']['engine']['solr_opts'] = array(
-    'host' => 'http://172.17.0.4',
-    'port' => 8983,
-    'collection' => 'slims' // name of collection in Solr
-  );
-
-$sysconf['index']['engine']['es_opts'] = array(
-  'hosts' => ['localhost:9200'],
-  'index' => 'slims' // name of index in ElasticSearch
-);
 
 $sysconf['index']['word'] = true;
 /**
