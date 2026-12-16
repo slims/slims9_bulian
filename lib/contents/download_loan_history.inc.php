@@ -63,7 +63,7 @@ if (!$is_member_login) {
             'l.loan_date AS \''.__('Loan Date').'\'',
             'l.return_date AS \''.__('Return Date').'\'');
         $_loan_hist->setSQLorder('l.loan_date DESC');
-        $_criteria = sprintf('m.member_id=\'%s\' AND l.is_lent=1 AND is_return=1 ', $_SESSION['mid']);
+        $_criteria = sprintf('m.member_id=\'%s\' AND l.is_lent=1 AND is_return=1 ', $dbs->escape_string($_SESSION['mid']));
         $_loan_hist->setSQLCriteria($_criteria);
 
     /* callback function to show overdue */
