@@ -113,7 +113,7 @@ class member_logon
                 m.member_email, m.expire_date, m.register_date, m.is_pending,
                 m.member_type_id, mt.member_type_name, mt.enable_reserve, mt.reserve_limit
                 FROM member AS m LEFT JOIN mst_member_type AS mt ON m.member_type_id=mt.member_type_id
-                WHERE m.member_id=\''.$this->user_info['member_id'].'\'');
+                WHERE m.member_id=\''.$this->obj_db->escape_string((string)$this->user_info['member_id']).'\'');
             if ($_check_q->num_rows < 1) {
                 $_curr_date = date('Y-m-d H:i:s');
                 $_userid_field = strtolower($ldap_configs['userid_field']);
@@ -194,7 +194,7 @@ class member_logon
             //check if md5
             if($this->user_info['mpasswd'] == md5($this->password)){
                 $_sql_update_password = sprintf("UPDATE member SET mpasswd = '%s', last_update = CURDATE() WHERE member_id = '%s'",
-                password_hash($this->password, PASSWORD_BCRYPT), $this->username);
+                password_hash($this->password, PASSWORD_BCRYPT), $this->obj_db->escape_string($this->username));
                 $_update_q = $this->obj_db->query($_sql_update_password);
                 // error check
                 if ($this->obj_db->error) {
