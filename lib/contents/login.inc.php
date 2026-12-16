@@ -33,6 +33,7 @@ use SLiMS\AlLibrarian;
 use SLiMS\Captcha\Factory as Captcha;
 use Volnix\CSRF\CSRF;
 use SLiMS\Auth\Validator;
+use SLiMS\Auth\LoginThrottle;
 use SLiMS\Http\Cookie;
 
 if ($sysconf['baseurl'] != '') {
@@ -102,7 +103,16 @@ if (isset($_POST['logMeIn'])) {
     // Empty username or password
     if (empty($username) or empty($password)) redirect()->withMessage('empty_field', __('Please supply valid username and password'))->back();
 
-    if ($logon->process('admin')) {
+    // too many failed attempts from this address for this username: refuse before checking the password
+    $throttle = new LoginThrottle('staff');
+    $loginLocked = $throttle->lockedFor($username);
+
+    if ($loginLocked > 0) {
+        http_response_code(429);
+        header('Retry-After: ' . $loginLocked);
+        writeLog('staff', $username, 'Login', 'Login BLOCKED (too many failed attempts) for user ' . $username . ' from address ' . ip());
+    } elseif ($logon->process('admin')) {
+        $throttle->reset($username);
         // remember me
         if (isset($_POST['remember']) && $_POST['remember'] == 1) {
             $_SESSION['remember_me'] = true;
@@ -142,6 +152,7 @@ if (isset($_POST['logMeIn'])) {
 
         redirect('admin/index.php');
     } else {
+        $throttle->recordFailure($username);
         // write log
         writeLog('staff', $username, 'Login', 'Login FAILED for user ' . $username . ' from address ' . ip());
 
@@ -210,6 +221,9 @@ $_uname = (isset($_COOKIE['uname'])) ? trim($_COOKIE['uname']) : '';
                 flash()->danger($key);
             }
         ?>
+            <?php if (!empty($loginLocked)) { ?>
+                <div class="alert alert-danger"><?= htmlspecialchars(sprintf(__('Too many failed login attempts. Please try again in %d minutes.'), (int)ceil($loginLocked / 60)), ENT_QUOTES, 'UTF-8') ?></div>
+            <?php } ?>
 
             <div class="heading1"><?php echo __('Username'); ?></div>
             <div class="login_input"><input type="text" name="userName" id="userName" class="login_input" required /></div>
