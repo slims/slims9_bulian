@@ -84,11 +84,14 @@ $datagrid->setSQLorder("l.loan_date DESC");
 
 // change the record order
 if (isset($_GET['fld']) AND isset($_GET['dir'])) {
-    $allowed_fields = array('item_code','member_id','title','loan_date','due_date');
+    // the query joins loan, member, item and biblio, so map each sort key
+    // to its table-qualified column to keep ORDER BY unambiguous
+    $allowed_fields = array('item_code' => 'i.item_code', 'member_id' => 'm.member_id',
+        'title' => 'b.title', 'loan_date' => 'l.loan_date', 'due_date' => 'l.due_date');
     $fld = $_GET['fld'];
     $dir = strtoupper($_GET['dir']);
-    if (in_array($fld, $allowed_fields) && in_array($dir, array('ASC','DESC'))) {
-        $datagrid->setSQLorder($fld . ' ' . $dir);
+    if (is_string($fld) && isset($allowed_fields[$fld]) && in_array($dir, array('ASC','DESC'))) {
+        $datagrid->setSQLorder($allowed_fields[$fld] . ' ' . $dir);
     }
 }
 
