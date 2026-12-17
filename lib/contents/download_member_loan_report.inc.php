@@ -82,7 +82,7 @@ if (!$is_member_login) {
         $sql_current_loan = 'SELECT l.member_id, l.item_code, b.title, l.loan_date, l.due_date FROM loan AS l ';
         $sql_current_loan .= 'LEFT JOIN item AS i ON l.item_code=i.item_code ';
         $sql_current_loan .= 'LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id ';
-        $sql_current_loan .= sprintf('WHERE l.member_id=\'%s\' AND l.is_lent=1 AND is_return=0', $_SESSION['mid']);
+        $sql_current_loan .= sprintf('WHERE l.member_id=\'%s\' AND l.is_lent=1 AND is_return=0', $dbs->escape_string($_SESSION['mid']));
         $qry_current_loan = $dbs->query($sql_current_loan);
         $_result = '<table width="100%" cellpadding="5" cellspacing="0">';
         $_result .= '<tr>';
@@ -119,7 +119,7 @@ if (!$is_member_login) {
         $sql_past_loan = 'SELECT l.member_id, l.item_code, b.title, l.loan_date, l.due_date, l.return_date FROM loan AS l ';
         $sql_past_loan .= 'LEFT JOIN item AS i ON l.item_code=i.item_code ';
         $sql_past_loan .= 'LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id ';
-        $sql_past_loan .= sprintf('WHERE l.member_id=\'%s\' AND l.is_lent=1 AND is_return=1', $_SESSION['mid']);
+        $sql_past_loan .= sprintf('WHERE l.member_id=\'%s\' AND l.is_lent=1 AND is_return=1', $dbs->escape_string($_SESSION['mid']));
         #echo $sql_past_loan; die();
         $qry_past_loan = $dbs->query($sql_past_loan);
         $_result = '<table width="100%" cellpadding="5" cellspacing="0">';

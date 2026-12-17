@@ -57,6 +57,7 @@ require MDLBS.'circulation/circulation_base_lib.inc.php';
 function visitOnLoan($member_id)
 {
     global $dbs;
+    $member_id = $dbs->escape_string((string)$member_id);
     $now = date('Y-m-d');
     // check if already checkin
     $query = $dbs->query('SELECT visitor_id FROM visitor_count WHERE member_id=\''.$member_id.'\' AND checkin_date LIKE \''.$now.'%\'');
@@ -81,7 +82,7 @@ function visitOnLoan($member_id)
 // transaction is finished
 if (isset($_POST['finish'])) {
     // create circulation object
-    $memberID = $dbs->escape_string($_SESSION['memberID']);
+    $memberID = $_SESSION['memberID'];
     $circulation = new circulation($dbs, $memberID);
     // finish loan transaction    
     $flush = $circulation->finishLoanSession();
@@ -110,7 +111,7 @@ if (isset($_POST['finish'])) {
             // open receipt windows
             echo 'parent.openWin(\''.MWB.'circulation/pop_loan_receipt.php\', \'popReceipt\', 350, 500, true);';
         }
-        echo 'parent.$(\'#mainContent\').simbioAJAX(\''.MWB.'circulation/index.php\', {method: \'post\', addData: \'finishID='.$memberID.'\'});';
+        echo 'parent.$(\'#mainContent\').simbioAJAX(\''.MWB.'circulation/index.php\', {method: \'post\', addData: \'finishID='.rawurlencode($memberID).'\'});';
         echo '</script>';
     }
     exit();
@@ -124,14 +125,14 @@ if (isset($_POST['process']) AND isset($_POST['loanID'])) {
         $loan_q = $dbs->query('SELECT item_code FROM loan WHERE loan_id='.$loanID);
         $loan_d = $loan_q->fetch_row();
         // create circulation object
-        $circulation = new circulation($dbs, $dbs->escape_string($_SESSION['memberID']));
+        $circulation = new circulation($dbs, $_SESSION['memberID']);
         $circulation->ignore_holidays_fine_calc = $sysconf['ignore_holidays_fine_calc'];
         $circulation->holiday_dayname = $_SESSION['holiday_dayname'];
         $circulation->holiday_date = $_SESSION['holiday_date'];
         if ($_POST['process'] == 'return') {
             $return_status = $circulation->returnItem($loanID);
             // write log
-            writeLog('member', $dbs->escape_string($_SESSION['memberID']), 'circulation', $dbs->escape_string($_SESSION['realname']).' return item '.$loan_d[0].' for member ('.$dbs->escape_string($_SESSION['memberID']).')', 'Loan', 'Return');
+            writeLog('member', $_SESSION['memberID'], 'circulation', $dbs->escape_string($_SESSION['realname']).' return item '.$loan_d[0].' for member ('.$_SESSION['memberID'].')', 'Loan', 'Return');
             if ($circulation->loan_have_overdue) {
                 toastr(__('Overdue fines inserted to fines database'))->success();
             }
@@ -154,7 +155,7 @@ if (isset($_POST['process']) AND isset($_POST['loanID'])) {
                 echo '</script>';
             } else {
                 // write log
-                writeLog('member', $dbs->escape_string($_SESSION['memberID']), 'circulation', $dbs->escape_string($_SESSION['realname']).' extend loan for item '.$loan_d[0].' for member ('.$dbs->escape_string($_SESSION['memberID']).')', 'Loan', 'Extended');
+                writeLog('member', $_SESSION['memberID'], 'circulation', $dbs->escape_string($_SESSION['realname']).' extend loan for item '.$loan_d[0].' for member ('.$_SESSION['memberID'].')', 'Loan', 'Extended');
                 toastr(__('Loan Extended'))->success();
                 if ($circulation->loan_have_overdue) {
                     toastr(__('Overdue fines inserted to fines database'))->success();
@@ -172,7 +173,7 @@ if (isset($_POST['process']) AND isset($_POST['loanID'])) {
 if (isset($_POST['tempLoanID'])) {
     $_POST['tempLoanID'] = $dbs->escape_string($_POST['tempLoanID']);
     // create circulation object
-    $circulation = new circulation($dbs, $dbs->escape_string($_SESSION['memberID']));
+    $circulation = new circulation($dbs, $_SESSION['memberID']);
     // set holiday settings
     $circulation->holiday_dayname = $_SESSION['holiday_dayname'];
     $circulation->holiday_date = $_SESSION['holiday_date'];
@@ -240,7 +241,7 @@ if (isset($_POST['tempLoanID'])) {
         echo 'location.href = \'loan.php\';';
         echo '</script>';
     } else {
-        writeLog('member', $dbs->escape_string($_SESSION['memberID']), 'circulation', $dbs->escape_string($_SESSION['realname']).' insert new loan ('.$_POST['tempLoanID'].') for member ('.$dbs->escape_string($_SESSION['memberID']).')', 'Loan', 'Add');
+        writeLog('member', $_SESSION['memberID'], 'circulation', $dbs->escape_string($_SESSION['realname']).' insert new loan ('.$_POST['tempLoanID'].') for member ('.$_SESSION['memberID'].')', 'Loan', 'Add');
         echo '<script type="text/javascript">';
         echo 'location.href = \'loan.php\';';
         echo '</script>';
@@ -253,7 +254,7 @@ if (isset($_POST['overrideID']) AND !empty($_POST['overrideID'])) {
     // define constant
     define('IGNORE_LOAN_RULES', 1);
     // create circulation object
-    $circulation = new circulation($dbs, $dbs->escape_string($_SESSION['memberID']));
+    $circulation = new circulation($dbs, $_SESSION['memberID']);
     // set holiday settings
     $circulation->holiday_dayname = $_SESSION['holiday_dayname'];
     $circulation->holiday_date = $_SESSION['holiday_date'];
@@ -268,7 +269,7 @@ if (isset($_POST['overrideID']) AND !empty($_POST['overrideID'])) {
 // remove temporary item session
 if (isset($_GET['removeID'])) {
     // create circulation object
-    $circulation = new circulation($dbs, $dbs->escape_string($_SESSION['memberID']));
+    $circulation = new circulation($dbs, $_SESSION['memberID']);
     // remove item from loan session
     $circulation->removeLoanSession($_GET['removeID']);
     $msg = str_replace('{removeID}', $_GET['removeID'], __('Item {removeID} removed from session')); //mfc
@@ -318,7 +319,7 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
             $reserve_q = $dbs->query('SELECT r.member_id, m.member_name
                 FROM reserve AS r
                 LEFT JOIN member AS m ON r.member_id=m.member_id
-                WHERE item_code=\''.$loan_d['item_code'].'\' ORDER BY reserve_date ASC LIMIT 1');
+                WHERE item_code=\''.$dbs->escape_string($loan_d['item_code']).'\' ORDER BY reserve_date ASC LIMIT 1');
             $reserve_d = $reserve_q->fetch_row();
             $member = $reserve_d[1].' ('.$reserve_d[0].')';
             $reserve_msg = str_replace(array('{itemCode}', '{member}'), array($loan_d['item_code'], $member), __('Item {itemCode} is being reserved by member {member}')); //mfc
@@ -419,7 +420,7 @@ if (isset($_POST['reserveItemID'])) {
     $avail_d = $avail_q->fetch_row();
     if ($avail_d[0] > 0) {
         // write log
-        writeLog('member', $dbs->escape_string($_SESSION['memberID']), 'circulation', $dbs->escape_string($_SESSION['realname']).' reserve item '.$item_id.' for member ('.$dbs->escape_string($_SESSION['memberID']).')', 'Reservation', 'Add');
+        writeLog('member', $_SESSION['memberID'], 'circulation', $dbs->escape_string($_SESSION['realname']).' reserve item '.$item_id.' for member ('.$_SESSION['memberID'].')', 'Reservation', 'Add');
         // add reservation to database
         $reserve_date = date('Y-m-d H:i:s');
         $reserved = $dbs->query('INSERT INTO reserve(member_id, biblio_id, item_code, reserve_date) VALUES (\''.$dbs->escape_string($_SESSION['memberID']).'\', \''.$biblio_d[0].'\', \''.$item_id.'\', \''.$reserve_date.'\')');
@@ -449,7 +450,7 @@ if (isset($_POST['reserveID']) AND !empty($_POST['reserveID'])) {
     // execute registered hook
     if ($reserve_deleted) Plugins::run(Plugins::CIRCULATION_AFTER_RESERVE_DELETE, [$reserveID, $reserve_d[0] ?? null]);
     // write log
-    writeLog('member', $dbs->escape_string($_SESSION['memberID']), 'circulation', $dbs->escape_string($_SESSION['realname']).' remove reservation for item '.$reserve_d[0].' for member ('.$dbs->escape_string($_SESSION['memberID']).')', 'Reservation', 'Delete');
+    writeLog('member', $_SESSION['memberID'], 'circulation', $dbs->escape_string($_SESSION['realname']).' remove reservation for item '.$reserve_d[0].' for member ('.$_SESSION['memberID'].')', 'Reservation', 'Delete');
     toastr(__('Reservation removed'))->success();
     echo '<script type="text/javascript">';
     echo 'location.href = \'reserve_list.php\';';
@@ -482,6 +483,8 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         // clear previous sessions
         $_SESSION['temp_loan'] = array();
         $memberID = trim(preg_replace('@\s*(<.+)$@i', '', $_POST['memberID']));
+        // member_id column is varchar(20): longer input can never be a valid member
+        if (mb_strlen($memberID) > 20) $memberID = mb_substr($memberID, 0, 20);
 
         // Hook new transaction
         Plugins::getInstance()->execute(Plugins::CIRCULATION_AFTER_START_TRANSACTION);
@@ -491,14 +494,15 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
     }
     $member = new member($dbs, $memberID);
     if (!$member->valid()) {
-        echo '<div class="errorBox">'.__('Member ID').' '.$memberID.' '.__(' not valid (unregistered in database)').'</div>'; //mfc
+        echo '<div class="errorBox">'.__('Member ID').' '.htmlspecialchars($memberID, ENT_QUOTES, 'UTF-8').' '.__(' not valid (unregistered in database)').'</div>'; //mfc
     } else {
         // get member information
         $member_type_d = $member->getMemberTypeProp();
         // member type ID
         $_SESSION['memberTypeID'] = $dbs->escape_string($member->member_type_id);
         // save member ID to the sessions
-        $_SESSION['memberID'] = $dbs->escape_string($member->member_id);
+        // raw ID: every query escapes or binds it where it is used
+        $_SESSION['memberID'] = $member->member_id;
         // create renewed/reborrow session array
         $_SESSION['reborrowed'] = array();
         // check membership expire

@@ -36,6 +36,15 @@ $sanitizer->cleanUp(
     exception: ['contentDesc','comment','classic_footer_about_us','classic_map_desc']
 );
 
+// lastQueryStr is echoed back inside single quoted JavaScript strings by many modules:
+// drop the characters that could close the string or the script block
+foreach (['_POST', '_GET'] as $_superGlobal) {
+    if (isset($GLOBALS[$_superGlobal]['lastQueryStr']) && is_string($GLOBALS[$_superGlobal]['lastQueryStr'])) {
+        $GLOBALS[$_superGlobal]['lastQueryStr'] = preg_replace('/[\'"`\\\\<>\x00-\x1F]/', '', $GLOBALS[$_superGlobal]['lastQueryStr']);
+    }
+}
+unset($_superGlobal);
+
 // use session factory to handle session based on default SLiMS or user handler
 SessionFactory::use(config('customSession', Files::class))->start('admin');
 

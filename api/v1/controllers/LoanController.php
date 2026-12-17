@@ -57,8 +57,24 @@ class LoanController extends Controller
         return ($query->fetch_row())[0];
     }
 
+    /**
+     * Only a plain Y-m-d date is accepted for date based routes
+     */
+    private function validDate($value): string
+    {
+        $value = (string)$value;
+        $d = \DateTime::createFromFormat('Y-m-d', $value);
+        if (!$d || $d->format('Y-m-d') !== $value) {
+            http_response_code(400);
+            parent::withJson(['error' => 'Bad Request', 'message' => 'Date must use Y-m-d format']);
+            exit;
+        }
+        return $value;
+    }
+
     public function getDate($start_date, $print = true)
     {
+        $start_date = $this->validDate($start_date);
         $sql = "SELECT DATE_FORMAT(loan_date,'%d/%m') AS loandate, loan_date
             FROM loan WHERE loan_date BETWEEN DATE_SUB('".$start_date."', INTERVAL 8 DAY) AND '".$start_date."' 
             GROUP BY loan_date ORDER BY loan_date";
@@ -75,6 +91,7 @@ class LoanController extends Controller
 
     public function getSummaryDate($date)
     {
+        $date = $this->validDate($date);
 
         $dates = $this->getDate($date, false);
         $return = [

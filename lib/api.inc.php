@@ -327,8 +327,13 @@ class api
     $s_mbr .= 'SELECT mmt.member_type_name, mbr.* ';
     $s_mbr .= 'FROM member AS mbr ';
     $s_mbr .= 'LEFT JOIN mst_member_type AS mmt ON mbr.member_type_id=mmt.member_type_id ';
-    $s_mbr .= 'WHERE mbr.member_id=\''.$member_id.'\'';
-    $q_mbr = $obj_db->query($s_mbr);
+    $s_mbr .= 'WHERE mbr.member_id=?';
+    // $member_id is the raw (unescaped) member ID
+    $member_id = (string)$member_id;
+    $st_mbr = $obj_db->prepare($s_mbr);
+    $st_mbr->bind_param('s', $member_id);
+    $st_mbr->execute();
+    $q_mbr = $st_mbr->get_result();
     if (!$obj_db->errno) {
       $_return = [];
       while ($r_mbr = $q_mbr->fetch_assoc()) {

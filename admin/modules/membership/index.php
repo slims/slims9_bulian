@@ -291,7 +291,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
             $update = $sql_op->update('member', $data, "member_id='$updateRecordID'");
             if ($update) {
                 // execute registered hook
-                if (Plugins::hasHook(Plugins::MEMBERSHIP_AFTER_UPDATE)) Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_UPDATE, ['data' => api::member_load($dbs, $updateRecordID)]);
+                if (Plugins::hasHook(Plugins::MEMBERSHIP_AFTER_UPDATE)) Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_UPDATE, ['data' => api::member_load($dbs, trim($_POST['updateRecordID']))]);
                 // update custom data
                 if (isset($custom_data)) {
                     // check if custom data for this record exists
@@ -346,7 +346,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                   @$sql_op->insert('member_custom', $custom_data);
                 }
 
-                if (Plugins::hasHook(Plugins::MEMBERSHIP_AFTER_SAVE)) Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_SAVE, ['data' => api::member_load($dbs, $data['member_id'])]);
+                if (Plugins::hasHook(Plugins::MEMBERSHIP_AFTER_SAVE)) Plugins::getInstance()->execute(Plugins::MEMBERSHIP_AFTER_SAVE, ['data' => api::member_load($dbs, $memberID)]);
 
                 toastr(__('New Member Data Successfully Saved'))->success();
                 // upload status alert

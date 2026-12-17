@@ -326,7 +326,7 @@ class Validator
             'expires' => time()-86400,
             'path' => $path,
             'domain' => '',
-            'secure' => false,
+            'secure' => \SLiMS\SecurityHeaders::isHttps(),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);

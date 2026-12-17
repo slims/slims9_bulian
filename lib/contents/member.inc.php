@@ -398,7 +398,7 @@ if ($is_member_login) :
             'l.loan_date AS \'' . __('Loan Date') . '\'',
             'l.due_date AS \'' . __('Due Date') . '\'');
         $_loan_list->setSQLorder('l.loan_date DESC');
-        $_criteria = sprintf('m.member_id=\'%s\' AND l.is_lent=1 AND is_return=0 ', $_SESSION['mid']);
+        $_criteria = sprintf('m.member_id=\'%s\' AND l.is_lent=1 AND is_return=0 ', $dbs->escape_string($_SESSION['mid']));
         $_loan_list->setSQLCriteria($_criteria);
 
         // modify column value
@@ -427,7 +427,7 @@ if ($is_member_login) :
         $_mark_list->setSQLColumn('b.title AS \'' . __('Title') . '\'', 'bm.created_at AS \'' . __('Marked At') . '\'','bm.biblio_id AS \'' . __('Action') . '\'');
         $_mark_list->setSQLorder('bm.created_at DESC');
         // $_mark_list->invisible_fields = [2];
-        $_criteria = sprintf('bm.member_id=\'%s\'', $_SESSION['mid']);
+        $_criteria = sprintf('bm.member_id=\'%s\'', $dbs->escape_string($_SESSION['mid']));
         $_mark_list->setSQLCriteria($_criteria);
 
 
@@ -506,7 +506,7 @@ if ($is_member_login) :
             'l.loan_date AS \'' . __('Loan Date') . '\'',
             'l.return_date AS \'' . __('Return Date') . '\'');
         $_loan_hist->setSQLorder('l.loan_date DESC');
-        $_criteria = sprintf('m.member_id=\'%s\' AND l.is_lent=1 AND is_return=1 ', $_SESSION['mid']);
+        $_criteria = sprintf('m.member_id=\'%s\' AND l.is_lent=1 AND is_return=1 ', $dbs->escape_string($_SESSION['mid']));
         $_loan_hist->setSQLCriteria($_criteria);
 
         // modify column value
@@ -691,7 +691,7 @@ if ($is_member_login) :
 
         // hitung yang sedang direservasi
         $sql = "SELECT COUNT(reserve_id) FROM reserve WHERE member_id='%s'";
-        $query = $dbs->query(sprintf($sql, $_SESSION['mid']));
+        $query = $dbs->query(sprintf($sql, $dbs->escape_string($_SESSION['mid'])));
         $data = $query->fetch_row();
         
         // hitung tinggal berapa kesempatan untuk reservasinya
@@ -738,8 +738,8 @@ if ($is_member_login) :
 
     function _isAlreadyReserved($dbs, $biblio_id)
     {
-        $sql = "SELECT member_id FROM reserve WHERE biblio_id='%s' AND member_id='%s'";
-        $query = $dbs->query(sprintf($sql, $biblio_id, $_SESSION['mid']));
+        $sql = "SELECT member_id FROM reserve WHERE biblio_id=%d AND member_id='%s'";
+        $query = $dbs->query(sprintf($sql, (int)$biblio_id, $dbs->escape_string($_SESSION['mid'])));
         return $query->num_rows > 0;
     }
 

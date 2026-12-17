@@ -173,12 +173,12 @@ class circulation extends member
             if (!defined('IGNORE_LOAN_RULES')) {
                 // check if this item is being reserved by other member
                 $_resv_q = $this->obj_db->query("SELECT * FROM reserve AS rs
-                    WHERE rs.item_code='$str_item_code' AND rs.member_id<>'".$_SESSION['memberID']."'");
+                    WHERE rs.item_code='$str_item_code' AND rs.member_id<>'".$this->obj_db->escape_string((string)$this->member_id)."'");
                 if ($_resv_q->num_rows > 0) {
                     $_resv2_q = $this->obj_db->query("SELECT * FROM reserve AS rs
                         WHERE rs.item_code='$str_item_code' ORDER BY reserve_date ASC LIMIT 1");
                     $_resv2_d = $_resv2_q->fetch_assoc();
-                    if ($_resv2_d['member_id'] != $_SESSION['memberID']) {
+                    if ($_resv2_d['member_id'] != $this->member_id) {
                         return ITEM_RESERVED;
                     }
                 }
@@ -319,7 +319,7 @@ class circulation extends member
         // check if this item is being reserved by other member
         $_resv_q = $this->obj_db->query("SELECT l.item_code FROM reserve AS rs
             INNER JOIN loan AS l ON rs.item_code=l.item_code
-            WHERE l.loan_id=$int_loan_id AND rs.member_id!='".$_SESSION['memberID']."'");
+            WHERE l.loan_id=$int_loan_id AND rs.member_id!='".$this->obj_db->escape_string((string)$this->member_id)."'");
         if ($_resv_q->num_rows > 0) {
             return ITEM_RESERVED;
         }
@@ -497,7 +497,7 @@ class circulation extends member
         LEFT JOIN mst_language l ON b.language_id=l.language_id
         LEFT JOIN mst_location ml ON i.location_id=ml.location_id
         LEFT JOIN mst_coll_type mct ON i.coll_type_id=mct.coll_type_id
-        LEFT JOIN member m ON m.member_id='{$loan_data['member_id']}'
+        LEFT JOIN member m ON m.member_id='".$this->obj_db->escape_string((string)$loan_data['member_id'])."'
         LEFT JOIN mst_member_type mmt ON m.member_type_id=mmt.member_type_id
         WHERE i.item_code='{$loan_data['item_code']}'";
 
@@ -672,7 +672,7 @@ class circulation extends member
                             $_SESSION['receipt_record']['loan'][] = $_loans;
                         }
                         // remove any reservation related to this items
-                        @$this->obj_db->query('DELETE FROM reserve WHERE member_id=\''.$this->member_id.'\' AND item_code=\''.$data['item_code'].'\'');
+                        @$this->obj_db->query('DELETE FROM reserve WHERE member_id=\''.$this->obj_db->escape_string((string)$this->member_id).'\' AND item_code=\''.$data['item_code'].'\'');
                     } else {
                         throw new Exception($sql_op->error);
                     }
