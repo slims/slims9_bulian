@@ -194,7 +194,7 @@ if (!isset($_GET['section'])):
   $html .= '<label><strong>' . __('Email Address for Reply Name') . '</strong></label>';
   $html .= '<input type="text" name="replytoname" value="' . setValue('reply_to_name') . '" class="form-control col-4 noAutoFocus" placeholder="' . setPlaceholder('reply_to_name') . '"/>';
   $html .= '</div>';
-  $form->addAnything(__('"Reply to" same as Email Sender'), $html);
+  $form->addAnything(__('Use a different Reply-To address'), $html);
 
   // test mail
   if ($isConfigExists)
