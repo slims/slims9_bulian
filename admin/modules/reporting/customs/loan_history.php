@@ -251,8 +251,16 @@ if (!$reportView) {
             return '<strong>' . __('On Loan') . '' . $renew_str . '</strong>';
         } else {
             $is_overdued_str = '';
-            if ($array_data[10] > $array_data[6]) {
-                $days = round(abs(strtotime($array_data[10]) - strtotime($array_data[6])) / 86400);
+            // Compare the return date against the due date, by date only.
+            // $array_data[9] = return_date, $array_data[6] = due_date.
+            // The previous code compared last_update (a DATETIME) with due_date
+            // (a DATE) as strings, so an item returned on its due date was
+            // flagged "Overdue 0 Day", and later edits to the loan could change
+            // the result.
+            $return_date = substr((string) $array_data[9], 0, 10);
+            $due_date = substr((string) $array_data[6], 0, 10);
+            if ($return_date !== '' && $return_date > $due_date) {
+                $days = round((strtotime($return_date) - strtotime($due_date)) / 86400);
                 $is_overdued_str .= ' - <small class="badge badge-danger">' . __('Overdue') . ' ' . $days . ' ' . __('Day') . '</small>';
             }
             return __('Returned') . $is_overdued_str;
