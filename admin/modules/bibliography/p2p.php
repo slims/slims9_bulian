@@ -160,7 +160,7 @@ if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
       $biblio['publish_place_id'] = utility::getID($dbs, 'mst_place', 'place_id', 'place_name', $record['publish_place'], $place_cache);
       unset($biblio['publish_place']);
       // language
-      $biblio['language_id'] = utility::getID($dbs, 'mst_language', 'language_id', 'language_name', $record['language']['name'], $lang_cache);
+      $biblio['language_id'] = utility::getLanguageID($dbs, $record['language']['code'] ?? '', $record['language']['name'] ?? '', $lang_cache);
       unset($biblio['language']);
       // authors
       $authors = array();

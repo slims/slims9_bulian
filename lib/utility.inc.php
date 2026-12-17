@@ -304,6 +304,91 @@ class utility
 
 
     /**
+     * ISO 639-2 (bibliographic and terminology) codes used by MARC 041 and
+     * MODS languageTerm, mapped to the ISO 639-1 codes SLiMS uses as
+     * mst_language.language_id ("en", "id", ...).
+     */
+    private static $iso639_2_to_1 = [
+        'ara' => 'ar', 'chi' => 'zh', 'zho' => 'zh', 'dut' => 'nl', 'nld' => 'nl',
+        'eng' => 'en', 'fre' => 'fr', 'fra' => 'fr', 'ger' => 'de', 'deu' => 'de',
+        'gre' => 'el', 'ell' => 'el', 'heb' => 'he', 'hin' => 'hi', 'ind' => 'id',
+        'ita' => 'it', 'jav' => 'jv', 'jpn' => 'ja', 'kor' => 'ko', 'lat' => 'la',
+        'may' => 'ms', 'msa' => 'ms', 'per' => 'fa', 'fas' => 'fa', 'por' => 'pt',
+        'rus' => 'ru', 'spa' => 'es', 'sun' => 'su', 'tha' => 'th', 'tur' => 'tr',
+        'urd' => 'ur', 'vie' => 'vi', 'tgl' => 'tl', 'fil' => 'tl', 'ben' => 'bn',
+        'tam' => 'ta', 'swe' => 'sv', 'nor' => 'no', 'dan' => 'da', 'fin' => 'fi',
+        'pol' => 'pl', 'cze' => 'cs', 'ces' => 'cs', 'hun' => 'hu', 'rum' => 'ro',
+        'ron' => 'ro', 'ukr' => 'uk', 'swa' => 'sw',
+    ];
+
+
+    /**
+     * Static Method to get the language_id of a mst_language record,
+     * adding the language when it does not exist yet.
+     *
+     * mst_language uses a short code (char 5) as its primary key, not an
+     * auto increment number, so utility::getID() cannot be used for it: a new
+     * language would be inserted with an empty language_id and the biblio
+     * would get language_id 0.
+     *
+     * @param   object  $obj_db
+     * @param   string  $str_code   language code, e.g. "eng" (MARC 041) or "en"
+     * @param   string  $str_name   language name, e.g. "English"
+     * @param   array   $arr_cache
+     * @return  string|null
+     */
+    public static function getLanguageID($obj_db, $str_code, $str_name = '', &$arr_cache = false)
+    {
+        $str_code = strtolower(trim((string)$str_code));
+        $str_name = trim((string)$str_name);
+        if ($str_code === '' && $str_name === '') {
+            return null;
+        }
+        $cache_key = $str_code . '|' . $str_name;
+        if (is_array($arr_cache) && isset($arr_cache[$cache_key])) {
+            return $arr_cache[$cache_key];
+        }
+
+        $short_code = self::$iso639_2_to_1[$str_code] ?? '';
+        $ids = array_unique(array_filter([$short_code, $str_code, ($str_code === '' ? strtolower($str_name) : '')], 'strlen'));
+        $names = array_unique(array_filter([$str_name, $str_code], 'strlen'));
+        $quote = fn($value) => '\'' . $obj_db->escape_string($value) . '\'';
+
+        $language_id = null;
+        // look up by code first, then by name
+        foreach ([['language_id', $ids], ['language_name', $names]] as [$field, $values]) {
+            if (!$values) continue;
+            $_q = $obj_db->query('SELECT language_id FROM mst_language WHERE ' . $field . ' IN (' . implode(',', array_map($quote, $values)) . ') ORDER BY language_id=\'\' LIMIT 1');
+            if ($_q && ($_d = $_q->fetch_row()) && $_d[0] !== '') {
+                $language_id = $_d[0];
+                break;
+            }
+        }
+
+        if ($language_id === null) {
+            // not found: add it with a usable code, so it can be edited in Master Files
+            $new_id = substr($short_code ?: ($str_code ?: preg_replace('/[^a-z0-9]/', '', strtolower($str_name))), 0, 5);
+            $new_name = mb_substr($str_name ?: $str_code, 0, 20);
+            if ($new_id === '') {
+                return null;
+            }
+            $_curr_date = date('Y-m-d');
+            $obj_db->query('INSERT IGNORE INTO mst_language (language_id, language_name, input_date, last_update)
+                VALUES (' . $quote($new_id) . ', ' . $quote($new_name) . ', \'' . $_curr_date . '\', \'' . $_curr_date . '\')');
+            if ($obj_db->error || $obj_db->affected_rows < 1) {
+                return null;
+            }
+            $language_id = $new_id;
+        }
+
+        if (is_array($arr_cache)) {
+            $arr_cache[$cache_key] = $language_id;
+        }
+        return $language_id;
+    }
+
+
+    /**
      * Static method to detect mobile browser
      *
      * @return  boolean

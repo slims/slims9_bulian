@@ -220,7 +220,7 @@ if (isset($_POST['doImport'])) {
             break;
 
           case 9:
-            $currentValue = empty($currentValue) ? NULL : utility::getID($dbs, 'mst_language', 'language_id', 'language_name', $currentValue);
+            $currentValue = empty($currentValue) ? NULL : utility::getLanguageID($dbs, '', $currentValue);
             break;
 
           case 10:
