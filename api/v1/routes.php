@@ -39,13 +39,26 @@ $router->map('GET', '/biblio/gmd/[*:gmd]', 'BiblioController@getByGmd');
 $router->map('GET', '/biblio/coll_type/[*:coll_type]', 'BiblioController@getByCollType');
 
 /*----------  Admin  ----------*/
-$router->map('GET', '/biblio/total/all', 'BiblioController@getTotalAll');
-$router->map('GET', '/item/total/all', 'ItemController@getTotalAll');
-$router->map('GET', '/item/total/lent', 'ItemController@getTotalLent');
-$router->map('GET', '/item/total/available', 'ItemController@getTotalAvailable');
-$router->map('GET', '/loan/summary', 'LoanController@getSummary');
-$router->map('GET', '/loan/getdate/[*:start_date]', 'LoanController@getDate');
-$router->map('GET', '/loan/summary/[*:date]', 'LoanController@getSummaryDate');
+// These routes expose library statistics: they require an admin token issued
+// from an authenticated admin session (see \SLiMS\AdminApiToken).
+$adminRoute = function (string $target) use ($router) {
+    return function (...$params) use ($router, $target) {
+        \SLiMS\AdminApiToken::require();
+        $callable = $router->makeCallable($target);
+        if (!$callable) {
+            http_response_code(404);
+            exit;
+        }
+        return call_user_func_array($callable, $params);
+    };
+};
+$router->map('GET', '/biblio/total/all', $adminRoute('BiblioController@getTotalAll'));
+$router->map('GET', '/item/total/all', $adminRoute('ItemController@getTotalAll'));
+$router->map('GET', '/item/total/lent', $adminRoute('ItemController@getTotalLent'));
+$router->map('GET', '/item/total/available', $adminRoute('ItemController@getTotalAvailable'));
+$router->map('GET', '/loan/summary', $adminRoute('LoanController@getSummary'));
+$router->map('GET', '/loan/getdate/[*:start_date]', $adminRoute('LoanController@getDate'));
+$router->map('GET', '/loan/summary/[*:date]', $adminRoute('LoanController@getSummaryDate'));
 
 /*----------  Custom route based on hook plugin  ----------*/
 \SLiMS\Plugins::getInstance()->execute('custom_api_route', ['router' => $router]);

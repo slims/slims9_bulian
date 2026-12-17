@@ -92,7 +92,11 @@ class Native extends Contract
             WHERE u.username=?
         SQL, [$this->username]);
 
-        if ($user->count() < 1) throw new Exception(!empty($error = $user->getError()) ? $error : __('Username not exists in database!'), 404);
+        if ($user->count() < 1) {
+            // same message and about the same work as a wrong password, so usernames cannot be enumerated
+            password_verify($this->password, '$2y$10$xHddV2PON81S35Y7sLP5UOuCsZJisusQiiPurBErrlmPhEojPRLWe');
+            throw new Exception(__('Wrong Username or Password. ACCESS DENIED'), 401);
+        }
 
         $this->data = $user->first();
 
@@ -100,7 +104,7 @@ class Native extends Contract
         $verified = password_verify($this->password, $this->data['passwd']);
         if (!$verified) {
             // MD5 wrong password
-            if (md5($this->password) !== $this->data['passwd']) throw new Exception("Wrong Password", 401);
+            if (md5($this->password) !== $this->data['passwd']) throw new Exception(__('Wrong Username or Password. ACCESS DENIED'), 401);
 
             // maybe still use md5 encryption
             $newPasswd = password_hash($this->password, PASSWORD_BCRYPT);

@@ -807,5 +807,8 @@ $sanitizer = \SLiMS\Sanitizer::fromGlobal(config('custom_sanitizer_options', [
   'csp','auth'
 ]);
 
+// baseline security headers (nosniff, referrer policy, permissions policy, HSTS on HTTPS)
+\SLiMS\SecurityHeaders::send();
+
 // sysconfig ini hook execution
 $plugins->execute(Plugins::SYSCONFIG_ALL_INIT, [&$sysconf]);

@@ -13,6 +13,21 @@
     RewriteRule (^|/)([^/]+)~(/|$) - [L,F]
 </IfModule>
 
+# Never serve repository metadata, dependency manifests or deployment files.
+# (The same rules are needed in the virtual host when AllowOverride is None.)
+<IfModule mod_alias.c>
+    RedirectMatch 404 /\.git
+</IfModule>
+<FilesMatch "^(composer\.(json|lock)|README\.md|changes\.txt|supports\.txt|Dockerfile|docker-compose\.yml|entrypoint\.sh|\.gitignore|\.gitattributes|\.env.*)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 # Don't show directory listings for URLs which map to a directory.
 Options -Indexes
 

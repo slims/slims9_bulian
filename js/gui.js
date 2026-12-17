@@ -1498,3 +1498,39 @@ if (window.parent && window.parent !== window) {
  * performance, security, and maintainability.
  * =============================================================================
  */
+
+/**
+ * CSRF token for the admin area.
+ * The server hands the token over in the slims_csrf cookie; send it with every
+ * AJAX call that changes data and with every POST form.
+ */
+(function ($) {
+    function csrfToken() {
+        var m = document.cookie.match(/(?:^|;\s*)slims_csrf=([a-f0-9]+)/);
+        return m ? m[1] : '';
+    }
+
+    if ($ && $.ajaxPrefilter) {
+        $.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+            var type = (options.type || 'GET').toUpperCase();
+            if (type === 'GET' || type === 'HEAD' || type === 'OPTIONS' || options.crossDomain) return;
+            var token = csrfToken();
+            if (token) jqXHR.setRequestHeader('X-CSRF-Token', token);
+        });
+    }
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM' || (form.method || 'get').toLowerCase() !== 'post') return;
+        var token = csrfToken();
+        if (!token) return;
+        var input = form.querySelector('input[name="_csrf_admin"]');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = '_csrf_admin';
+            form.appendChild(input);
+        }
+        input.value = token;
+    }, true);
+})(window.jQuery);

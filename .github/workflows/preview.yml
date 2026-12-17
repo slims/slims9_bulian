@@ -1,0 +1,146 @@
+name: Preview SLiMS
+
+# Menjalankan SLiMS sementara di runner GitHub dan membuka URL publik lewat
+# Cloudflare Quick Tunnel. Sebelum dibuka, aplikasi harus lulus uji regresi
+# temuan pentest (.github/scripts/pentest-regression.sh). URL dan login
+# dicetak di log langkah "Buka tunnel publik" (terlihat saat job berjalan).
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Durasi URL aktif (menit)"
+        default: "120"
+      admin_password:
+        description: "Password admin (kosongkan untuk acak)"
+        required: false
+        default: ""
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: slims
+          MARIADB_USER: slims
+          MARIADB_PASSWORD: slims123
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mysqli, gd, mbstring, curl, xml, zip, intl, gettext
+          tools: composer
+
+      - name: Install dependency composer
+        run: composer install --no-dev --no-interaction
+
+      - name: Jalankan server PHP (dengan router pemblokir artefak)
+        run: |
+          chmod -R a+rwX files images repository config
+          mkdir -p files/cache
+          nohup php -S 0.0.0.0:8080 -t . .github/preview-router.php > /tmp/php.log 2>&1 &
+          sleep 3
+          curl -sf -o /dev/null http://localhost:8080/install/index.php
+
+      - name: Install SLiMS lewat installer API
+        env:
+          INPUT_PASS: ${{ inputs.admin_password }}
+        run: |
+          ADMIN_PASS="${INPUT_PASS:-$(openssl rand -hex 8)A#1}"
+          echo "ADMIN_PASS=$ADMIN_PASS" >> "$GITHUB_ENV"
+          H='Content-Type: application/json'
+          B=http://localhost:8080/install/api.php
+          curl -s -c cj -b cj http://localhost:8080/install/index.php -o /dev/null
+          R1=$(curl -s -c cj -b cj -H "$H" -d '{"action":"test-connection","host":"127.0.0.1","port":"3306","name":"slims","user":"slims","pass":"slims123"}' $B)
+          echo "test-connection: $R1"
+          R2=$(curl -s -c cj -b cj -H "$H" -d "{\"action\":\"do-install\",\"username\":\"admin\",\"passwd\":\"$ADMIN_PASS\",\"confirmPasswd\":\"$ADMIN_PASS\",\"sampleData\":true,\"engine\":\"InnoDB\"}" $B)
+          echo "do-install: $R2"
+          echo "$R2" | grep -q '"status":true'
+
+      - name: Data uji (satu member)
+        run: |
+          mysql -h127.0.0.1 -uslims -pslims123 slims -e "INSERT INTO member (member_id,member_name,gender,member_type_id,member_email,register_date,expire_date,is_pending,input_date,last_update) VALUES ('M001','Member One',1,1,'m1@example.test',CURDATE(),DATE_ADD(CURDATE(),INTERVAL 1 YEAR),0,CURDATE(),CURDATE());"
+
+      - name: Uji regresi temuan pentest (lokal)
+        run: |
+          BASE=http://localhost:8080 ADMIN_PASS="$ADMIN_PASS" MEMBER_ID=M001 \
+            bash .github/scripts/pentest-regression.sh | tee /tmp/regression-local.txt
+          # bersihkan data uji dan pembatas login
+          mysql -h127.0.0.1 -uslims -pslims123 slims -e "DELETE FROM mst_topic WHERE topic LIKE 'pentest-%'"
+          rm -rf files/cache/login_throttle
+          { echo "### Uji regresi lokal"; echo '```'; tail -1 /tmp/regression-local.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Buka tunnel publik
+        run: |
+          # URL yang dibuat SLiMS harus memakai https karena tunnel berskema https
+          cp config/url.sample.php config/url.php
+          sed -i "s/'force_https' => false/'force_https' => true/" config/url.php
+          curl -sL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
+          chmod +x cloudflared
+          # quick tunnel kadang ditolak (HTTP 429); ulangi dengan jeda
+          URL=""
+          for attempt in 1 2 3 4 5 6 7 8; do
+            : > tunnel.log
+            nohup ./cloudflared tunnel --url http://127.0.0.1:8080 > tunnel.log 2>&1 &
+            CFPID=$!
+            for i in $(seq 1 40); do
+              URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | grep -v '^https://api\.' | head -1 || true)
+              [ -n "$URL" ] && break
+              kill -0 $CFPID 2>/dev/null || break
+              sleep 2
+            done
+            [ -n "$URL" ] && break
+            echo "Percobaan tunnel $attempt gagal:"; tail -3 tunnel.log
+            kill $CFPID 2>/dev/null || true
+            sleep $(( attempt * 20 ))
+          done
+          [ -n "$URL" ] || { cat tunnel.log; exit 1; }
+          echo "PUBLIC_URL=$URL" >> "$GITHUB_ENV"
+          echo "DEADLINE=$(( $(date +%s) + ${{ inputs.minutes }} * 60 ))" >> "$GITHUB_ENV"
+          # tunggu sampai tunnel menjawab
+          for i in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/index.php")" = "200" ] && break
+            sleep 3
+          done
+          echo "=============================================="
+          echo "URL uji   : $URL"
+          echo "Login     : $URL/index.php?p=login"
+          echo "Username  : admin"
+          echo "Password  : $ADMIN_PASS"
+          echo "Aktif     : sekitar ${{ inputs.minutes }} menit dari sekarang"
+          echo "=============================================="
+          {
+            echo "### URL uji: $URL"
+            echo ""
+            echo "- OPAC: $URL/index.php"
+            echo "- Login: $URL/index.php?p=login"
+            echo "- Username: \`admin\`"
+            echo "- Password: \`$ADMIN_PASS\`"
+            echo "- Aktif sekitar ${{ inputs.minutes }} menit sejak langkah ini."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Uji regresi lewat URL publik (HTTPS)
+        continue-on-error: true
+        run: |
+          BASE="$PUBLIC_URL" ADMIN_PASS="$ADMIN_PASS" MEMBER_ID=M001 \
+            bash .github/scripts/pentest-regression.sh | tee /tmp/regression-public.txt
+          RC=${PIPESTATUS[0]}
+          mysql -h127.0.0.1 -uslims -pslims123 slims -e "DELETE FROM mst_topic WHERE topic LIKE 'pentest-%'"
+          rm -rf files/cache/login_throttle
+          { echo "### Uji regresi lewat URL publik"; echo '```'; tail -1 /tmp/regression-public.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $RC
+
+      - name: Tahan sampai batas waktu
+        run: |
+          NOW=$(date +%s)
+          [ "$DEADLINE" -gt "$NOW" ] && sleep $(( DEADLINE - NOW )) || true

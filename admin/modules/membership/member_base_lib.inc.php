@@ -49,9 +49,9 @@ class member
         // get member data from database
         $_member_q = self::queryByMemberId($this->obj_db, "SELECT m.*,mt.* FROM member AS m
             LEFT JOIN mst_member_type AS mt ON m.member_type_id=mt.member_type_id
-            WHERE member_id=?", $str_member_id);
+            WHERE m.member_id=?", $str_member_id);
 
-        if ($_member_q->num_rows > 0) {
+        if ($_member_q && $_member_q->num_rows > 0) {
             // set the is_member property flag to TRUE
             $this->is_member = true;
             $_member_d = $_member_q->fetch_assoc();
