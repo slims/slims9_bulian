@@ -36,7 +36,7 @@ class Mail extends PHPMailer
         $this->SMTPDebug = $mail['debug'];
         $this->isSMTP();
         $this->Host = $mail['server'];
-        $this->SMTPAuth = $mail['enable'];
+        $this->SMTPAuth = (bool)($mail['auth_enable'] ?? true) && trim((string)($mail['auth_username'] ?? '')) !== '';
         $this->Username = $mail['auth_username'];
         $this->Password = $mail['auth_password'];
 
