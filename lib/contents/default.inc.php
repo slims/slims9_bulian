@@ -154,9 +154,10 @@ if (isset($_GET['search'])) {
                 $search_result_info .= '</div>';
                 $search_result_info = str_replace('{biblio_list->num_rows}', $engine->getNumRows(), $search_result_info);
                 $search_result_info .= '<div class="search-query-time">' . __('Query took') . ' <b>' . $engine->query_time . '</b> ' . __('second(s) to complete') . '</div>';
+                $safe_query_string = htmlspecialchars($_SERVER['QUERY_STRING'] ?? '', ENT_QUOTES);
                 $search_result_info .= '<div>';
-                $search_result_info .= '<a href="index.php?resultXML=true&' . $_SERVER['QUERY_STRING'] . '" class="xmlResultLink" target="_blank" title="View Result in XML Format" style="clear: both;">XML Result</a>';
-                $search_result_info .= '<a href="index.php?JSONLD=true&' . $_SERVER['QUERY_STRING'] . '" class="jsonResultLink" target="_blank" title="View Result in JSON Format" style="clear: both;">JSON Result</a>';
+                $search_result_info .= '<a href="index.php?resultXML=true&' . $safe_query_string . '" class="xmlResultLink" target="_blank" title="View Result in XML Format" style="clear: both;">XML Result</a>';
+                $search_result_info .= '<a href="index.php?JSONLD=true&' . $safe_query_string . '" class="jsonResultLink" target="_blank" title="View Result in JSON Format" style="clear: both;">JSON Result</a>';
                 $search_result_info .= '</div>';
 
                 // pagination
