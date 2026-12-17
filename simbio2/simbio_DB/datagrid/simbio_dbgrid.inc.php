@@ -132,14 +132,18 @@ class simbio_datagrid extends simbio_table
             $_offset = ($this->current_page*$int_num2show) - $int_num2show;
         }
         
-        // change the record sorting if there fld var in URL
+        // change the record sorting if there fld var in URL. Only a sortable
+        // column alias declared through setSQLColumn() is accepted, so the
+        // request can never put its own SQL into the ORDER BY clause.
         $_fld_sort = $this->table_ID.'fld';
         $_dir = 'ASC';
         $_next_dir = 'DESC';
         $_sort_dir_info = __('ascendingly');
-        if (isset($_GET[$_fld_sort]) AND !empty($_GET[$_fld_sort])) {
-            $orderBy = str_replace(["`"], '', utility::filterData($_fld_sort, 'get', true, true, true));
-            $this->sql_order = 'ORDER BY `'.urldecode($orderBy).'` ';
+        $_order_by_column = $_GET[$_fld_sort] ?? '';
+        if (is_string($_order_by_column) AND $_order_by_column !== ''
+            AND in_array($_order_by_column, $this->sort_column, true)
+            AND !in_array($_order_by_column, $this->no_sort_column, true)) {
+            $this->sql_order = 'ORDER BY `'.str_replace('`', '``', $_order_by_column).'` ';
             // record order direction
             if (isset($_GET['dir']) AND ($_dir = trim($_GET['dir']))) {
                 if ($_dir == 'DESC') {
