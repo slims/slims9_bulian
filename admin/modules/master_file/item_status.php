@@ -61,8 +61,8 @@ if (isset($_POST['saveData'])) {
         utility::jsToastr(__('Item Status'),__('Item Status ID and Name can\'t be empty'),'error');
         exit();
     } else {
-        $data['item_status_id'] = $dbs->escape_string($itemStatusID);
-        $data['item_status_name'] = $dbs->escape_string($itemStatusName);
+        $data['item_status_id'] = $itemStatusID;
+        $data['item_status_name'] = $itemStatusName;
         // parsing rules
         /*
         $rules = '';

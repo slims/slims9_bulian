@@ -57,8 +57,8 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
 		toastr(__('Cross Reference Code AND Description can\'t be empty'))->error();
         exit();
 	}else{
-		$data['rt_id'] = trim($dbs->escape_string($code));
-		$data['rt_desc'] = trim($dbs->escape_string($desc));
+		$data['rt_id'] = trim($code);
+		$data['rt_desc'] = trim($desc);
 
 		// create sql op object
         $sql_op = new simbio_dbop($dbs);

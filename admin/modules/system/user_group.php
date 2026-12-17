@@ -56,7 +56,7 @@ if (isset($_POST['saveData'])) {
     if (empty($groupName)) {
         utility::jsToastr(__('User Group'), __('Group name can\'t be empty'), 'error');
     } else {
-        $data['group_name'] = $dbs->escape_string($groupName);
+        $data['group_name'] = $groupName;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

@@ -150,19 +150,19 @@ if (isset($_POST['saveData'])) { //echo '<pre>'; var_dump($_SESSION); echo '</pr
         toastr(__('Invalid form submission token!'))->error();
         exit();
     } else {
-        $data['username'] = $dbs->escape_string(trim($userName));
-        $data['realname'] = $dbs->escape_string(trim($realName));
+        $data['username'] = trim($userName);
+        $data['realname'] = trim($realName);
         $data['user_type'] = (integer)$_POST['userType'];
-        $data['email'] = $dbs->escape_string(trim($_POST['eMail']));
+        $data['email'] = trim($_POST['eMail']);
         $social_media = array();
         foreach ($_POST['social'] as $id => $social) {
-          $social_val = $dbs->escape_string(trim($social));
+          $social_val = trim($social);
           if ($social_val != '') {
             $social_media[$id] = $social_val;
           }
         }
         if ($social_media) {
-          $data['social_media'] = $dbs->escape_string(serialize($social_media));
+          $data['social_media'] = serialize($social_media);
         }
         // only update group data if the flag is set, and user have enough privileges
         if (isset($_POST['noChangeGroup']) AND !$changecurrent AND $can_read AND $can_write) {
@@ -233,7 +233,7 @@ if (isset($_POST['saveData'])) { //echo '<pre>'; var_dump($_SESSION); echo '</pr
                     if (!empty($old_user_image) && $old_user_image != $new_filename) {
                         @$imageDisk->delete('persons/'.$old_user_image);
                     }
-                    $data['user_image'] = $dbs->escape_string($new_filename);
+                    $data['user_image'] = $new_filename;
                     if (!defined('UPLOAD_SUCCESS')) define('UPLOAD_SUCCESS', 1);
                     $upload_status = UPLOAD_SUCCESS;
                 }
@@ -254,7 +254,7 @@ if (isset($_POST['saveData'])) { //echo '<pre>'; var_dump($_SESSION); echo '</pr
                 if (!empty($old_user_image) && $old_user_image != $new_filename) {
                     @$imageDisk->delete('persons/'.$old_user_image);
                 }
-                $data['user_image'] = $dbs->escape_string($new_filename);
+                $data['user_image'] = $new_filename;
                 if (!defined('UPLOAD_SUCCESS')) define('UPLOAD_SUCCESS', 1);
                 $upload_status = UPLOAD_SUCCESS;
             } else {

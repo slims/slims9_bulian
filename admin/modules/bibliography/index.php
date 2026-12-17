@@ -161,7 +161,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                             }
                             $custom_data[$cf_dbfield] = serialize($arr);
                         } else {
-                            $cf_val = $dbs->escape_string(strip_tags(trim($_POST[$cf_dbfield]), $sysconf['content']['allowable_tags']));
+                            $cf_val = strip_tags(trim($_POST[$cf_dbfield]), $sysconf['content']['allowable_tags']);
                             if ($cfield['type'] == 'numeric' && (!is_numeric($cf_val) && $cf_val != '')) {
                                 utility::jsToastr(__('Bibliography'), sprintf(__('Field %s only number for allowed'), $cfield['label']), 'error');
                                 exit();
@@ -181,16 +181,16 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         // Register advance custom field data
         Plugins::getInstance()->execute(Plugins::BIBLIOGRAPHY_CUSTOM_FIELD_DATA, ['custom_data' => &$custom_data]);
 
-        $data['title'] = $dbs->escape_string($title);
+        $data['title'] = $title;
         /* modified by hendro */
-        $data['sor'] = trim($dbs->escape_string(strip_tags($_POST['sor'])));
+        $data['sor'] = trim(strip_tags($_POST['sor']));
         /* end of modification */
-        $data['edition'] = trim($dbs->escape_string(strip_tags($_POST['edition'])));
+        $data['edition'] = trim(strip_tags($_POST['edition']));
         $data['gmd_id'] = $_POST['gmdID'];
-        $data['isbn_issn'] = trim($dbs->escape_string(strip_tags($_POST['isbn_issn'])));
+        $data['isbn_issn'] = trim(strip_tags($_POST['isbn_issn']));
 
         $class = str_ireplace('NEW:', '', trim(strip_tags($_POST['class'])));
-        $data['classification'] = trim($dbs->escape_string(strip_tags($class)));
+        $data['classification'] = trim(strip_tags($class));
         $data['uid'] = $_SESSION['uid'];
 
         // check publisher
@@ -203,11 +203,11 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             $data['publisher_id'] = intval($_POST['publisherID']);
         }
 
-        $data['publish_year'] = trim($dbs->escape_string(strip_tags($_POST['year'])));
-        $data['collation'] = trim($dbs->escape_string(strip_tags($_POST['collation'])));
-        $data['series_title'] = trim($dbs->escape_string(strip_tags($_POST['seriesTitle'])));
-        $data['call_number'] = trim($dbs->escape_string(strip_tags($_POST['callNumber'])));
-        $data['language_id'] = trim($dbs->escape_string(strip_tags($_POST['languageID'])));
+        $data['publish_year'] = trim(strip_tags($_POST['year']));
+        $data['collation'] = trim(strip_tags($_POST['collation']));
+        $data['series_title'] = trim(strip_tags($_POST['seriesTitle']));
+        $data['call_number'] = trim(strip_tags($_POST['callNumber']));
+        $data['language_id'] = trim(strip_tags($_POST['languageID']));
         // check place
         if (stripos($_POST['placeID'], 'NEW:') === 0) {
             $new_place = str_ireplace('NEW:', '', trim(strip_tags($_POST['placeID'])));
@@ -217,7 +217,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             $data['publish_place_id'] = intval($_POST['placeID']);
         }
 
-        $data['notes'] = trim($dbs->escape_string(strip_tags($_POST['notes'], '<br><p><div><span><i><em><strong><b><code>s')));
+        $data['notes'] = trim(strip_tags($_POST['notes'], '<br><p><div><span><i><em><strong><b><code>s'));
         $data['opac_hide'] = ($_POST['opacHide'] == '0') ? 'literal{0}' : '1';
         $data['promoted'] = ($_POST['promote'] == '0') ? 'literal{0}' : '1';
         // labels
@@ -232,7 +232,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
 
         $data['labels'] = $arr_label ? serialize($arr_label) : 'literal{NULL}';
         $data['frequency_id'] = ($_POST['frequencyID'] == '0') ? 'literal{0}' : (integer)$_POST['frequencyID'];
-        $data['spec_detail_info'] = trim($dbs->escape_string(strip_tags($_POST['specDetailInfo'])));
+        $data['spec_detail_info'] = trim(strip_tags($_POST['specDetailInfo']));
 
         // RDA Content, Media anda Carrier Type
         foreach ($rda_cmc as $cmc => $cmc_name) {
@@ -273,7 +273,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
 
             
             if ($image_upload->getUploadStatus()) {
-                $data['image'] = $dbs->escape_string($image_upload->getUploadedFileName());
+                $data['image'] = $image_upload->getUploadedFileName();
                 // write log
                 writeLog('staff', $_SESSION['uid'], 'bibliography', $_SESSION['realname'] . ' upload image file ' . $image_upload->getUploadedFileName());
                 utility::jsToastr('Bibliography', __('Image Uploaded Successfully'), 'success');
@@ -308,7 +308,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 
                 if ($images_disk->isExists('docs/' . $new_filename))
                 {
-                    $data['image'] = $dbs->escape_string($new_filename);
+                    $data['image'] = $new_filename;
                     if (!defined('UPLOAD_SUCCESS')) define('UPLOAD_SUCCESS', 1);
                     $upload_status = UPLOAD_SUCCESS;
                 }
@@ -503,7 +503,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 $itemcode .= $chars_last;
                 $item_insert_sql = sprintf("INSERT IGNORE INTO item (biblio_id, item_code, received_date, supplier_id, order_no, order_date, item_status_id, site, source, invoice, price, price_currency, invoice_date, call_number, coll_type_id, location_id, input_date, last_update, uid)
         VALUES ( %d, '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', %d)",
-                    isset($updateRecordID) ? $updateRecordID : $last_biblio_id, $itemcode, $dbs->escape_string($_POST['recvDate']), intval($_POST['supplierID']), $dbs->escape_string($_POST['ordNo']), $dbs->escape_string($_POST['orDate']), $dbs->escape_string($_POST['itemStatusID']), $dbs->escape_string($_POST['itemSite']), intval($_POST['source']), $dbs->escape_string($_POST['invoice']), intval($_POST['price']), $dbs->escape_string($_POST['priceCurrency']), $dbs->escape_string($_POST['invcDate']), $data['call_number'], intval($_POST['collTypeID']), $dbs->escape_string($_POST['locationID']), date('Y-m-d H:i:s'), date('Y-m-d H:i:s'), $_SESSION['uid']);
+                    isset($updateRecordID) ? $updateRecordID : $last_biblio_id, $itemcode, $dbs->escape_string($_POST['recvDate']), intval($_POST['supplierID']), $dbs->escape_string($_POST['ordNo']), $dbs->escape_string($_POST['orDate']), $dbs->escape_string($_POST['itemStatusID']), $dbs->escape_string($_POST['itemSite']), intval($_POST['source']), $dbs->escape_string($_POST['invoice']), intval($_POST['price']), $dbs->escape_string($_POST['priceCurrency']), $dbs->escape_string($_POST['invcDate']), $dbs->escape_string($data['call_number']), intval($_POST['collTypeID']), $dbs->escape_string($_POST['locationID']), date('Y-m-d H:i:s'), date('Y-m-d H:i:s'), $_SESSION['uid']);
                 @$dbs->query($item_insert_sql);
             }
 

@@ -120,7 +120,7 @@ if ($stk_q->num_rows) {
     utility::jsAlert(__('Stock Take Name must be filled!'));
     exit();
   } else if (isset($_POST['saveData']) AND !empty($_POST['name'])) {
-    $data['stock_take_name'] = trim($dbs->escape_string(strip_tags($_POST['name'])));
+    $data['stock_take_name'] = trim(strip_tags($_POST['name']));
     $data['start_date'] = date('Y-m-d H:i:s');
     $data['init_user'] = $_SESSION['realname'];
     $data['is_active'] = 1;

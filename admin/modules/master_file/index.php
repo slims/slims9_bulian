@@ -60,8 +60,8 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr( __('GMD (General Material Designation)'), __('GMD Code And Name can\'t be empty'), 'warning');
         exit();
     } else {
-        $data['gmd_code'] = $dbs->escape_string($gmdCode);
-        $data['gmd_name'] = $dbs->escape_string($gmdName);
+        $data['gmd_code'] = $gmdCode;
+        $data['gmd_name'] = $gmdName;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

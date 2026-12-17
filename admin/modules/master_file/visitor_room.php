@@ -67,8 +67,8 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         toastr(__('Name can\'t be empty'))->error();
         exit();
     } else {
-        $data['name'] = $dbs->escape_string($name);
-        $data['unique_code'] = $dbs->escape_string($unique_code);
+        $data['name'] = $name;
+        $data['unique_code'] = $unique_code;
         $data['created_at'] = date('Y-m-d H:i:s');
         $data['updated_at'] = date('Y-m-d H:i:s');
 

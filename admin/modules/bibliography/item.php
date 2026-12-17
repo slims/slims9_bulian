@@ -73,48 +73,48 @@ if (isset($_GET['inPopUp'])) {
 
 /* RECORD OPERATION */
 if (isset($_POST['saveData']) and $can_read and $can_write) {
-    $itemCode = $dbs->escape_string(trim(strip_tags($_POST['itemCode'])));
+    $itemCode = trim(strip_tags($_POST['itemCode']));
     if (empty($itemCode)) {
         utility::jsToastr('Item', __('Item Code can\'t be empty!'), 'error');
         exit();
     } else {
         // biblio title
-        $title = $dbs->escape_string(trim($_POST['biblioTitle']));
+        $title = trim($_POST['biblioTitle']);
         $data['biblio_id'] = intval($_POST['biblioID']);
         if ($data['biblio_id'] < 1) {
             die("Invalid biblioID");
         }
-        $data['item_code'] = $dbs->escape_string($itemCode);
-        $data['call_number'] = trim($dbs->escape_string($_POST['callNumber']));
+        $data['item_code'] = $itemCode;
+        $data['call_number'] = trim($_POST['callNumber']);
         // check inventory code
-        $inventoryCode = $dbs->escape_string(trim($_POST['inventoryCode']));
+        $inventoryCode = trim($_POST['inventoryCode']);
         if ($inventoryCode) {
             $data['inventory_code'] = $inventoryCode;
         } else {
             $data['inventory_code'] = 'literal{NULL}';
         }
 
-        $data['location_id'] = trim($dbs->escape_string($_POST['locationID']));
-        $data['site'] = trim($dbs->escape_string(strip_tags($_POST['itemSite'])));
+        $data['location_id'] = trim($_POST['locationID']);
+        $data['site'] = trim(strip_tags($_POST['itemSite']));
         $data['coll_type_id'] = intval($_POST['collTypeID']);
         if ($data['coll_type_id'] < 1) {
             die("Invalid coll_type_id");
         }
-        $data['item_status_id'] = trim($dbs->escape_string($_POST['itemStatusID']));
+        $data['item_status_id'] = trim($_POST['itemStatusID']);
         $data['source'] = intval($_POST['source']);
         if ($data['source'] < 0) {
             die("Invalid source");
         }
-        $data['order_no'] = trim($dbs->escape_string(strip_tags($_POST['orderNo'])));
+        $data['order_no'] = trim(strip_tags($_POST['orderNo']));
         $data['order_date'] = $_POST['ordDate'];
         $data['received_date'] = $_POST['recvDate'];
         $data['supplier_id'] = intval($_POST['supplierID']);
         if ($data['supplier_id'] < 0) {
             die("Invalid supplier_id");
         }
-        $data['invoice'] = trim($dbs->escape_string($_POST['invoice']));
+        $data['invoice'] = trim($_POST['invoice']);
         $data['invoice_date'] = $_POST['invcDate'];
-        $data['price_currency'] = trim($dbs->escape_string(strip_tags($_POST['priceCurrency'])));
+        $data['price_currency'] = trim(strip_tags($_POST['priceCurrency']));
         if (!$data['price_currency']) {
             $data['price_currency'] = 'literal{NULL}';
         }

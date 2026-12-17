@@ -58,8 +58,8 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Label'),__('Label Name OR Label Description must be filled!'),'error');
         exit();
     } else {
-        $data['label_desc'] = $dbs->escape_string($labelDesc);
-        $data['label_name'] = 'label-'.strtolower(str_ireplace(array(' ', 'label-', '_'), array('-', '', '-'), $dbs->escape_string($labelName)));
+        $data['label_desc'] = $labelDesc;
+        $data['label_name'] = 'label-'.strtolower(str_ireplace(array(' ', 'label-', '_'), array('-', '', '-'), $labelName));
         // image uploading
         if (!empty($_FILES['labelImage']) AND $_FILES['labelImage']['size']) {
             // create upload object
@@ -77,7 +77,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             // upload
             $img_upload_status = $image_upload->doUpload('labelImage', $data['label_name']);
             if ($img_upload_status == UPLOAD_SUCCESS) {
-             $data['label_image'] = $dbs->escape_string($image_upload->new_filename);
+             $data['label_image'] = $image_upload->new_filename;
              // write log
              writeLog('staff', $_SESSION['uid'], 'bibliography', $_SESSION['realname'].' upload label image file '.$image_upload->new_filename, 'Master Label Image', 'Upload');
              utility::jsToastr(__('Label'),__('Label image file successfully uploaded'),'success');

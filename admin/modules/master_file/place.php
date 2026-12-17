@@ -64,7 +64,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Place'), __('Place Name can\'t be empty'), 'error');
         exit();
     } else {
-        $data['place_name'] = $dbs->escape_string($placeName);
+        $data['place_name'] = $placeName;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

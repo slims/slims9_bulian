@@ -57,8 +57,8 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Location'),__('Location ID and Name can\'t be empty'),'error'); //mfc
         exit();
     } else {
-        $data['location_id'] = $dbs->escape_string($locationID);
-        $data['location_name'] = $dbs->escape_string($locationName);
+        $data['location_id'] = $locationID;
+        $data['location_name'] = $locationName;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 
