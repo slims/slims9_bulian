@@ -421,8 +421,8 @@ $sysconf['ucs']['name'] = 'SLiMS Library';
  * Z39.50 copy cataloguing sources
  */
 $sysconf['z3950_max_result'] = 50;
-$sysconf['z3950_source'][1] = array('uri' => 'z3950.loc.gov:7090/voyager', 'name' => 'Library of Congress Voyager');
-$sysconf['z3950_SRU_source'][1] = array('uri' => 'http://z3950.loc.gov:7090/voyager', 'name' => 'Library of Congress SRU Voyager');
+$sysconf['z3950_source'][1] = array('uri' => 'lx2.loc.gov:210/LCDB', 'name' => 'Library of Congress Voyager');
+$sysconf['z3950_SRU_source'][1] = array('uri' => 'http://lx2.loc.gov:210/LCDB', 'name' => 'Library of Congress SRU');
 
 /**
  * MARC copy cataloguing sources
