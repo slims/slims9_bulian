@@ -111,7 +111,8 @@ class simbio_form_maker
    * @return  void
    */
   public static function addTokenToPool($form_name, $token, $lifetime_minutes = 30) {
-    if (!isset($_SESSION['csrf_token'])) {
+    // Sessions may still hold a single string token written by older code
+    if (!isset($_SESSION['csrf_token']) || !is_array($_SESSION['csrf_token'])) {
       $_SESSION['csrf_token'] = array();
     }
     
