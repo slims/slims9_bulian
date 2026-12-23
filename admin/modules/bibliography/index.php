@@ -59,6 +59,19 @@ require SIMBIO . 'simbio_DB/simbio_dbop.inc.php';
 require SIMBIO . 'simbio_FILE/simbio_file_upload.inc.php';
 require MDLBS . 'system/biblio_indexer.inc.php';
 
+$updateSearchIndex = function (callable $update, int $biblio_id): void {
+    static $reported = false;
+    try {
+        $update();
+    } catch (Throwable $e) {
+        error_log('Bibliographic index update failed for biblio ' . $biblio_id . ': ' . $e->getMessage());
+        if (!$reported) {
+            $reported = true;
+            utility::jsToastr('Bibliography', __('The search index could not be updated. Please rebuild it in System > Biblio Indexes.') . "\n" . htmlspecialchars($e->getMessage()), 'warning');
+        }
+    }
+};
+
 // privileges checking
 $can_read = utility::havePrivilege('bibliography', 'r');
 $can_write = utility::havePrivilege('bibliography', 'w');
@@ -384,7 +397,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                     echo '<script type="text/javascript">top.$(\'#mainContent\').simbioAJAX(parent.jQuery.ajaxHistory[0].url);</script>';
                 }
                 // update index
-                $indexer->updateIndex($updateRecordID);
+                $updateSearchIndex(fn() => $indexer->updateIndex($updateRecordID), (int)$updateRecordID);
                 RemoteIndexEngine::sync($dbs, (int)$updateRecordID);
             } else {
                 utility::jsToastr('Bibliography', __('Bibliography Data FAILED to Updated. Please Contact System Administrator') . "\n" . $sql_op->error, 'error');
@@ -451,8 +464,10 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 $_SESSION['biblioToBiblio'] = array();
 
                 // make index
-                $indexer->makeIndex($last_biblio_id);
-                $indexer->makeIndexWord($last_biblio_id);
+                $updateSearchIndex(function () use ($indexer, $last_biblio_id) {
+                    $indexer->makeIndex($last_biblio_id);
+                    $indexer->makeIndexWord($last_biblio_id);
+                }, (int)$last_biblio_id);
                 RemoteIndexEngine::sync($dbs, (int)$last_biblio_id);
 
                 // auto insert catalog to UCS if enabled
@@ -508,7 +523,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             }
 
             // update items data into search_biblio
-            $indexer->updateItems((isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
+            $updateSearchIndex(fn() => $indexer->updateItems((isset($updateRecordID) ? $updateRecordID : $last_biblio_id)), (int)(isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
             RemoteIndexEngine::sync($dbs, (int)(isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
         }
 
@@ -578,7 +593,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 $sql_op->delete('biblio_relation', "biblio_id=$itemID");
 
                 # delete from index
-                $indexer->deleteIndex($itemID);
+                $updateSearchIndex(fn() => $indexer->deleteIndex($itemID), (int)$itemID);
                 RemoteIndexEngine::forget((int)$itemID);
 
                 // delete serial data
