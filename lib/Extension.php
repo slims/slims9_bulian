@@ -62,6 +62,9 @@ final class Extension
 
     private function pearValidator()
     {
+        // without PEAR, the include below raises a warning that the SLiMS error handler turns into a fatal page
+        if (stream_resolve_include_path('System.php') === false) return false;
+
         try {
             include 'System.php';
             include 'File/MARC.php';
