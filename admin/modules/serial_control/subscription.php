@@ -73,7 +73,7 @@ if (isset($_POST['saveData'])) {
         $data['date_start'] = $dateStart;
         // $data['date_end'] = $dateEnd;
         $data['period'] = $period;
-        $data['notes'] = trim($_POST['notes'])==''?'literal{NULL}':trim($dbs->escape_string(strip_tags($_POST['notes'])));
+        $data['notes'] = trim($_POST['notes'])==''?'literal{NULL}':trim(strip_tags($_POST['notes']));
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 

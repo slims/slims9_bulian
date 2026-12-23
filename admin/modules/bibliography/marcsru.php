@@ -112,10 +112,10 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
     $a = $record->getField(245);
     if ($a) {
       // set title
-      $title = addslashes($a->getSubfield('a') . ' ' . $a->getSubfield('b') . ' ' . $a->getSubfield('l'));
-      $data['title'] = preg_replace("/(?<=)+(\/)$/m", "", trim($dbs->escape_string(strip_tags($title))));
+      $title = $a->getSubfield('a') . ' ' . $a->getSubfield('b') . ' ' . $a->getSubfield('l');
+      $data['title'] = preg_replace("/(?<=)+(\/)$/m", "", trim(strip_tags($title)));
       // set SOR
-      $data['sor']   = $a->getSubfield('c')?trim($dbs->escape_string(strip_tags($a->getSubfield('c')))) : '';
+      $data['sor']   = $a->getSubfield('c')?trim(strip_tags($a->getSubfield('c'))) : '';
       // set GMD
       $data['gmd_id'] = 1;
       if ($a->getSubfield('h')) {
@@ -184,7 +184,7 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
     if ($ii) {
       $notes .= '<br/>'.($ii->getSubfield('a')) ? $ii->getSubfield('a') : '';
     }    
-    $data['notes'] = trim($dbs->escape_string(strip_tags($notes)));
+    $data['notes'] = trim(strip_tags($notes));
     // set frequency
   	$j= $record->getField(310);
   	if ($j) {

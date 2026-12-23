@@ -57,7 +57,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Member Type'),__('Member Type Name can\'t be empty'),'error'); //mfc
         exit();
     } else {
-        $data['member_type_name'] = $dbs->escape_string($memberTypeName);
+        $data['member_type_name'] = $memberTypeName;
         # loan_limit
         if (isset($_POST['loanLimit'])) {
             if ( (is_numeric($_POST['loanLimit'])) AND ($_POST['loanLimit'] > 0) ) {
