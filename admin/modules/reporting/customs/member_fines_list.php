@@ -157,7 +157,7 @@ if (!$reportView) {
             $concat_sql .= ') ';
             $fines_criteria .= ' AND ' . $concat_sql;
         } else {
-            $fines_criteria .= " AND m.member_id LIKE '%$keyword%' OR m.member_name LIKE '%$keyword%'";
+            $fines_criteria .= " AND (m.member_id LIKE '%$keyword%' OR m.member_name LIKE '%$keyword%')";
         }
     }
     // fines date

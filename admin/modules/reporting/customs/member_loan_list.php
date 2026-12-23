@@ -155,7 +155,7 @@ if (!$reportView) {
             $concat_sql .= ') ';
             $overdue_criteria .= ' AND ' . $concat_sql;
         } else {
-            $overdue_criteria .= " AND m.member_id LIKE '%$keyword%' OR m.member_name LIKE '%$keyword%'";
+            $overdue_criteria .= " AND (m.member_id LIKE '%$keyword%' OR m.member_name LIKE '%$keyword%')";
         }
     }
     // loan date
