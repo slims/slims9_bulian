@@ -46,13 +46,15 @@ require LIB.'ip_based_access.inc.php';
 do_checkIP('smc');
 do_checkIP('smc-system');
 
+// check session first, so anonymous requests are sent to the login page
+require SB.'admin/default/session_check.inc.php';
+
 // only administrator have privileges to change global settings
 if ($_SESSION['uid'] != 1) {
     header('Location: '.MWB.'system/content.php');
     die();
 }
 
-require SB.'admin/default/session_check.inc.php';
 require SIMBIO.'simbio_FILE/simbio_directory.inc.php';
 require SIMBIO.'simbio_GUI/form_maker/simbio_form_table_AJAX.inc.php';
 require SIMBIO.'simbio_GUI/table/simbio_table.inc.php';
