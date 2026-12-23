@@ -260,16 +260,11 @@ HTML;
 
     // unset the session
     unset($_SESSION['labels']);
-    // write to file
-    $print_file_name = 'label_print_result_' . strtolower(str_replace(' ', '_', $_SESSION['uname'])) . '.html';
-    $file_write = @file_put_contents(UPLOAD . $print_file_name, $template);
-    if ($file_write) {
-        echo '<script type="text/javascript">parent.$(\'#queueCount\').html(\'0\');</script>';
-        // open result in new window
-        echo '<script type="text/javascript">top.$.colorbox({href: "' . SWB . FLS . '/' . $print_file_name . '?v='.date('YmdHis').'", iframe: true, width: (1200), height: (parent.window.innerHeight - 200), title: "' . __('Labels Printing') . '"})</script>';
-    } else {
-        utility::jsToastr('Labels Printing', str_replace('{directory}', SB . FLS, __('ERROR! Label failed to generate, possibly because {directory} directory is not writable')), 'error');
-    }
+    // keep the result in the session of this staff member, never in the public files directory
+    $print_url = \SLiMS\PrintResult::store($template);
+    echo '<script type="text/javascript">parent.$(\'#queueCount\').html(\'0\');</script>';
+    // open result in new window
+    echo '<script type="text/javascript">top.$.colorbox({href: "' . $print_url . '", iframe: true, width: (1200), height: (parent.window.innerHeight - 200), title: "' . __('Labels Printing') . '"})</script>';
     exit();
 }
 
