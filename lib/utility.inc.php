@@ -170,7 +170,9 @@ class utility
                 $_value = static::unserialize(stripslashes($_setting_data['setting_value']));
                 if (is_array($_value)) {
 
-                    if (is_array($sysconf[$_setting_data['setting_name']] ?? null)) {
+                    // A saved list (e.g. allowed_counter_ip) replaces the default list;
+                    // merging would append the defaults again on every load and save.
+                    if (is_array($sysconf[$_setting_data['setting_name']] ?? null) && !array_is_list($_value)) {
                         $sysconf[$_setting_data['setting_name']] = array_merge($sysconf[$_setting_data['setting_name']], $_value);
                     } else {
                         $sysconf[$_setting_data['setting_name']] = $_value;
