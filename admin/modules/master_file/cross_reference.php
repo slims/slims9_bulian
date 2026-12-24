@@ -218,7 +218,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 			$concat_sql .= ') ';
 			$sql_criteria .= $concat_sql;
 		}else{
-			$sql_criteria .= " AND rt.rt_id LIKE '%$keyword%' OR rt_desc LIKE '%$keyword%' ";
+			$sql_criteria .= " AND (rt.rt_id LIKE '%$keyword%' OR rt.rt_desc LIKE '%$keyword%') ";
 		}
 	}
 

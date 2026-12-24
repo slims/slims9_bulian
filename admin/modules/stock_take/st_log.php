@@ -90,9 +90,9 @@ if (isset($_GET['keywords']) AND $_GET['keywords']) {
         // remove the last AND
         $concat_sql = substr_replace($concat_sql, '', -3);
         $concat_sql .= ') ';
-        $datagrid->setSQLCriteria($criteria.' AND '.$concat_sql);
+        $criteria .= ' AND '.$concat_sql;
     } else {
-        $datagrid->setSQLCriteria($criteria." AND sl.log_date LIKE '%$keyword%' OR sl.log_msg LIKE '%$keyword%'");
+        $criteria .= " AND (sl.log_date LIKE '%$keyword%' OR sl.log_msg LIKE '%$keyword%')";
     }
 }
 $datagrid->setSQLCriteria($criteria);
