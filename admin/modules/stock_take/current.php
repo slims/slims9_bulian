@@ -57,8 +57,8 @@ if ($stk_query->num_rows < 1) {
 } else {
     // check view mode
     $view = 'e';
-    if (isset($_GET['view']) AND $_GET['view']) {
-        $view = trim($_GET['view']);
+    if (in_array($_GET['view'] ?? '', array('e', 'm', 'u', 'l'), true)) {
+        $view = $_GET['view'];
     }
     // Include Barcode Scanner
     if($sysconf['barcode_reader']) {
@@ -174,7 +174,7 @@ if ($stk_query->num_rows < 1) {
         $criteria .= " AND status='".$view."'";
     }
     if (isset($show_only_current)) {
-        $criteria .= ' AND checked_by=\''.$_SESSION['realname'].'\'';
+        $criteria .= ' AND checked_by=\''.$dbs->escape_string($_SESSION['realname']).'\'';
     }
 
     // set criteria

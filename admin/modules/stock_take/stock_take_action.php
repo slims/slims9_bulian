@@ -82,7 +82,7 @@ if (isset($_POST['itemCode'])) {
             }
             // current time
             $curr_time = date('Y-m-d H:i:s');
-            $update = $dbs->query("UPDATE stock_take_item SET status='e', checked_by='".$_SESSION['realname']."', last_update='".$curr_time."' WHERE item_code='$item_code'");
+            $update = $dbs->query("UPDATE stock_take_item SET status='e', checked_by='".$dbs->escape_string($_SESSION['realname'])."', last_update='".$curr_time."' WHERE item_code='$item_code'");
             $update = $dbs->query("UPDATE stock_take SET total_item_lost=total_item_lost-1, total_item_exists=total_item_exists+1 WHERE is_active=1");
             // execute registered hook
             \SLiMS\Plugins::run(\SLiMS\Plugins::STOCKTAKE_AFTER_ITEM_CHECKED, [$item_code]);
@@ -96,12 +96,12 @@ if (isset($_POST['itemCode'])) {
             if($_q->num_rows > 0){
                 $_d = $_q->fetch_row()[0];
                 if($_d == NULL){
-                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$stock_take_users."' WHERE is_active=1");
+                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$dbs->escape_string($stock_take_users)."' WHERE is_active=1");
                 }else{
                     $user = unserialize($_d);
                     $user[$_SESSION['realname']] = $_SESSION['realname'];
                     $stock_take_users = serialize($user);
-                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$stock_take_users."' WHERE is_active=1");
+                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$dbs->escape_string($stock_take_users)."' WHERE is_active=1");
                 }
             }
             echo '<script type="text/javascript">'."\n";
