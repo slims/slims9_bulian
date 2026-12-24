@@ -176,7 +176,7 @@ class ImageMaintenanceTool
         if (strpos($task, 'backup_images') !== false) {
             if (!$this->can_write || !class_exists('ZipArchive')) { $this->_echo('<span style="color:red">' . (!$this->can_write ? __('You are not authorized to perform this action') : __('ERROR: PHP ZipArchive extension is required.')) . '</span>'); return; }
             $start_backup = microtime(true);
-            $backup_filename = 'all_images_backup_' . date('Ymd_His') . '.zip';
+            $backup_filename = 'all_images_backup_' . date('Ymd_His') . '_' . bin2hex(random_bytes(16)) . '.zip';
             $backup_dir = rtrim($sysconf['backup_dir'] ?? dirname(__FILE__), '/');
             $output_path = $backup_dir . '/' . $backup_filename;
             $zip = new ZipArchive();
