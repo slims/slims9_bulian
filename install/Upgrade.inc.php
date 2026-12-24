@@ -1199,7 +1199,20 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
   /**
    * Upgrade role to v9.9.0
    */
-  function upgrade_role_40() {}
+  function upgrade_role_40()
+  {
+    // Long names were cut off, see https://github.com/slims/slims9_bulian/issues/332
+    // A column that can not be enlarged keeps its size, it must not stop the upgrade.
+    $this->slims->widenColumns('mst_topic', ['topic']);
+    $this->slims->widenColumns('mst_author', ['author_name']);
+
+    // The search index holds a copy of these names, so they can not be longer than there
+    $length = $this->slims->widenColumns('search_biblio', ['publisher', 'publish_place']);
+    if ($length > 0) {
+      $this->slims->widenColumns('mst_publisher', ['publisher_name'], $length);
+      $this->slims->widenColumns('mst_place', ['place_name'], $length);
+    }
+  }
 
   private function getSubMenuFromAllModules()
   {

@@ -872,3 +872,19 @@ ANALYZE TABLE `index_documents`;
 OPTIMIZE TABLE `index_words`;
 
 OPTIMIZE TABLE `index_documents`;
+
+-- -----------------------------------------------------------------------------
+-- upgrade_role_40: Upgrade role to v9.9.0
+-- -----------------------------------------------------------------------------
+
+-- Use 191 instead of 255 if the database answers "Specified key was too long".
+
+ALTER TABLE `mst_topic` MODIFY `topic` varchar(255) NOT NULL;
+
+ALTER TABLE `mst_author` MODIFY `author_name` varchar(255) NOT NULL;
+
+ALTER TABLE `search_biblio` DROP INDEX `add_indexes`, MODIFY `publisher` varchar(255) DEFAULT NULL, MODIFY `publish_place` varchar(255) DEFAULT NULL, ADD INDEX `add_indexes` (`gmd`, `publisher`(100), `publish_place`(30), `language`, `classification`, `publish_year`, `call_number`);
+
+ALTER TABLE `mst_publisher` MODIFY `publisher_name` varchar(255) NOT NULL;
+
+ALTER TABLE `mst_place` MODIFY `place_name` varchar(255) NOT NULL;

@@ -249,7 +249,7 @@ CREATE TABLE IF NOT EXISTS `member` (
 
 CREATE TABLE IF NOT EXISTS `mst_author` (
   `author_id` int(11) NOT NULL auto_increment,
-  `author_name` varchar(100) collate utf8_unicode_ci NOT NULL,
+  `author_name` varchar(255) collate utf8_unicode_ci NOT NULL,
   `author_year` varchar(20) collate utf8_unicode_ci default NULL,
   `authority_type` enum('p','o','c') collate utf8_unicode_ci default 'p',
   `auth_list` varchar(20) collate utf8_unicode_ci default NULL,
@@ -375,7 +375,7 @@ CREATE TABLE IF NOT EXISTS `mst_module` (
 
 CREATE TABLE IF NOT EXISTS `mst_place` (
   `place_id` int(11) NOT NULL auto_increment,
-  `place_name` varchar(30) collate utf8_unicode_ci NOT NULL,
+  `place_name` varchar(255) collate utf8_unicode_ci NOT NULL,
   `input_date` date default NULL,
   `last_update` date default NULL,
   PRIMARY KEY  (`place_id`),
@@ -384,7 +384,7 @@ CREATE TABLE IF NOT EXISTS `mst_place` (
 
 CREATE TABLE IF NOT EXISTS `mst_publisher` (
   `publisher_id` int(11) NOT NULL auto_increment,
-  `publisher_name` varchar(100) collate utf8_unicode_ci NOT NULL,
+  `publisher_name` varchar(255) collate utf8_unicode_ci NOT NULL,
   `input_date` date default NULL,
   `last_update` date default NULL,
   PRIMARY KEY  (`publisher_id`),
@@ -409,7 +409,7 @@ CREATE TABLE IF NOT EXISTS `mst_supplier` (
 
 CREATE TABLE IF NOT EXISTS `mst_topic` (
   `topic_id` int(11) NOT NULL auto_increment,
-  `topic` varchar(50) collate utf8_unicode_ci NOT NULL,
+  `topic` varchar(255) collate utf8_unicode_ci NOT NULL,
   `topic_type` enum('t','g','n','tm','gr','oc') collate utf8_unicode_ci NOT NULL default 't',
   `auth_list` varchar(20) collate utf8_unicode_ci default NULL,
   `classification` varchar(50) COLLATE utf8_unicode_ci DEFAULT NULL COMMENT 'Classification Code',
@@ -558,8 +558,8 @@ CREATE TABLE IF NOT EXISTS `search_biblio` (
   `author` text COLLATE utf8_unicode_ci,
   `topic` text COLLATE utf8_unicode_ci,
   `gmd` varchar(30) COLLATE utf8_unicode_ci DEFAULT NULL,
-  `publisher` varchar(100) COLLATE utf8_unicode_ci DEFAULT NULL,
-  `publish_place` varchar(30) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `publisher` varchar(255) COLLATE utf8_unicode_ci DEFAULT NULL,
+  `publish_place` varchar(255) COLLATE utf8_unicode_ci DEFAULT NULL,
   `language` varchar(20) COLLATE utf8_unicode_ci DEFAULT NULL,
   `classification` varchar(40) COLLATE utf8_unicode_ci DEFAULT NULL,
   `spec_detail_info` text COLLATE utf8_unicode_ci,
@@ -581,7 +581,7 @@ CREATE TABLE IF NOT EXISTS `search_biblio` (
   `input_date` datetime DEFAULT NULL,
   `last_update` datetime DEFAULT NULL,
   UNIQUE KEY `biblio_id` (`biblio_id`),
-  KEY `add_indexes` (`gmd`,`publisher`,`publish_place`,`language`,`classification`,`publish_year`,`call_number`),
+  KEY `add_indexes` (`gmd`,`publisher`(100),`publish_place`(30),`language`,`classification`,`publish_year`,`call_number`),
   KEY `add_indexes2` (`opac_hide`,`promoted`),
   KEY `rda_indexes` (`carrier_type`,`media_type`,`content_type`),
   FULLTEXT `title` (`title`,`series_title`),

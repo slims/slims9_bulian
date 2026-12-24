@@ -382,6 +382,74 @@ SQL;
     }
   }
 
+  /**
+   * Make varchar columns longer, and keep the collation, default value and comment as they are.
+   * Columns that are missing, long enough or of another type are left alone.
+   *
+   * The maximum size of an index depends on the database version, storage engine and
+   * character set, so 191 characters is tried when $length is refused. Indexes that are
+   * not unique keep the size they had.
+   *
+   * @return int number of characters that fits in all columns, 0 if the table can not be changed
+   */
+  function widenColumns($table, array $columns, $length = 255)
+  {
+    try {
+      if (!in_array($table, $this->getTables())) return $length;
+
+      $current = [];
+      $query = $this->db->query("SHOW FULL COLUMNS FROM `{$table}`");
+      while ($data = $query->fetch_assoc()) {
+        if (in_array($data['Field'], $columns) && preg_match('/^varchar\((\d+)\)/i', $data['Type'], $match) && $match[1] < $length) {
+          $current[$data['Field']] = $data + ['length' => (int)$match[1]];
+        }
+      }
+      if (empty($current)) return $length;
+
+      $indexes = [];
+      $query = $this->db->query("SHOW INDEX FROM `{$table}`");
+      while ($data = $query->fetch_assoc()) {
+        if ($data['Non_unique'] && $data['Index_type'] === 'BTREE') $indexes[$data['Key_name']][] = $data;
+      }
+    } catch (\Throwable $exception) {
+      error_log("Can not read table {$table}: " . $exception->getMessage());
+      return 0;
+    }
+
+    foreach (array_unique([$length, min($length, 191)]) as $try) {
+      $alter = [];
+      foreach ($current as $field => $column) {
+        if ($column['length'] >= $try) continue;
+        $sql = "MODIFY `{$field}` varchar({$try}) COLLATE {$column['Collation']}";
+        $sql .= $column['Null'] === 'YES' ? ' NULL' : ' NOT NULL';
+        if (!is_null($column['Default'])) $sql .= " DEFAULT '" . $this->db->escape_string($column['Default']) . "'";
+        if ($column['Comment'] !== '') $sql .= " COMMENT '" . $this->db->escape_string($column['Comment']) . "'";
+        $alter[] = $sql;
+      }
+      if (empty($alter)) return $try;
+      foreach ($indexes as $name => $parts) {
+        if (!array_intersect(array_column($parts, 'Column_name'), array_keys($current))) continue;
+        $keys = [];
+        foreach ($parts as $part) {
+          $size = $part['Sub_part'] ?: ($current[$part['Column_name']]['length'] ?? 0);
+          $keys[] = "`{$part['Column_name']}`" . ($size ? "({$size})" : '');
+        }
+        array_unshift($alter, "DROP INDEX `{$name}`");
+        $alter[] = "ADD INDEX `{$name}` (" . implode(', ', $keys) . ')';
+      }
+
+      try {
+        if ($this->db->query("ALTER TABLE `{$table}` " . implode(', ', $alter))) return $try;
+        $message = $this->db->error;
+      } catch (\Throwable $exception) {
+        $message = $exception->getMessage();
+      }
+      error_log("Can not enlarge " . implode(', ', $columns) . " of {$table} to {$try} characters: {$message}");
+    }
+
+    return 0;
+  }
+
   function createConfigFile(array $options)
   {
     $base_config_file = __DIR__ . '/../config/database.sample.php';
