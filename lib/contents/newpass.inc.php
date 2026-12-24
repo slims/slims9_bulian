@@ -36,12 +36,12 @@ if ($sysconf['https_enable']) {
     simbio_security::doCheckHttps($sysconf['https_port']);
 }
 
-$email = $dbs->escape_string($_GET['email']);
-$salt = $dbs->escape_string($_GET['salt']);
+$email = $dbs->escape_string(is_string($_GET['email'] ?? null) ? $_GET['email'] : '');
+$salt = $dbs->escape_string(is_string($_GET['salt'] ?? null) ? $_GET['salt'] : '');
 $url = $_SERVER['SCRIPT_NAME'].'?'.$_SERVER['QUERY_STRING'];
 
-// validate current salt and email
-$query = sprintf("SELECT user_id,realname FROM user WHERE email='%s' AND forgot='%s'", $email, $salt);
+// validate current salt and email, `forgot` is empty when there is no pending reset request
+$query = sprintf("SELECT user_id,realname FROM user WHERE email='%s' AND forgot='%s' AND forgot<>''", $email, $salt);
 $_q = $dbs->query($query);
 $file_d = $_q->fetch_assoc();
 $_uname = $file_d['realname'];
@@ -58,7 +58,7 @@ if (isset($_POST['updatePassword'])) {
   } else {
     // Confirm about email and salt again
     if ($_q->num_rows > 0) {
-      $_sql_update_password = sprintf("UPDATE user SET passwd = '%s', last_update = CURDATE(), forgot='' WHERE email = '%s' AND forgot= '%s'", password_hash($passwd2, PASSWORD_BCRYPT), $email, $salt);
+      $_sql_update_password = sprintf("UPDATE user SET passwd = '%s', last_update = CURDATE(), forgot='' WHERE email = '%s' AND forgot= '%s' AND forgot<>''", password_hash($passwd2, PASSWORD_BCRYPT), $email, $salt);
       $_update_q = $dbs->query($_sql_update_password);
       // error check
       if ($dbs->error) {
