@@ -55,18 +55,36 @@ if (!function_exists('addOrUpdateSetting')) {
 
 if (isset($_POST['saveData']))
 {
+    // only a known locale is accepted as region
+    $region = $_POST['region'] ?? '';
+    if (!class_exists('ResourceBundle') || !is_string($region) || !in_array($region, \ResourceBundle::getLocales(''), true)) {
+        toastr(__('Please select a valid region'))->error();
+        exit;
+    }
+
+    // number of decimals: a whole number from 0 to 10, blank keeps the region default
+    $attribute = [];
+    $digits = $_POST['attribute']['MAX_FRACTION_DIGITS'] ?? '';
+    $digits = is_string($digits) ? trim($digits) : '';
+    if ($digits !== '') {
+        if (!preg_match('/^\d{1,2}$/', $digits) || (int)$digits > 10) {
+            toastr(__('Number of decimal position must be a whole number from 0 to 10'))->error();
+            exit;
+        }
+        $attribute['MAX_FRACTION_DIGITS'] = (int)$digits;
+    }
+
     // set setting
     $setting = [
-        'enable' => $_POST['enable'],
-        'region' => $_POST['region'],
+        'enable' => ($_POST['enable'] ?? '1') === '0' ? 0 : 1,
+        'region' => $region,
         'detail' => [
-            'attribute' => $_POST['attribute'],
-            // 'textAttribute' => $_POST['textAttribute']
+            'attribute' => $attribute,
         ]
     ];
-    
+
     // resetter
-    if (config('custom_currency_locale.region') !== $_POST['region']) unset($setting['detail']);
+    if (config('custom_currency_locale.region') !== $region) unset($setting['detail']);
 
     addOrUpdateSetting('custom_currency_locale', $setting);
     toastr(__('Successfully save currency configuration'))->success();
