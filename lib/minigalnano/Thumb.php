@@ -30,6 +30,8 @@
 
 namespace Minigalnano;
 
+use League\Flysystem\WhitespacePathNormalizer;
+
 // error_reporting(E_ALL ^ E_DEPRECATED);
 
 class Thumb
@@ -73,6 +75,26 @@ class Thumb
     private $height = 0;
     private $imageWidth = 0;
     private $imageHeight = 0;
+
+    /**
+     * Last modified time of the source image
+     *
+     * @var integer
+     */
+    private $sourceTime = 0;
+
+    /**
+     * Identity of the source image in the cache file name
+     *
+     * @var string
+     */
+    private $sourceKey = '';
+
+    /**
+     * The size comes from the URL, so the number of sizes
+     * kept for one image needs a limit
+     */
+    private const MAX_CACHED_SIZES = 20;
 
     /**
      * file
@@ -175,13 +197,14 @@ class Thumb
     }
 
     /**
-     * Cache check
+     * Cache check. A cache file carries the modified time of its source image,
+     * so it is only used as long as the source has not been replaced.
      *
      * @return bool
      */
     public function isCacheExists()
     {
-        return file_exists($this->cache['file']);
+        return $this->cache['enable'] && is_file($this->cache['file']) && filemtime($this->cache['file']) === $this->sourceTime;
     }
 
     /**
@@ -213,14 +236,23 @@ class Thumb
      */
     public function prepare()
     {
+        // taken before the image is read: a later replacement always gets a newer time
+        $this->sourceTime = $this->storage->lastModified($this->filePath);
         $imageSize = getimagesizefromstring($this->storage->read($this->filePath));
         $this->imageWidth = $imageSize[0];
         $this->imageHeight = $imageSize[1];
 
         $this->resolutionWidth = $this->width != 0 ? $this->width : $this->defaultResWidth;
+        // enlarging only makes the file bigger, not the image better
+        if ($this->height == 0) $this->resolutionWidth = min($this->resolutionWidth, $this->imageWidth);
         $this->resolutionHeight = $this->height == 0 ? number((($this->resolutionWidth/$this->imageWidth) * $this->imageHeight))->toInteger() : $this->height;
         
-        $this->cache['file'] = str_replace(['resolutionWidth','resolutionHeight'], [$this->resolutionWidth,$this->resolutionHeight], $this->cache['file']);
+        // images with the same name in different folders must not share a cache file.
+        // The path is normalized first, so "docs//a.jpg" and "docs/./a.jpg" are one image
+        $sourcePath = (new WhitespacePathNormalizer)->normalizePath($this->filePath);
+        $prefix = str_replace(['resolutionWidth','resolutionHeight'], [$this->resolutionWidth,$this->resolutionHeight], $this->cache['prefix']);
+        $this->sourceKey = substr(md5($this->storage->getDiskName() . ':' . $sourcePath), 0, 12);
+        $this->cache['file'] = $this->cache['folder'] . $prefix . $this->sourceKey . '_' . basename($sourcePath);
         return $this;
     }
 
@@ -306,21 +338,32 @@ class Thumb
      */
     private function createCache($target, string $imageType)
     {
-        if ($this->storage->getProviderName() == 'Local')
+        // a source changed within this second could change again without getting a
+        // newer time, so it is cached on a later request
+        if ($this->storage->getProviderName() == 'Local' && $this->sourceTime < time())
         {
+            // start over when an image has too many sizes, the ones in use come back by themselves
+            $cachedSizes = glob($this->cache['folder'] . '*_' . $this->sourceKey . '_*') ?: [];
+            if (count($cachedSizes) >= self::MAX_CACHED_SIZES) foreach ($cachedSizes as $cachedSize) @unlink($cachedSize);
+
+            // write to a temporary file first: other requests must never read half an image
+            $temporary = $this->cache['file'] . '.' . bin2hex(random_bytes(4)) . '.tmp';
             switch ($imageType) {
                 case 'jpeg':
-                    imagejpeg($target,$this->cache['file'],90);
+                    $saved = @imagejpeg($target,$temporary,90);
                     break;
                 
                 case 'gif':
-                    imagegif($target,$this->cache['file']);
+                    $saved = @imagegif($target,$temporary);
                     break;
     
                 case 'png':
-                    imagepng($target,$this->cache['file'],9);
+                    $saved = @imagepng($target,$temporary,9);
                     break;
             }
+
+            // a full disk or a read only folder only means there is no cache
+            if (!$saved || !@touch($temporary, $this->sourceTime) || !@rename($temporary, $this->cache['file'])) @unlink($temporary);
         }
     }
 }

@@ -38,13 +38,6 @@ try {
     // Set cache destination
     $thumbnail->setCacheOption('folder', SB . 'images/cache/');
 
-    // Set cache file path
-    $thumbnail->setCacheOption('file', 
-        $thumbnail->getCacheOption('folder') . 
-        $thumbnail->getCacheOption('prefix') . 
-        basename($thumbnail->getFilePath())
-    );
-
     // check image permission and attribution
     $thumbnail->isFileAllow()->orError();
     $thumbnail->isFileExists()->orError();
