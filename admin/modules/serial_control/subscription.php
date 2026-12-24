@@ -60,6 +60,11 @@ if (isset($_POST['biblioID'])) {
     $biblioID = (integer)$_POST['biblioID'];
 }
 
+// saving needs the write privilege
+if (isset($_POST['saveData']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* RECORD OPERATION */
 if (isset($_POST['saveData'])) {
     $dateStart = trim($dbs->escape_string(strip_tags($_POST['dateStart'])));

@@ -58,6 +58,11 @@ $page_title = 'Member Loan List';
 
 // start the output buffering
 ob_start();
+// saving needs the write privilege
+if (isset($_POST['saveData']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* RECORD OPERATION */
 if (isset($_POST['saveData'])) {
     $debet = preg_replace('@[.,\-a-z ]@i', '', $_POST['debet']);

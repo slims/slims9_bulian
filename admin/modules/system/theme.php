@@ -68,6 +68,10 @@ if (!function_exists('addOrUpdateSetting')) {
 if (isset($_POST['theme'])) {
   $data['theme'] = utility::filterData('name', 'post', true, true, true);
   if ($_POST['theme'] == 'public') {
+    // the public theme is for the administrator, other staff only choose their own admin theme
+    if ($_SESSION['uid'] != 1) {
+      die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+    }
     $data['css'] = str_replace($sysconf['template']['theme'], $data['theme'], $sysconf['template']['css']);
     addOrUpdateSetting('template', $data);
   } else {
@@ -86,6 +90,9 @@ if (isset($_POST['updateData'])) {
   $theme_dir = basename(utility::filterData('themeDir', 'post', true, true, true));
   // include tinfo.inc.php
   if ($theme_type == 'public') {
+    if ($_SESSION['uid'] != 1) {
+      die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+    }
     $path = SB . $sysconf['template']['dir'] . '/' . $theme_dir . '/tinfo.inc.php';
     $theme_key = 'template';
   } else {

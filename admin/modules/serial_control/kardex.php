@@ -47,6 +47,11 @@ if (!$can_read) {
     die('<div class="errorBox">'.__('You are not authorized to view this section').'</div>');
 }
 
+// saving needs the write privilege
+if ((isset($_POST['saveKardexes']) || isset($_POST['remove'])) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 // page title
 $page_title = 'Kardex List';
 

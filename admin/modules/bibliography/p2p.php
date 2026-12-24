@@ -116,6 +116,11 @@ while ($server = $server_q->fetch_assoc()) {
 }
 
 /* RECORD OPERATION */
+// saving needs the write privilege
+if (isset($_POST['saveResults']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
   require MDLBS . 'bibliography/biblio_utils.inc.php';
 

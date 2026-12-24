@@ -98,6 +98,11 @@ $author_cache = array();
 $subject_cache = array();
 $frequency_cache = array();
 
+// saving needs the write privilege
+if (isset($_POST['saveZ']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* RECORD OPERATION */
 if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
   require MDLBS.'bibliography/biblio_utils.inc.php';

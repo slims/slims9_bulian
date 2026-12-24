@@ -76,6 +76,11 @@ if (version_compare(phpversion(), '5.4', '<')) {
     }
 }
 
+// saving needs the write privilege
+if (isset($_POST['removeImage']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* REMOVE IMAGE */
 if (isset($_POST['removeImage']) && isset($_POST['mimg']) && isset($_POST['img'])) {
     // validate post image

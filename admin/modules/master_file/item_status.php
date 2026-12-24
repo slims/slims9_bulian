@@ -52,6 +52,11 @@ if (!$can_read) {
 $rules_option[] = array(NO_LOAN_TRANSACTION, __('No Loan Transaction'));
 $rules_option[] = array(SKIP_STOCK_TAKE, __('Skipped By Stock Take'));
 
+// saving needs the write privilege
+if (isset($_POST['saveData']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* RECORD OPERATION */
 if (isset($_POST['saveData'])) {
     $itemStatusID = strip_tags(trim($_POST['itemStatusID']));

@@ -39,6 +39,11 @@ require SIMBIO.'simbio_DB/simbio_dbop.inc.php';
 
 // page title
 $page_title = 'Biblio Relation';
+
+// privileges checking
+if (!utility::havePrivilege('bibliography', 'w')) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
 // check for biblioID in url
 $biblioID = 0;
 if (isset($_GET['biblioID']) AND $_GET['biblioID']) {

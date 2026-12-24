@@ -67,6 +67,11 @@ if (isset($_GET['z3950_source'])) {
 }
 
 /* RECORD OPERATION */
+// saving needs the write privilege
+if (isset($_POST['saveZ']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['saveZ']) AND isset($_SESSION['z3950result'])) {
     require MDLBS.'bibliography/biblio_utils.inc.php';
 

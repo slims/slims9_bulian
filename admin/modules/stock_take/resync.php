@@ -36,6 +36,11 @@ require SB.'admin/default/session.inc.php';
 require SB.'admin/default/session_check.inc.php';
 require SIMBIO.'simbio_DB/simbio_dbop.inc.php';
 
+// privileges checking
+if (!utility::havePrivilege('stock_take', 'w')) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['resync'])) {
     // update stock item data against bibliographic and item data
     $update_q = $dbs->query('UPDATE stock_take_item AS sti

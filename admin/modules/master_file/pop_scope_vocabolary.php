@@ -44,6 +44,11 @@ require SIMBIO.'simbio_DB/simbio_dbop.inc.php';
 $can_read = utility::havePrivilege('master_file', 'r');
 $can_write = utility::havePrivilege('master_file', 'w');
 
+// saving needs the write privilege
+if (isset($_POST['save']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 // GET ID FROM URL
 if (isset($_GET['itemID'])) {
     if ( (is_numeric($_GET['itemID'])) AND ($_GET['itemID'] > 0) ) {

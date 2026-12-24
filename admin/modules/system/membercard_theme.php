@@ -30,6 +30,11 @@ require SIMBIO . 'simbio_GUI/table/simbio_table.inc.php';
 require SIMBIO . 'simbio_GUI/form_maker/simbio_form_table_AJAX.inc.php';
 require SIMBIO . 'simbio_DB/simbio_dbop.inc.php';
 
+// privileges checking: this page is opened from the member card printing
+if (!utility::havePrivilege('membership', 'w')) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 // load default settings
 require SB.'admin'.DS.'admin_template'.DS.'printed_settings.inc.php';
 loadPrintSettings($dbs, 'membercard');

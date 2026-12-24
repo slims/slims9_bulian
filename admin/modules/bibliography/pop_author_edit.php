@@ -38,6 +38,11 @@ if (isset($_GET['authorID'])) {
 $_GET['inPopUp'] = true;
 
 if(isset($_POST['updateData'])){
+	require SB.'admin/default/session.inc.php';
+	require SB.'admin/default/session_check.inc.php';
+	if (!utility::havePrivilege('bibliography', 'w')) {
+		die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+	}
 	$biblio_id = (integer)$_POST['biblio_id'];
 	$author_id = (integer)$_POST['author_id'];
 	$level = (integer)$_POST['level'];
@@ -52,6 +57,7 @@ if(isset($_POST['updateData'])){
 		echo '<script type="text/javascript">top.setIframeContent(\'authorIframe\', \''.MWB.'bibliography/iframe_author.php?biblioID='.$_POST['biblioID'].'\');</script>';
     	echo '<script type="text/javascript">top.jQuery.colorbox.close();</script>';
     }
+	exit();
 }
 
 ob_start();

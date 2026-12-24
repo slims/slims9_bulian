@@ -98,6 +98,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'download_sample') {
 // max chars in line for file operations
 $max_chars = 1024 * 100;
 
+// saving needs the write privilege
+if (isset($_POST['doImport']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['doImport'])) {
   if (empty($_FILES['importFile']['name']) && !isset($_SESSION['csv']['name'])) {
     utility::jsToastr(__('Import Tool'), __('No CSV file selected to import, please choose CSV file first!'), 'error');

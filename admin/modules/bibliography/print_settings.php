@@ -43,12 +43,20 @@ require SIMBIO.'simbio_GUI/form_maker/simbio_form_table_AJAX.inc.php';
 require SIMBIO.'simbio_GUI/table/simbio_table.inc.php';
 require SIMBIO.'simbio_DB/simbio_dbop.inc.php';
 
+// privileges checking
+if (!utility::havePrivilege('bibliography', 'w')) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['updateSettings'])) {
     $setting_type = trim($_POST['settingType']);
+    if (!in_array($setting_type, array('barcode', 'label', 'membercard','catalog'))) {
+        die();
+    }
     $setting_name = $setting_type.'_print_settings';
     // reset
     $dbs->query(sprintf("REPLACE INTO setting (setting_name, setting_value) VALUES ('%s', '%s')",
-      $setting_name, $dbs->escape_string(serialize($_POST[$setting_type]))));
+      $setting_name, $dbs->escape_string(serialize($_POST[$setting_type] ?? array()))));
     // write log
     writeLog('staff', $_SESSION['uid'], 'system', $_SESSION['realname'].' change '.$setting_type.' print settings', 'Print Setting', 'Change');
     utility::jsAlert(__('Settings saved'));

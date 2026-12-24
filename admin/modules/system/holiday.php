@@ -302,7 +302,7 @@ if (isset($_GET['mode'])) {
     }
 } else {
     // holiday setting saving proccess
-    if (isset($_POST['dayname'])) {
+    if (isset($_POST['dayname']) AND $can_write) {
         // make sure that not all day selected
         if (count($_POST['dayname']) > 6) {
             echo '<div class="errorBox">'.__('Maximum 6 day can be set as holiday!').'</div>';
@@ -323,7 +323,7 @@ if (isset($_GET['mode'])) {
             }
         }
     // remove all the holiday from holiday setting and emptying session    
-} else if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+} else if ($_SERVER['REQUEST_METHOD'] == 'POST' AND $can_write) {
     $_SESSION['holiday_dayname'] = array();
     $dbs->query('DELETE FROM holiday WHERE holiday_date IS NULL'); 
 }
