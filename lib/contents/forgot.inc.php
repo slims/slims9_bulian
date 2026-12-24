@@ -71,7 +71,8 @@ if (isset($_POST['resetPass'])) {
                 $name = $file_d['realname'];
                 /// Generate a token for forgot password
                 $salt = password_hash($email, PASSWORD_DEFAULT);
-                $_sql_update_salt = sprintf("UPDATE user SET forgot = '{$salt}', last_update = CURDATE() WHERE email = '%s'", $email);
+                // only the token hash (64 characters) followed by its expiry time is stored, see newpass.inc.php
+                $_sql_update_salt = sprintf("UPDATE user SET forgot = '%s', last_update = CURDATE() WHERE email = '%s'", hash('sha256', $salt).(time() + 3600), $email);
                 // write log
                 writeLog('staff', $name, 'Forgot Password', $name.' has been requested a new password.', 'Password', 'Request');
                 $_update_q = $dbs->query($_sql_update_salt);
