@@ -613,6 +613,7 @@ $localisation->registerLanguages([
     ['pt_BR', __('Brazilian Portuguese'), 'Brazilian Portuguese'],
     ['en_US', __('English'), 'English'],
     ['es_ES', __('Espanol'), 'Espanol'],
+    ['fr_FR', __('French'), 'Français'],
     ['de_DE', __('German'), 'Deutsch'],
     ['id_ID', __('Indonesian'), 'Indonesia'],
     ['it_IT', __('Italian'), 'Italiano'],
