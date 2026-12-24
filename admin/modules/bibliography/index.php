@@ -1442,24 +1442,18 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         // table spec
         $table_spec = 'search_biblio AS `index` LEFT JOIN item ON `index`.biblio_id=item.biblio_id';
         $str_criteria = 'index.biblio_id IS NOT NULL';
-        if ($can_read AND $can_write) {
-            $datagrid->setSQLColumn('index.biblio_id', 'index.title AS \'' . __('Title') . '\'', 'index.labels', 'index.image',
-                'index.author',
-                'index.edition AS \'' . __('Edition') . '\'',
-                'index.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
-                'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
-                'index.last_update AS \'' . __('Last Update') . '\'');
-            $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
-        } else {
-            $datagrid->setSQLColumn('index.biblio_id', 'index.title AS \'' . __('Title') . '\'', 'index.author', 'index.labels', 'index.image',
-                'index.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
-                'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
-                'index.last_update AS \'' . __('Last Update') . '\'');
-            $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
-        }
-        $datagrid->invisible_fields = array(1, 2, 3);
+        $datagrid->setSQLColumn('index.biblio_id', 'index.title AS \'' . __('Title') . '\'', 'index.labels', 'index.image',
+            'index.author',
+            'index.edition AS \'' . __('Edition') . '\'',
+            'index.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
+            'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
+            'index.last_update AS \'' . __('Last Update') . '\'');
+        $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
+        // labels, image and author are printed by the title column. An editable
+        // list drops the ID column itself and counts from the title column
+        $datagrid->invisible_fields = ($can_read && $can_write) ? array(1, 2, 3) : array(0, 2, 3, 4);
         // the copies column prints its own markup when there is no copy
-        $datagrid->html_fields = array(($can_read && $can_write) ? 7 : 6);
+        $datagrid->html_fields = array(7);
         $datagrid->setSQLorder('index.last_update DESC');
 
         // set group by
@@ -1481,12 +1475,14 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         if ($can_read AND $can_write) {
             $datagrid->setSQLColumn('biblio.biblio_id', 'biblio.biblio_id AS bid',
                 'biblio.title AS \'' . __('Title') . '\'',
+                'biblio.edition AS \'' . __('Edition') . '\'',
                 'biblio.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
                 'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
                 'biblio.last_update AS \'' . __('Last Update') . '\'');
             $datagrid->modifyColumnContent(2, 'callback{showTitleAuthors}');
         } else {
             $datagrid->setSQLColumn('biblio.biblio_id AS bid', 'biblio.title AS \'' . __('Title') . '\'',
+                'biblio.edition AS \'' . __('Edition') . '\'',
                 'biblio.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
                 'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
                 'biblio.last_update AS \'' . __('Last Update') . '\'');
@@ -1495,7 +1491,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         }
         $datagrid->invisible_fields = array(0);
         // the copies column prints its own markup when there is no copy
-        $datagrid->html_fields = array(($can_read && $can_write) ? 4 : 3);
+        $datagrid->html_fields = array(($can_read && $can_write) ? 5 : 4);
         $datagrid->setSQLorder('biblio.last_update DESC');
 
         // set group by
