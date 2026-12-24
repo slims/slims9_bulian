@@ -257,11 +257,12 @@ if (isset($_GET['keywords']) AND $can_read) {
             // loop records
             $row = 1;
             foreach ($xmlrec as $rec_idx => $rec) {
+                // the record comes from a remote server: escape everything that is printed
                 $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
                 echo '<tr>';
                 echo '<td width="1%" class="'.$row_class.'"><input type="checkbox" name="zrecord['.$rec_idx.']" value="'.$rec_idx.'" /></td>';
-                echo '<td width="80%" class="'.$row_class.'"><strong>'.$rec['title'].'</strong><div><i>'.$rec['author_main'].'</i></div></td>';
-                echo '<td width="19%" class="'.$row_class.'">'.$rec['isbn_issn'].'</td>';
+                echo '<td width="80%" class="'.$row_class.'"><strong>'.htmlspecialchars((string)($rec['title']??'')).'</strong><div><i>'.htmlspecialchars((string)($rec['author_main']??'')).'</i></div></td>';
+                echo '<td width="19%" class="'.$row_class.'">'.htmlspecialchars((string)($rec['isbn_issn']??'')).'</td>';
                 echo '</tr>';
                 $row++;
             }
@@ -270,7 +271,7 @@ if (isset($_GET['keywords']) AND $can_read) {
         } else if ($errors) {
             echo '<div class="errorBox"><ul>';
             foreach ($errors as $errmsg) {
-                echo '<li>'.$errmsg.'</li>';
+                echo '<li>'.htmlspecialchars((string)$errmsg).'</li>';
             }
             echo '</ul></div>';
         } else {

@@ -219,7 +219,7 @@ if (isset($_GET['keywords']) AND $can_read) {
     // below is for debugging purpose
     // echo '<pre>'; var_dump($sru_xml); echo '</pre>'; exit();
     $zs_xml = $sru_xml->children('http://www.loc.gov/zing/srw/');
-    $hits = $zs_xml->numberOfRecords;
+    $hits = (int)$zs_xml->numberOfRecords;
 
     if ($hits > 0) {
       echo '<div class="infoBox">' . str_replace('{hits}', $hits,__('Found {hits} records from Z3950 SRU Server.')) . '</div>';
@@ -241,8 +241,8 @@ if (isset($_GET['keywords']) AND $can_read) {
         // save it to session vars for retrieving later
         $_SESSION['z3950result'][$row] = $mods;
 
-        // authors
-        $authors = array(); foreach ($mods['authors']??[] as $auth) { $authors[] = $auth['name']; }
+        // the record comes from a remote server: escape everything that is printed
+        $authors = array(); foreach ($mods['authors']??[] as $auth) { $authors[] = htmlspecialchars((string)$auth['name']); }
 
         $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
 
@@ -250,17 +250,17 @@ if (isset($_GET['keywords']) AND $can_read) {
 
         $title_content = '<div class="media">
                       <div class="media-body">
-                        <div class="title">'.stripslashes($mods['title']).'</div><div class="authors">'.implode(' - ', $authors).'</div>
+                        <div class="title">'.htmlspecialchars(stripslashes($mods['title'])).'</div><div class="authors">'.implode(' - ', $authors).'</div>
                       </div>
                     </div>';
 
         $table->appendTableRow(array($cb,
           $title_content,
-          ($mods['isbn_issn']??'-'),
-          ($mods['gmd']??'-'),
-          ($mods['collation']??'-'),
-          ($mods['publisher']??'-'),
-          ($mods['publish_year']??'-'),
+          htmlspecialchars($mods['isbn_issn']??'-'),
+          htmlspecialchars($mods['gmd']??'-'),
+          htmlspecialchars($mods['collation']??'-'),
+          htmlspecialchars($mods['publisher']??'-'),
+          htmlspecialchars($mods['publish_year']??'-'),
         ));
         // set cell attribute
         $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
@@ -279,7 +279,7 @@ if (isset($_GET['keywords']) AND $can_read) {
     } else if ($errors) {
       echo '<div class="errorBox"><ul>';
       foreach ($errors as $errmsg) {
-          echo '<li>'.$errmsg.'</li>';
+          echo '<li>'.htmlspecialchars((string)$errmsg).'</li>';
       }
       echo '</ul></div>';
     } else {

@@ -62,6 +62,8 @@ $data = modsXMLsenayan($detail_uri, 'uri');
 ob_start();
 
 $rec_d = $data['records'][0];
+// the record comes from a remote server: escape everything that is printed
+$esc = fn($value) => htmlspecialchars((string)$value);
 
 ?>
 <table class="table">
@@ -69,25 +71,25 @@ $rec_d = $data['records'][0];
 	<table class="table table-condensed">
 	<?php
 	//print_r($rec_d);
-	echo '<tr><td colspan="2"><strong>'.$rec_d['title'].'</strong></td></tr>';
+	echo '<tr><td colspan="2"><strong>'.$esc($rec_d['title'] ?? '').'</strong></td></tr>';
 	$author_str = '';
 	foreach ($rec_d['authors'] as $key => $val) {
-		$author_str .= $val['name'].' - <small>'.$val['author_type'].';</small>'."<br/>";
+		$author_str .= $esc($val['name']).' - <small>'.$esc($val['author_type']).';</small>'."<br/>";
 	}
 	echo '<tr><td width="20%">'.__('Authors').'</td><td>'.$author_str.'</td></tr>';
-	echo '<tr><td width="20%">'.__('Notes').'</td><td>'.$rec_d['notes'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('Edition').'</td><td>'.$rec_d['edition'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('ISBN/ISSN').'</td><td>'.$rec_d['isbn_issn'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('Publisher').'</td><td>'.$rec_d['publish_place'].': '.$rec_d['publisher'].'; '.$rec_d['publish_year'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('Collation').'</td><td>'.$rec_d['collation'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('Language').'</td><td>'.$rec_d['language']['name'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('GMD').'</td><td>'.$rec_d['gmd'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('Classification').'</td><td>'.$rec_d['classification'].'</td></tr>';
-	echo '<tr><td width="20%">'.__('Call Number').'</td><td>'.$rec_d['call_number'].'</td></tr>';
+	echo '<tr><td width="20%">'.__('Notes').'</td><td>'.utility::purifyNotes($rec_d['notes']).'</td></tr>';
+	echo '<tr><td width="20%">'.__('Edition').'</td><td>'.$esc($rec_d['edition'] ?? '').'</td></tr>';
+	echo '<tr><td width="20%">'.__('ISBN/ISSN').'</td><td>'.$esc($rec_d['isbn_issn'] ?? '').'</td></tr>';
+	echo '<tr><td width="20%">'.__('Publisher').'</td><td>'.$esc($rec_d['publish_place'] ?? '').': '.$esc($rec_d['publisher'] ?? '').'; '.$esc($rec_d['publish_year'] ?? '').'</td></tr>';
+	echo '<tr><td width="20%">'.__('Collation').'</td><td>'.$esc($rec_d['collation'] ?? '').'</td></tr>';
+	echo '<tr><td width="20%">'.__('Language').'</td><td>'.$esc($rec_d['language']['name'] ?? '').'</td></tr>';
+	echo '<tr><td width="20%">'.__('GMD').'</td><td>'.$esc($rec_d['gmd'] ?? '').'</td></tr>';
+	echo '<tr><td width="20%">'.__('Classification').'</td><td>'.$esc($rec_d['classification'] ?? '').'</td></tr>';
+	echo '<tr><td width="20%">'.__('Call Number').'</td><td>'.$esc($rec_d['call_number'] ?? '').'</td></tr>';
 	$topic_str = '';
 	if(isset($rec_d['subjects'])){
 		foreach ($rec_d['subjects'] as $key => $val) {
-			$topic_str .= $val['term'].' -- ';
+			$topic_str .= $esc($val['term']).' -- ';
 		}
 	}
 	echo '<tr><td width="20%">'.__('Topics').'</td><td>'.substr($topic_str,0,-4).'</td></tr>';

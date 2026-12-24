@@ -347,7 +347,7 @@ if (isset($_GET['keywords'])) {
   $marc = new \Marc\XMLParser($request);
 
   if ($marc->isError()) {
-    echo '<div class="errorBox">' . __($marc->getMessage()) . '</div>';
+    echo '<div class="errorBox">' . htmlspecialchars(__($marc->getMessage())) . '</div>';
     die();
   }
 
@@ -394,14 +394,17 @@ if (isset($_GET['keywords'])) {
         }
       }
 
+      // the record comes from a remote server: escape everything that is printed,
+      // and only load a cover from a web address
+      if ($url_image !== '../images/default/image.png' && !preg_match('@^https?://@i', (string)$url_image)) $url_image = '../images/default/image.png';
       $title_content = '<div class="media">
-                    <img class="mr-3 rounded" src="'.$url_image.'" alt="cover image" style="height:70px;">
+                    <img class="mr-3 rounded" src="'.htmlspecialchars((string)$url_image).'" alt="cover image" style="height:70px;">
                     <div class="media-body">
-                      <div class="title">'.stripslashes($title).'</div><div class="authors">'.$authors.'</div>
+                      <div class="title">'.htmlspecialchars(stripslashes($title)).'</div><div class="authors">'.htmlspecialchars((string)$authors).'</div>
                     </div>
                   </div>';
       
-      $table->appendTableRow(array($cb,$title_content,$isbn,$gmd));
+      $table->appendTableRow(array($cb,$title_content,htmlspecialchars((string)$isbn),htmlspecialchars($gmd)));
       // set cell attribute
       $row_class = ($i%2 == 0)?'alterCell':'alterCell2';
       $table->setCellAttr($i, 0, 'class="'.$row_class.'" valign="top" style="width: 5px;"');

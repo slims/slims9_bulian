@@ -365,6 +365,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
   debug('P2P Debug', [$url, $data]);
 
   if (isset($data['records'])) {
+    $data['result_num'] = (int)$data['result_num'];
 
     echo '<div class="infoBox">' .sprintf(__('Found %s records from <strong>%s</strong> Server'),$data['result_num'],$p2pserver_name).'</div>';
     echo '<div class="p-3" style="padding: 1rem 0px 0px 1rem !important;"><span id="pagingBox"></span></div>';
@@ -381,13 +382,15 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
 
     $row = 1;
     foreach ($data['records'] as $record) {
-      $cb = '<input class="p2precord" type="checkbox" name="p2precord['.$record['id'].']" value="'.$record['id'].'">';
+      // the record comes from a remote server: escape everything that is printed
+      $record_id = htmlspecialchars((string)$record['id']);
+      $cb = '<input class="p2precord" type="checkbox" name="p2precord['.$record_id.']" value="'.$record_id.'">';
       if ($row > $max_fetch) {
         break;
       }
       $authors = '';
       foreach ($record['authors'] as $author) {
-        $authors .= $author['name'] . ' - ';
+        $authors .= htmlspecialchars((string)$author['name']) . ' - ';
       }
       $authors = substr_replace($authors, '', -3);
 
@@ -396,7 +399,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
         $digital_str .= '<ul style="padding: 0; margin: 0; list-style: none">';
         foreach ($record['digitals'] as $digital) {
           $file_name = str_replace('/', '', $digital['path']);
-          $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record['id'].'" name="p2pdigital[' . $record['id'] . '][]" value="' . $digital['id'] . '" type="checkbox"></span><span>' . $file_name . '</span></li>';
+          $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record_id.'" name="p2pdigital[' . $record_id . '][]" value="' . htmlspecialchars((string)$digital['id']) . '" type="checkbox"></span><span>' . htmlspecialchars($file_name) . '</span></li>';
         }
         $digital_str .= '<ul>';
       } else {
@@ -411,7 +414,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
                 $digital_str .= '<ul style="padding: 0; margin: 0; list-style: none">';
                 foreach ($detail['digitals'] as $digital) {
                     $file_name = str_replace('/', '', $digital['path']);
-                    $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record['id'].'" name="p2pdigital[' . $record['id'] . '][]" value="' . $digital['id'] . '" type="checkbox"></span><span>' . $file_name . '</span></li>';
+                    $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record_id.'" name="p2pdigital[' . $record_id . '][]" value="' . htmlspecialchars((string)$digital['id']) . '" type="checkbox"></span><span>' . htmlspecialchars($file_name) . '</span></li>';
                 }
                 $digital_str .= '<ul>';
             } else {
@@ -428,11 +431,11 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
 
       $server = urlencode($p2pserver);
 
-      $detail = '<a class="s-btn btn btn-default btn-sm notAJAX openPopUp" href="modules/bibliography/pop_p2p.php?uri='.$serverid.'&biblioID='.$record['id'].'" title="detail">'.__('Detail').'</a>';
+      $detail = '<a class="s-btn btn btn-default btn-sm notAJAX openPopUp" href="modules/bibliography/pop_p2p.php?uri='.$serverid.'&biblioID='.urlencode((string)$record['id']).'" title="detail">'.__('Detail').'</a>';
       $title_content = '<div class="media">
-                    <img class="mr-3 rounded" src="'.$image_uri.'" alt="'.$image_uri.'" loading="lazy" style="height:70px;">
+                    <img class="mr-3 rounded" src="'.htmlspecialchars($image_uri).'" alt="'.htmlspecialchars($image_uri).'" loading="lazy" style="height:70px;">
                     <div class="media-body">
-                      <div class="title">'.stripslashes($record['title']).'</div><div class="authors">'.$authors.'</div>
+                      <div class="title">'.htmlspecialchars(stripslashes($record['title'])).'</div><div class="authors">'.$authors.'</div>
                     </div>
                   </div>';
       
@@ -495,7 +498,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
   } else {
     echo '<div class="errorBox">' . 
     sprintf(__('Sorry, no result found from %s OR maybe XML result and detail disabled.'), $p2pserver) . ',<button type="button" onclick="$(\'#detailError\').show()" class="' . (!isDev() ? 'notAJAX btn btn-link text-white' : 'd-none') . ' ">' . __('read error detail') . '.</button>' .
-    '<div id="detailError" class="mt-2" style="display: none;background-color: #18171B; padding: 15px; color: #56DB3A; font: 12px Menlo, Monaco, Consolas, monospace">' . (json_encode($data??[])) . '</div>' .
+    '<div id="detailError" class="mt-2" style="display: none;background-color: #18171B; padding: 15px; color: #56DB3A; font: 12px Menlo, Monaco, Consolas, monospace">' . htmlspecialchars((string)json_encode($data??[])) . '</div>' .
     '</div>';
     exit();
   }
