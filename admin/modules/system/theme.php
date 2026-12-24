@@ -59,6 +59,9 @@ if (!function_exists('addOrUpdateSetting')) {
         $insert = $sql_op->insert('setting', $data);
         if (!$insert) return $dbs->error;
       }
+      // the number of popular items is a theme setting
+      require_once SB . 'api/v1/helpers/Cache.php';
+      Cache::destroy('biblio_popular');
     }
     return true;
   }

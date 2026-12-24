@@ -31,12 +31,22 @@ class BiblioController extends Controller
         $this->db = $obj_db;
     }
 
+    /**
+     * Number of items set in the theme customization. Themes without this
+     * setting, and values which are not a positive number, use the default.
+     */
+    private function getItemLimit(string $setting): int
+    {
+        $limit = (int)($this->sysconf['template'][$setting] ?? 0);
+        return $limit > 0 ? min($limit, 100) : 6;
+    }
+
     public function getPopular()
     {
         $cache_name = 'biblio_popular';
         if (!is_null($json = Cache::get($cache_name))) return parent::withJson($json);
 
-        $limit = (int)$this->sysconf['template']['classic_popular_collection_item'];
+        $limit = $this->getItemLimit('classic_popular_collection_item');
         $sql = "SELECT b.biblio_id, b.title, b.image, COUNT(*) AS total
           FROM loan AS l
           LEFT JOIN item AS i ON l.item_code=i.item_code
@@ -57,7 +67,7 @@ class BiblioController extends Controller
             foreach ($return as $k => $v) {
                 $a_not_in[$k] = $v['biblio_id'];
             }
-            $not_in = '('.implode(', ', $a_not_in).')';
+            $not_in = '('.(implode(', ', $a_not_in) ?: '0').')';
             $need = $limit - $query->num_rows;
             if ($need < 0) {
                 $need = $limit;
@@ -75,7 +85,7 @@ class BiblioController extends Controller
     }
 
     public function getLatest() {
-        $limit = 6;
+        $limit = $this->getItemLimit('classic_new_collection_item');
 
         $sql = "SELECT biblio_id, title, image
           FROM biblio WHERE opac_hide < 1
