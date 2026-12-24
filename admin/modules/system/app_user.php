@@ -116,10 +116,7 @@ if (isset($_POST['removeImage']) && isset($_POST['uimg']) && isset($_POST['img']
       $postImage = stripslashes($_POST['img']);
       $postImage = str_replace('/', '', $postImage);
       $imageDisk = Storage::images();
-      $imagePath = sprintf('persons/%s', $postImage);
-      if (!empty($postImage) && $imageDisk->isExists($imagePath)) {
-        @$imageDisk->delete($imagePath);
-      }
+      $imageDisk->deleteFile('persons', $postImage);
       exit('<script type="text/javascript">alert(\''.str_replace('{imageFilename}', $postImage, __('{imageFilename} successfully removed!')).'\'); $(\'#userImage, #imageFilename\').remove();</script>');
     }
   }
@@ -131,7 +128,12 @@ if (isset($_POST['saveData'])) { //echo '<pre>'; var_dump($_SESSION); echo '</pr
     $realName = trim(strip_tags($_POST['realName']));
     $passwd1 = $dbs->escape_string(trim($_POST['passwd1']));
     $passwd2 = $dbs->escape_string(trim($_POST['passwd2']));
-    $old_user_image = $_POST['old_user_image'] ?? '';
+    // the old file name comes from the database, never from the request
+    $old_user_image = '';
+    if (isset($_POST['updateRecordID'])) {
+        $old_image_q = $dbs->query('SELECT user_image FROM user WHERE user_id=' . (integer)($_SESSION['uid'] > 1 ? $_SESSION['uid'] : $_POST['updateRecordID']));
+        $old_user_image = (string)($old_image_q->fetch_row()[0] ?? '');
+    }
 
     // check form validity
     if (empty($userName) OR empty($realName)) {
@@ -230,8 +232,8 @@ if (isset($_POST['saveData'])) { //echo '<pre>'; var_dump($_SESSION); echo '</pr
             if ($valid) {
                 $imageDisk->put('persons/'.$new_filename, $filedata);
                 if ($imageDisk->isExists('persons/'.$new_filename)) {
-                    if (!empty($old_user_image) && $old_user_image != $new_filename) {
-                        @$imageDisk->delete('persons/'.$old_user_image);
+                    if ($old_user_image != $new_filename) {
+                        $imageDisk->deleteFile('persons', $old_user_image);
                     }
                     $data['user_image'] = $new_filename;
                     if (!defined('UPLOAD_SUCCESS')) define('UPLOAD_SUCCESS', 1);
@@ -246,13 +248,13 @@ if (isset($_POST['saveData'])) { //echo '<pre>'; var_dump($_SESSION); echo '</pr
                 $image->isExtensionAllowed($sysconf['allowed_images']);
                 $image->isLimitExceeded($sysconf['max_image_upload']*1024);
                 $image->isImageFile();
-                if (!empty($image->getError())) $image->destroyIfFailed();
-                if (empty($image->getError())) $image->cleanExifInfo();
+                // redraw the image: removes exif data and anything hidden in the file
+                $image->sanitizeImageWithGD();
             })->as('persons/' . $new_filename_base);
             if ($upload->getUploadStatus()) {
                 $new_filename = $upload->getUploadedFileName();
-                if (!empty($old_user_image) && $old_user_image != $new_filename) {
-                    @$imageDisk->delete('persons/'.$old_user_image);
+                if ($old_user_image != $new_filename) {
+                    $imageDisk->deleteFile('persons', $old_user_image);
                 }
                 $data['user_image'] = $new_filename;
                 if (!defined('UPLOAD_SUCCESS')) define('UPLOAD_SUCCESS', 1);
@@ -431,7 +433,6 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
         $form->record_title = $rec_d['realname'];
         // submit button attribute
         $form->submit_button_attr = 'name="saveData" value="'.__('Update').'" class="btn btn-default"';
-        $form->addHidden('old_user_image', $rec_d['user_image'] ?? '');
     }
 
     /* Form Element(s) */

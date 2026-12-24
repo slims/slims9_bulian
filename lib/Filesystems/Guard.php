@@ -73,7 +73,8 @@ trait Guard
     public function isImageFile()
     {
         if (!$this->uploadStatus) return false;
-        $this->uploadStatus = \exif_imagetype($this->path.$this->uploadedFile);
+        // getimagesize() is always available, exif_imagetype() needs an optional extension
+        $this->uploadStatus = @getimagesize($this->path.$this->uploadedFile) !== false;
         if (!$this->uploadStatus) {
             $this->error =  __('Wrong image filetype.');
         }
@@ -122,7 +123,8 @@ trait Guard
                 }
                 break;
             default:
-                return $this->uploadStatus;
+                // GD can not redraw other types (such as .ico), but it must still be an image
+                return $this->isImageFile();
         }
 
         if ($img === false) {

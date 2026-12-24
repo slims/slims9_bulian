@@ -94,6 +94,20 @@ abstract class Contract
     }
 
     /**
+     * Delete one file by its plain name. Unlike delete(), this can never
+     * leave the given directory or remove a directory.
+     *
+     * @param string $directory
+     * @param string $name
+     * @return void
+     */
+    public function deleteFile(string $directory, string $name)
+    {
+        $path = trim($directory, '/') . '/' . $name;
+        if ($name === basename($name) && is_file($this->path . DS . $path)) $this->filesystem->delete($path);
+    }
+
+    /**
      * Delete directory
      *
      * @param string $path

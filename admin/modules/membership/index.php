@@ -88,10 +88,7 @@ if (isset($_POST['removeImage']) && isset($_POST['mimg']) && isset($_POST['img']
             $image = Storage::images();
             $postImage = stripslashes($_POST['img']);
             $postImage = str_replace('/', '', $postImage);
-            $imagePath = sprintf('persons/%s', $postImage);
-            if (!empty($postImage) && $image->isExists($imagePath)) {
-                @Storage::images()->delete($imagePath);
-            }
+            $image->deleteFile('persons', $postImage);
             $safePostImage = htmlspecialchars($postImage, ENT_QUOTES, 'UTF-8');
             exit('<script type="text/javascript">alert(\''.str_replace('{imageFilename}', $safePostImage, __('{imageFilename} successfully removed!')).'\'); $(\'#memberImage, #imageFilename\').remove();</script>');
         }
@@ -233,8 +230,11 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
             if ($valid) {
                 $imageDisk->put('persons/'.$new_filename, $filedata);
                 if ($imageDisk->isExists('persons/'.$new_filename)) {
-                    if (isset($_POST['old_member_image']) && !empty($_POST['old_member_image']) && $_POST['old_member_image'] != $new_filename) {
-                        @$imageDisk->delete('persons/'.$_POST['old_member_image']);
+                    // the old file name comes from the database, never from the request
+                    if (isset($_POST['updateRecordID'])) {
+                        $old_image_q = $dbs->query(sprintf("SELECT member_image FROM member WHERE member_id='%s'", $dbs->escape_string(trim($_POST['updateRecordID']))));
+                        $old_image = (string)($old_image_q->fetch_row()[0] ?? '');
+                        if ($old_image != $new_filename) $imageDisk->deleteFile('persons', $old_image);
                     }
                     
                     $data['member_image'] = $new_filename;
@@ -255,10 +255,8 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                 $image->isLimitExceeded($sysconf['max_image_upload']*1024);
                 // Is it really image file
                 $image->isImageFile();
-                // destroy it if failed
-                if (!empty($image->getError())) $image->destroyIfFailed();
-                // remove exif from image
-                if (empty($image->getError())) $image->cleanExifInfo();
+                // redraw the image: removes exif data and anything hidden in the file
+                $image->sanitizeImageWithGD();
             })->as('persons/' . 'member_'.$data['member_id']);
             if ($upload->getUploadStatus()) {
                 $data['member_image'] = $upload->getUploadedFileName();
@@ -319,7 +317,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                         toastr(__('Image Uploaded Successfully'))->success();
                     } else {
                         // write log
-                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$data['member_image'].', with error ('.$upload->error.')', 'Member Image', 'Upload failed');
+                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$data['member_image'].', with error ('.$upload->getError().')', 'Member Image', 'Upload failed');
                         toastr(__('Image FAILED to upload'))->error();
                     }
                 }
@@ -355,14 +353,14 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                     if ($upload_status == UPLOAD_SUCCESS) {
                         // write log
                         if (isset($upload)) {
-                            writeLog('staff', $_SESSION['uid'], 'membership', $_SESSION['realname'].' upload image file '.$upload->new_filename, 'Member Image', 'Upload success');
+                            writeLog('staff', $_SESSION['uid'], 'membership', $_SESSION['realname'].' upload image file '.$upload->getUploadedFileName(), 'Member Image', 'Upload success');
                         } else {
                             writeLog('staff', $_SESSION['uid'], 'membership', $_SESSION['realname'].' taken image photo ('.$memberName.') with ID ('.$memberID.')', 'Member Image', 'Take Photo');
                         }
                         toastr(__('Image Uploaded Successfully'))->success();
                     } else {
                         // write log
-                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$upload->new_filename.', with error ('.$upload->error.')', 'member Image', 'Upload failed');
+                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$upload->getUploadedFileName().', with error ('.$upload->getError().')', 'member Image', 'Upload failed');
                         toastr(__('Image FAILED to upload'))->error();
                     }
                 }
@@ -539,7 +537,6 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
             $form->addCheckBox('extend', __('Extend Membership'), $chbox_array);
             $expired_message = '<strong class="text-danger">('.__('Membership Already Expired').')</strong>';
         }
-        $form->addHidden('old_member_image', $rec_d['member_image'] ?? ''); 
     }
 
     // include custom fields file
