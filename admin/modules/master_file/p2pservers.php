@@ -69,7 +69,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         // remove input date
         unset($data['input_date']);
         // filter update record ID
-        $updateRecordID = $dbs->escape_string(trim($_POST['updateRecordID']));
+        $updateRecordID = (integer)$_POST['updateRecordID'];
         // update the data
         $update = $sql_op->update('mst_servers', $data, 'server_id='.$updateRecordID);
         if ($update) {
