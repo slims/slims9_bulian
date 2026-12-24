@@ -166,8 +166,8 @@ if (!$reportView) {
         $dateInput = '?finesDateStart=' . $_GET['finesDateStart'] . '&finesDateEnd=' . $_GET['finesDateEnd'];
         $fines_criteria .= $date_criteria;
     } else {
-        $date_input = isset($_GET['singleDate']) ? $_GET['finesDate'] : date('Y-m-d');
-        $date_criteria = ' AND fines_date=\'' . $date_input . '\' ';
+        $date_input = isset($_GET['singleDate']) ? (string)($_GET['finesDate'] ?? '') : date('Y-m-d');
+        $date_criteria = ' AND fines_date=\'' . $dbs->escape_string($date_input) . '\' ';
         $dateInput = '?finesDateStart=' . $date_input;
         $fines_criteria .= $date_criteria;
     }
