@@ -117,7 +117,7 @@ switch ($chart) {
                 $plot_data[] = array($data[0], $data[1]);
                 $data_colors[] = '#'.generateRandomColors();
             } else {
-                $data_label[] = "'".str_replace("'",'',$data[0]).' ('.$data[1].")'";
+                $data_label[] = simbio_security::jsString($data[0].' ('.$data[1].')');
                 $plot_data[] = $data[1];
             }
         }

@@ -157,16 +157,16 @@ if (!$reportView) {
                 LEFT JOIN item AS i ON l.item_code=i.item_code
                 LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
             WHERE (l.is_lent=1 AND l.is_return=0 AND ( (TO_DAYS(due_date)-TO_DAYS(\'' . date('Y-m-d') . '\')) BETWEEN 0 AND 3) AND l.member_id=\'' . $member_id_sql . '\')');
-        $_buffer = '<div class="font-weight-bold">' . $member_name . ' (' . $array_data[0] . ')';
-        $_buffer .= '<div>' . $member_mail_address;
-        if (!empty($member_d[1])) $_buffer .= '<div id="' . $array_data[0] . 'emailStatus"></div>' . __('E-mail') . ': <a href="mailto:' . $member_d[1] . '">' . $member_d[1] . '</a> - <a class="usingAJAX btn btn-sm btn-outline-primary" href="' . MWB . 'membership/duedate_mail.php' . '" postdata="' . htmlspecialchars('memberID=' . rawurlencode($array_data[0])) . '" loadcontainer="' . $array_data[0] . 'emailStatus"><i class="fa fa-paper-plane-o"></i>&nbsp;' . __('Send Notification e-mail') . '</a><br/>';
-        $_buffer .= __('Phone Number') . ': ' . $member_d[2] . '</div></div>';
+        $_buffer = '<div class="font-weight-bold">' . simbio_security::escape($member_name) . ' (' . simbio_security::escape($array_data[0]) . ')';
+        $_buffer .= '<div>' . simbio_security::escape($member_mail_address);
+        if (!empty($member_d[1])) $_buffer .= '<div id="' . simbio_security::escape($array_data[0]) . 'emailStatus"></div>' . __('E-mail') . ': <a href="mailto:' . simbio_security::escape($member_d[1]) . '">' . simbio_security::escape($member_d[1]) . '</a> - <a class="usingAJAX btn btn-sm btn-outline-primary" href="' . MWB . 'membership/duedate_mail.php' . '" postdata="' . htmlspecialchars('memberID=' . rawurlencode($array_data[0])) . '" loadcontainer="' . simbio_security::escape($array_data[0]) . 'emailStatus"><i class="fa fa-paper-plane-o"></i>&nbsp;' . __('Send Notification e-mail') . '</a><br/>';
+        $_buffer .= __('Phone Number') . ': ' . simbio_security::escape($member_d[2]) . '</div></div>';
         $_buffer .= '<table width="100%" cellspacing="0">';
         while ($_title_d = $_title_q->fetch_assoc()) {
             $_buffer .= '<tr>';
-            $_buffer .= '<td valign="top" width="10%">' . $_title_d['item_code'] . '</td>';
-            $_buffer .= '<td valign="top" width="40%">' . $_title_d['title'] . '</td>';
-            $_buffer .= '<td width="1%" style="white-space:nowrap">' . __('Loan Date') . ': ' . $_title_d['loan_date'] . '</td><td width="1%" style="white-space:nowrap">' . __('Due Date') . ': ' . $_title_d['due_date'] . '</td>';
+            $_buffer .= '<td valign="top" width="10%">' . simbio_security::escape($_title_d['item_code']) . '</td>';
+            $_buffer .= '<td valign="top" width="40%">' . simbio_security::escape($_title_d['title']) . '</td>';
+            $_buffer .= '<td width="1%" style="white-space:nowrap">' . __('Loan Date') . ': ' . simbio_security::escape($_title_d['loan_date']) . '</td><td width="1%" style="white-space:nowrap">' . __('Due Date') . ': ' . simbio_security::escape($_title_d['due_date']) . '</td>';
             $_buffer .= '</tr>';
         }
         $_buffer .= '</table>';

@@ -114,7 +114,7 @@ if (!$reportView) {
                             <select name="membershipType" class="form-control col-1">
                                 <?php
                                 foreach ($membershipTypes as $key => $membershipType) {
-                                    echo '<option value="' . $membershipType['member_type_name'] . '">' . $membershipType['member_type_name'] . '</option>';
+                                    echo '<option value="' . simbio_security::escape($membershipType['member_type_name']) . '">' . simbio_security::escape($membershipType['member_type_name']) . '</option>';
                                 }
                                 ?>
                             </select>
@@ -271,7 +271,7 @@ if (!$reportView) {
     $chart['title'] =  __('Loan Recap By Class') . ' <strong>' . $class_num . '</strong> ' . _('for year') . ' <strong>' . ($selected_year != '%' ? $selected_year : __('All')) . '</strong>';
     $_SESSION['chart'] = $chart;
     // print out
-    echo '<div class="mb-2">' . __('Loan Recap By Class') . ' <strong>' . $class_num . '</strong> ' . _('for year') . ' <strong>' . ($selected_year != '%' ? $selected_year : __('All')) . '</strong>' . (isset($coll_type_name) ? '<div>' . $coll_type_name . '</div>' : '') . ' <a class="s-btn btn btn-default printReport" onclick="window.print()" href="#">' . __('Print Current Page') . '</a>';
+    echo '<div class="mb-2">' . __('Loan Recap By Class') . ' <strong>' . $class_num . '</strong> ' . _('for year') . ' <strong>' . ($selected_year != '%' ? $selected_year : __('All')) . '</strong>' . (isset($coll_type_name) ? '<div>' . simbio_security::escape($coll_type_name) . '</div>' : '') . ' <a class="s-btn btn btn-default printReport" onclick="window.print()" href="#">' . __('Print Current Page') . '</a>';
     echo '<a href="../xlsoutput.php" class="s-btn btn btn-default" target="_BLANK">' . __('Export to spreadsheet format') . '</a>
     <a class="s-btn btn btn-info notAJAX openPopUp" href="' . MWB . 'reporting/pop_chart.php" width="700" height="530" title="' . __('Loan Recap By Class') . '">' . __('Show in chart/plot') . '</a></div>' . "\n";
     echo $output;

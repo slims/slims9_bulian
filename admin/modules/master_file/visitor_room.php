@@ -216,7 +216,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     #$datagrid->modifyColumnContent(2, 'mimpikah');
     function getLink($db, $data)
     {
-        return '<a href="#" class="btn btn-link notAJAX copylink" data-code="'.$data[2].'" title="' . __('Copy this room link') . '"><i class="fa fa-clipboard"></i> ' . $data[2] . '</a>';
+        return '<a href="#" class="btn btn-link notAJAX copylink" data-code="'.simbio_security::escape($data[2]).'" title="' . __('Copy this room link') . '"><i class="fa fa-clipboard"></i> ' . simbio_security::escape($data[2]) . '</a>';
     }
 
     $datagrid->modifyColumnContent(2, 'callback{getLink}');

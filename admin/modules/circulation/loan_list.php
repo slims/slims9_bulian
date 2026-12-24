@@ -110,8 +110,9 @@ if (isset($_SESSION['memberID'])) {
         // alternate the row color
         $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
 
+        $loan_list_data['title'] = simbio_security::escape($loan_list_data['title']);
         // return link
-        $return_link = '<a href="#" onclick="confirmProcess('.$loan_list_data['loan_id'].', \''.$loan_list_data['item_code'].'\', \'return\')" title="'.__('Return this item').'" class="btn btn-primary btn-sm">'.__('Return').'</a>';
+        $return_link = '<a href="#" onclick="confirmProcess('.$loan_list_data['loan_id'].', '.simbio_security::escape(simbio_security::jsString($loan_list_data['item_code'])).', \'return\')" title="'.__('Return this item').'" class="btn btn-primary btn-sm">'.__('Return').'</a>';
         // extend link
         // check if membership already expired
         if ($_SESSION['is_expire']) {
@@ -121,7 +122,7 @@ if (isset($_SESSION['memberID'])) {
             if ($loan_list_data['return_date'] == date('Y-m-d') || in_array($loan_list_data['loan_id'], $_SESSION['reborrowed']) || $loan_list_data['extend'] == 1) {
                 $extend_link = '<span class="noExtendLink" title="'.__('No Extend').'">&nbsp;</span>';
             } else {
-                $extend_link = '<a href="#" onclick="confirmProcess('.$loan_list_data['loan_id'].', \''.$loan_list_data['item_code'].'\', \'extend\')" title="'.__('Extend loan for this item').'" class="btn btn-success btn-sm"><span>'.__('Extend').'</span></a>';
+                $extend_link = '<a href="#" onclick="confirmProcess('.$loan_list_data['loan_id'].', '.simbio_security::escape(simbio_security::jsString($loan_list_data['item_code'])).', \'extend\')" title="'.__('Extend loan for this item').'" class="btn btn-success btn-sm"><span>'.__('Extend').'</span></a>';
             }
         }
         // renewed flag
@@ -140,9 +141,9 @@ if (isset($_SESSION['memberID'])) {
         $fields = array(
             $return_link,
             $extend_link,
-            $loan_list_data['item_code'],
+            simbio_security::escape($loan_list_data['item_code']),
             $loan_list_data['title'],
-            $loan_list_data['coll_type_name'],
+            simbio_security::escape($loan_list_data['coll_type_name']),
             $loan_list_data['loan_date'],
             $loan_list_data['due_date']
             );
@@ -169,7 +170,7 @@ if (isset($_SESSION['memberID'])) {
             WHERE item_code=\'%s\' ORDER BY reserve_date ASC LIMIT 1', $reservedItem));
         $reserve_d = $reserve_q->fetch_row();
         $member = $reserve_d[1].' ('.$reserve_d[0].')';
-        $reserve_msg = str_replace(array('{itemCode}', '{member}'), array('<b>'.$reservedItem.'</b>', '<b>'.$member.'</b>'), __('Item {itemCode} is being reserved by member {member}'));
+        $reserve_msg = str_replace(array('{itemCode}', '{member}'), array('<b>'.simbio_security::escape($reservedItem).'</b>', '<b>'.simbio_security::escape($member).'</b>'), __('Item {itemCode} is being reserved by member {member}'));
         echo '<div class="infoBox">'.$reserve_msg.'</div>';
     }
 

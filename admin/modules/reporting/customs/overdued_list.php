@@ -201,10 +201,10 @@ if (!$reportView) {
               LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
               LEFT JOIN mst_loan_rules mlr on l.loan_rules_id = mlr.loan_rules_id
           WHERE (l.is_lent=1 AND l.is_return=0 AND TO_DAYS(due_date) < TO_DAYS(\'' . date('Y-m-d') . '\')) AND l.member_id=\'' . $member_id_sql . '\'' . (!empty($date_criteria) ? $date_criteria : ''));
-        $_buffer = '<div style="font-weight: bold; color: black; font-size: 10pt; margin-bottom: 3px;">' . $member_name . ' (' . $array_data[0] . ')</div>';
-        $_buffer .= '<div style="color: black; font-size: 10pt; margin-bottom: 3px;">' . $member_mail_address . '</div>';
-        if (!empty($member_d[1])) $_buffer .= '<div style="font-size: 10pt; margin-bottom: 3px;"><div id="' . $array_data[0] . 'emailStatus"></div>' . __('E-mail') . ' : <a href="mailto:' . $member_d[1] . '">' . $member_d[1] . '</a> - <a class="usingAJAX btn btn-sm btn-outline-primary" href="' . MWB . 'membership/overdue_mail.php' . '" postdata="' . htmlspecialchars('memberID=' . rawurlencode($array_data[0])) . '" loadcontainer="' . $array_data[0] . 'emailStatus"><i class="fa fa-paper-plane-o"></i>&nbsp;' . __('Send Notification e-mail') . '</a> <br/>';
-        $_buffer .= __('Phone Number') . ': ' . $member_d[2] . '</div>';
+        $_buffer = '<div style="font-weight: bold; color: black; font-size: 10pt; margin-bottom: 3px;">' . simbio_security::escape($member_name) . ' (' . simbio_security::escape($array_data[0]) . ')</div>';
+        $_buffer .= '<div style="color: black; font-size: 10pt; margin-bottom: 3px;">' . simbio_security::escape($member_mail_address) . '</div>';
+        if (!empty($member_d[1])) $_buffer .= '<div style="font-size: 10pt; margin-bottom: 3px;"><div id="' . simbio_security::escape($array_data[0]) . 'emailStatus"></div>' . __('E-mail') . ' : <a href="mailto:' . simbio_security::escape($member_d[1]) . '">' . simbio_security::escape($member_d[1]) . '</a> - <a class="usingAJAX btn btn-sm btn-outline-primary" href="' . MWB . 'membership/overdue_mail.php' . '" postdata="' . htmlspecialchars('memberID=' . rawurlencode($array_data[0])) . '" loadcontainer="' . simbio_security::escape($array_data[0]) . 'emailStatus"><i class="fa fa-paper-plane-o"></i>&nbsp;' . __('Send Notification e-mail') . '</a> <br/>';
+        $_buffer .= __('Phone Number') . ': ' . simbio_security::escape($member_d[2]) . '</div>';
         $_buffer .= '<table width="100%" cellspacing="0">';
         while ($ovd_title_d = $ovd_title_q->fetch_assoc()) {
 
@@ -220,10 +220,10 @@ if (!$reportView) {
             $overdue_days = number_format($overdue_days, '0', ',', '.');
 
             $_buffer .= '<tr>';
-            $_buffer .= '<td valign="top" width="10%">' . $ovd_title_d['item_code'] . '</td>';
-            $_buffer .= '<td valign="top" width="40%">' . $ovd_title_d['title'] . '<div>' . __('Book Price') . ': ' . currency($ovd_title_d['price']) . '</div></td>';
+            $_buffer .= '<td valign="top" width="10%">' . simbio_security::escape($ovd_title_d['item_code']) . '</td>';
+            $_buffer .= '<td valign="top" width="40%">' . simbio_security::escape($ovd_title_d['title']) . '<div>' . __('Book Price') . ': ' . currency($ovd_title_d['price']) . '</div></td>';
             $_buffer .= '<td width="20%"><div>' . __('Overdue') . ': ' . $overdue_days . ' ' . __('day(s)') . '</div><div>' . __('Fines') . ': ' . $fines . '</div></td>';
-            $_buffer .= '<td width="30%">' . __('Loan Date') . ': ' . $ovd_title_d['loan_date'] . ' &nbsp; ' . __('Due Date') . ': ' . $ovd_title_d['due_date'] . '</td>';
+            $_buffer .= '<td width="30%">' . __('Loan Date') . ': ' . simbio_security::escape($ovd_title_d['loan_date']) . ' &nbsp; ' . __('Due Date') . ': ' . simbio_security::escape($ovd_title_d['due_date']) . '</td>';
             $_buffer .= '</tr>';
         }
         $_buffer .= '</table>';

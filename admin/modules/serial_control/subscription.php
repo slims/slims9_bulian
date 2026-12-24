@@ -217,7 +217,7 @@ if ($can_write AND ( isset($_POST['detail']) OR (isset($_GET['detail']) AND $_GE
     function serialTitle($obj_db, $array_data)
     {
         $_output = '';
-        $_output .= '<strong>'.$array_data[1].'</strong>';
+        $_output .= '<strong>'.simbio_security::escape($array_data[1]).'</strong>';
         $_output .= '<div><a href="'.MWB.'serial_control/kardex.php?serialID='.$array_data[0].'" title="'.__('View/Edit Kardex Detail').'" class="s-btn btn btn-success btn-sm">'.__('View/Edit Kardex Detail').'</a></div>';
         return $_output;
     }
@@ -260,7 +260,7 @@ if ($can_write AND ( isset($_POST['detail']) OR (isset($_GET['detail']) AND $_GE
     $datagrid_result = $datagrid->createDataGrid($dbs, $table_spec, 20, ($can_read AND $can_write));
     if (isset($_GET['keywords']) AND $_GET['keywords']) {
         $msg = str_replace('{result->num_rows}', $datagrid->num_rows, __('Found <strong>{result->num_rows}</strong> from your keywords')); //mfc
-        echo '<div class="infoBox">'.$msg.' : "'.$_GET['keywords'].'"</div>';
+        echo '<div class="infoBox">'.$msg.' : "'.simbio_security::escape($_GET['keywords']).'"</div>';
     }
 
     echo $datagrid_result;

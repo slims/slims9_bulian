@@ -293,7 +293,7 @@ function getFilenameFromPath($obj_db,$array_data) {
         $sz = '';
         $factor = max(0, $factor);
         $str  = sprintf("%.{$decimal}f ", $file / pow(1024, $factor)) . ($factor > 0 ? $sz[((int)$factor - 1)] : '') . 'B';
-        $str =  basename($array_data[3]).'<br/><small><i>( '.$str.' )</i></small>';
+        $str =  simbio_security::escape(basename($array_data[3])).'<br/><small><i>( '.$str.' )</i></small>';
     }
     return $str;     
 }
@@ -303,7 +303,7 @@ $datagrid_result = $datagrid->createDataGrid($dbs, $table_spec, 20,($can_read AN
 
 if (isset($_GET['keywords']) AND $_GET['keywords']) {
     $msg = str_replace('{result->num_rows}', $datagrid->num_rows, __('Found <strong>{result->num_rows}</strong> from your keywords')); //mfc
-    echo '<div class="infoBox">'.$msg.' : "'.$_GET['keywords'].'"</div>';
+    echo '<div class="infoBox">'.$msg.' : "'.simbio_security::escape($_GET['keywords']).'"</div>';
 }
 
 echo $datagrid_result;

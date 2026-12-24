@@ -76,7 +76,7 @@ if ($stk_query->num_rows < 1) {
     $table = new simbio_table();
     $table->table_attr = 'align="center" class="table" id="dataList" cellpadding="3" cellspacing="0"';
     // make an array for report table row
-    $report_row[__('Stock Take Name')] = $stk_data['stock_take_name'];
+    $report_row[__('Stock Take Name')] = simbio_security::escape($stk_data['stock_take_name']);
     $report_row[__('Total Item Stock Taked')] = $stk_data['total_item_stock_taked'];
     // stock take item lost
     $report_row[__('Total Item Lost')] = intval($stk_data['total_item_lost']);
@@ -94,7 +94,7 @@ if ($stk_query->num_rows < 1) {
     $checked_procent = floor(($checked_count/$stk_data['total_item_stock_taked'])*100);
     $progress_bar = '<div style="height: 15px; background-color: red;"><div style="height: 15px; width: '.$checked_procent.'%; background-color: #3161ff;">&nbsp;</div></div>';
     $report_row[__('Total Checked/Scanned Items')] = $checked_count.' ('.$checked_procent.'%) '.$progress_bar;
-    $report_row[ __('Initializer')] = $stk_data['init_user'];
+    $report_row[ __('Initializer')] = simbio_security::escape($stk_data['init_user']);
     
     // stock take participants data
     $report_row[__('Stock Take Participants')] = '<ul>';
@@ -103,7 +103,7 @@ if ($stk_query->num_rows < 1) {
         while ($st_other_users_d = $st_other_users_q->fetch_row()) {
             if ($st_other_users_d[0] != $stk_data['stock_take_users']) {
                 if($st_other_users_d[0]!=''){
-                    $report_row[__('Stock Take Participants')] .= '<li><a href="'.MWB.'stock_take/st_report_detail.php?by='.urlencode($st_other_users_d[0]).'&id='.urlencode($stk_data['stock_take_id']).'" title="'.sprintf(__('Stock take report detail for %s'), $st_other_users_d[0]).'" class="openPopUp notAJAX" width="1024" height="640">'.$st_other_users_d[0].' ('.$st_other_users_d[1].' '.__('items already checked').')</a></li>';
+                    $report_row[__('Stock Take Participants')] .= '<li><a href="'.MWB.'stock_take/st_report_detail.php?by='.urlencode($st_other_users_d[0]).'&id='.urlencode($stk_data['stock_take_id']).'" title="'.sprintf(__('Stock take report detail for %s'), simbio_security::escape($st_other_users_d[0])).'" class="openPopUp notAJAX" width="1024" height="640">'.simbio_security::escape($st_other_users_d[0]).' ('.$st_other_users_d[1].' '.__('items already checked').')</a></li>';
                 }
             }
         }
@@ -154,7 +154,7 @@ if ($stk_query->num_rows < 1) {
     $cls_q = $dbs->query("SELECT DISTINCT classification FROM stock_take_item WHERE TRIM(classification) NOT REGEXP '^[0123456789]'");
     while ($cls_d = $cls_q->fetch_row()) {
         $row_class = ($row_class == 'alterCell')?'alterCell2':'alterCell';
-        $class_count_str .= '<tr><td class="'.$row_class.'"><strong>'.$cls_d[0].'</strong> classes</td>';
+        $class_count_str .= '<tr><td class="'.$row_class.'"><strong>'.simbio_security::escape($cls_d[0]).'</strong> classes</td>';
         foreach ($arr_status as $status) {
             $cls_count_q = $dbs->query("SELECT COUNT(item_code) FROM stock_take_item WHERE TRIM(classification)='".$dbs->escape_string($cls_d[0])."' AND status='$status'");
             if ($cls_count_q) {
@@ -181,9 +181,9 @@ if ($stk_query->num_rows < 1) {
     $row = 1;
     while ($ct_d = $ct_q->fetch_row()) {
         $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
-        $coll_type_count_str .= '<tr><td class="'.$row_class.'"><strong>'.$ct_d[0].'</strong></td>';
+        $coll_type_count_str .= '<tr><td class="'.$row_class.'"><strong>'.simbio_security::escape($ct_d[0]).'</strong></td>';
         foreach ($arr_status as $status) {
-            $ct_count_q = $dbs->query("SELECT COUNT(item_code) FROM stock_take_item WHERE coll_type_name='".$ct_d[0]."' AND status='$status'");
+            $ct_count_q = $dbs->query("SELECT COUNT(item_code) FROM stock_take_item WHERE coll_type_name='".$dbs->escape_string((string)$ct_d[0])."' AND status='$status'");
             $ct_count_d = $ct_count_q->fetch_row();
             // append to string
             $coll_type_count_str .= '<td class="'.$row_class.'">'.$ct_count_d[0].'</td>';

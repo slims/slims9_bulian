@@ -441,7 +441,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
                 $_authors .= $_biblio_d[1] . ' - ';
             }
             $_authors = substr_replace($_authors, '', -3);
-            $_output = '<div style="float: left;"><span class="title">' . $_title . '</span><div class="authors">' . $_authors . '</div></div>';
+            $_output = '<div style="float: left;"><span class="title">' . simbio_security::escape($_title) . '</span><div class="authors">' . simbio_security::escape($_authors) . '</div></div>';
             return $_output;
         }
 
@@ -485,7 +485,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
         function showTitleAuthors($obj_db, $array_data)
         {
             global $title_field_idx;
-            $_output = '<div style="float: left;"><span class="title">' . $array_data[$title_field_idx] . '</span><div class="authors">' . $array_data[$title_field_idx + 1] . '</div></div>';
+            $_output = '<div style="float: left;"><span class="title">' . simbio_security::escape($array_data[$title_field_idx]) . '</span><div class="authors">' . simbio_security::escape($array_data[$title_field_idx + 1]) . '</div></div>';
             return $_output;
         }
 

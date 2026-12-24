@@ -223,4 +223,19 @@ class simbio_security
         <?php
         return ob_get_clean();
     }
+
+    /**
+     * Static method to print a value as a JavaScript string literal,
+     * the quotes included. Entities in the value are decoded first,
+     * because a script does not decode them. Inside an HTML attribute the result must
+     * be escaped too: escape(jsString($value))
+     *
+     * @param   mixed   $value
+     * @return  string
+     */
+    public static function jsString($value)
+    {
+        return json_encode(is_scalar($value) ? html_entity_decode((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8') : '',
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
 }

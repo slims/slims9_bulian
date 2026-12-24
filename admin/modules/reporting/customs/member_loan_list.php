@@ -200,14 +200,14 @@ if (!$reportView) {
                 LEFT JOIN item AS i ON l.item_code=i.item_code
                 LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
             WHERE (l.is_lent=1 AND l.is_return=0) AND l.member_id=\'' . $member_id_sql . '\'' . (!empty($date_criteria) ? $date_criteria : ''));
-        $_buffer = '<div class="font-weight-bold">' . $member_name . ' (' . $array_data[0] . ')<br>';
-        $_buffer .= '' . __('E-mail') . ': <a href="mailto:' . $member_d[1] . '">' . $member_d[1] . '</a> - ' . __('Phone Number') . ': ' . $member_d[2] . '</div>';
+        $_buffer = '<div class="font-weight-bold">' . simbio_security::escape($member_name) . ' (' . simbio_security::escape($array_data[0]) . ')<br>';
+        $_buffer .= '' . __('E-mail') . ': <a href="mailto:' . simbio_security::escape($member_d[1]) . '">' . simbio_security::escape($member_d[1]) . '</a> - ' . __('Phone Number') . ': ' . simbio_security::escape($member_d[2]) . '</div>';
         $_buffer .= '<table width="100%" cellspacing="0">';
         while ($ovd_title_d = $ovd_title_q->fetch_assoc()) {
             $_buffer .= '<tr>';
-            $_buffer .= '<td valign="top" width="10%">' . $ovd_title_d['item_code'] . '</td>';
-            $_buffer .= '<td valign="top" width="50%">' . $ovd_title_d['title'] . '</td>';
-            $_buffer .= '<td>' . __('Loan Date') . ': ' . $ovd_title_d['loan_date'] . ' </td><td>' . __('Due Date') . ': ' . $ovd_title_d['due_date'] . '</td>';
+            $_buffer .= '<td valign="top" width="10%">' . simbio_security::escape($ovd_title_d['item_code']) . '</td>';
+            $_buffer .= '<td valign="top" width="50%">' . simbio_security::escape($ovd_title_d['title']) . '</td>';
+            $_buffer .= '<td>' . __('Loan Date') . ': ' . simbio_security::escape($ovd_title_d['loan_date']) . ' </td><td>' . __('Due Date') . ': ' . simbio_security::escape($ovd_title_d['due_date']) . '</td>';
             $_buffer .= '</tr>';
         }
         $_buffer .= '</table>';

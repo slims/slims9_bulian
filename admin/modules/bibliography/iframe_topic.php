@@ -111,7 +111,7 @@ if ($biblioID) {
     $edit_link = '<div class="btn btn-group"><a href="'.MWB.'bibliography/pop_topic_edit.php?topicID=' .$biblio_topic_d['topic_id']. '&biblio_id='.$biblioID.'" class="s-btn btn btn-default notAJAX openPopUp" title="'.__('Subject').'">' . __('Edit') . '</a>';
     // remove link
     $remove_link = '<a href="#" class="notAJAX btn button btn-danger btn-delete" onclick="confirmProcess('.$biblioID.', '.$biblio_topic_d['topic_id'].')">' . __('Delete') . '</a></iv>';
-    $topic = $biblio_topic_d['topic'];
+    $topic = simbio_security::escape($biblio_topic_d['topic']);
     $topic_type = $sysconf['subject_type'][$biblio_topic_d['topic_type']];
 
     $table->appendTableRow(array($edit_link.$remove_link, $topic, $topic_type, $sysconf['subject_level'][$biblio_topic_d['level']]));
@@ -140,7 +140,7 @@ if ($biblioID) {
       if ($biblio_session) {
           $topic_q = $dbs->query("SELECT topic, topic_type FROM mst_topic WHERE topic_id=".(int)$biblio_session[0]);
           $topic_d = $topic_q->fetch_row();
-          $topic = $topic_d[0];
+          $topic = simbio_security::escape($topic_d[0]);
           $topic_type = $sysconf['subject_type'][$topic_d[1]];
       }
 

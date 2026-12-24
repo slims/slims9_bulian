@@ -54,7 +54,7 @@ if(isset($_POST['updateData'])){
     	echo '<script type="text/javascript">top.jQuery.colorbox.close();</script>';
     }else { 
     	utility::jsAlert( __('Authority Level Data FAILED to Updated. Please Contact System Administrator')."\nDEBUG : ".$update->error.$query); 
-		echo '<script type="text/javascript">top.setIframeContent(\'authorIframe\', \''.MWB.'bibliography/iframe_author.php?biblioID='.$_POST['biblioID'].'\');</script>';
+		echo '<script type="text/javascript">top.setIframeContent(\'authorIframe\', \''.MWB.'bibliography/iframe_author.php?biblioID='.(int)$_POST['biblioID'].'\');</script>';
     	echo '<script type="text/javascript">top.jQuery.colorbox.close();</script>';
     }
 	exit();

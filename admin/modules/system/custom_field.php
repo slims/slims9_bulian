@@ -351,7 +351,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
                 return $option[1];
             }
         }
-        return $data[$index];
+        return simbio_security::escape($data[$index]);
     }
     $datagrid->modifyColumnContent(1, 'callback{showPrimaryMenu}');
 

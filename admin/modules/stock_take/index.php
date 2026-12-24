@@ -162,14 +162,14 @@ if (isset($_POST['itemID']) AND !empty($_POST['itemID'])) {
     // set delete proccess URL
     //$datagrid->delete_URL = $_SERVER['PHP_SELF'];
     function stockTakeDetail($obj_db,$array_data){
-        $str = '<a class="fa fa-search" href="'.$_SERVER['PHP_SELF'].'?itemID=5&amp;detail=true&amp;ajaxload=1" postdata="itemID='.$array_data[0].'&amp;detail=true">&nbsp;</a>';
+        $str = '<a class="fa fa-search" href="'.$_SERVER['PHP_SELF'].'?itemID=5&amp;detail=true&amp;ajaxload=1" postdata="itemID='.simbio_security::escape($array_data[0]).'&amp;detail=true">&nbsp;</a>';
         return $str;
     }
 
     function showReport($db, $array_data)
     {
 
-        return '<a class="btn btn-primary btn-sm notAJAX openPopUp" width="1000" title="'.str_replace('<title>', $array_data[1], __('Stock take report : <title>')).'" height="500" href="'.MWB.'stock_take/report_reader.php?file=' . $db->escape_string($array_data[4]) . '">
+        return '<a class="btn btn-primary btn-sm notAJAX openPopUp" width="1000" title="'.str_replace('<title>', simbio_security::escape($array_data[1]), __('Stock take report : <title>')).'" height="500" href="'.MWB.'stock_take/report_reader.php?file=' . urlencode($array_data[4]) . '">
         <i class="fa fa-file-text"></i>&nbsp;
         ' . __('Show') . '
         </a>';

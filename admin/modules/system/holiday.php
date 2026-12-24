@@ -280,7 +280,7 @@ if (isset($_GET['mode'])) {
                     $dayname = __('Saturday');
                     break;
                 default:
-                    $dayname = $array_data[1];
+                    $dayname = simbio_security::escape($array_data[1]);
                 }
             return $dayname;
         }
@@ -295,7 +295,7 @@ if (isset($_GET['mode'])) {
         $datagrid_result = $datagrid->createDataGrid($dbs, $table_spec, 20, ($can_read AND $can_write));
         if (isset($_GET['keywords']) AND $_GET['keywords']) {
             $msg = str_replace('{result->num_rows}', $datagrid->num_rows, __('Found <strong>{result->num_rows}</strong> from your keywords')); //mfc
-            echo '<div class="infoBox">'.$msg.' : "'.$_GET['keywords'].'"</div>';
+            echo '<div class="infoBox">'.$msg.' : "'.simbio_security::escape($_GET['keywords']).'"</div>';
         }
 
         echo $datagrid_result;

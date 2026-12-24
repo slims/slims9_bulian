@@ -80,7 +80,7 @@ if($itemID){
     while ($voc_d = $voc_q->fetch_assoc()) {
 
         if (!empty($voc_d['scope'])) {
-            echo '<strong>' . __('Scope note') . ': </strong>'.$voc_d['scope'];
+            echo '<strong>' . __('Scope note') . ': </strong>'.simbio_security::escape($voc_d['scope']);
         }
 
         if (empty($voc_d['scope'])) {
@@ -94,7 +94,7 @@ if($itemID){
             }
 
             if ($topic_d) {
-                $topic_name = $topic_d[0];
+                $topic_name = simbio_security::escape($topic_d[0]);
             }
 
             // alternate the row color
@@ -103,7 +103,7 @@ if($itemID){
             // links
             $edit_link = '<a class="s-btn btn btn-primary btn-sm notAJAX openPopUp" href="'.MWB.'master_file/pop_vocabolary_control.php?editTopic=true&itemID='.$itemID.'&vocID='.$voc_d['vocabolary_id'].'" height="450" title="'.__('Vocabolary Control').'" style="text-decoration: underline;">'.__('Edit').'</a>';
             $remove_link = '<a class="s-btn btn btn-danger btn-sm notAJAX" href="#" onclick="javascript: confirmProcess('.$itemID.', '.$voc_d['vocabolary_id'].','.$related_topic_id.')">'.__('Remove').'</a>';
-            $related_term = $voc_d['rt_id'];
+            $related_term = simbio_security::escape($voc_d['rt_id']);
 
             $table->appendTableRow(array($remove_link, $edit_link, $related_term, $topic_name));
             $table->setCellAttr($row, null, 'valign="top" class="'.$row_class.'" style="font-weight: bold; width: auto;"');

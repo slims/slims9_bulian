@@ -741,10 +741,10 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         if ($_q->num_rows > 0) {
             while ($_data = $_q->fetch_assoc()) {
                 $title = $_data['title'];
-                $str .= ' - ' . $_data['action'] . ' ' . $_data['affectedrow'] . ' : <i>' . $_data['additional_information'] . '</i><br/>';
+                $str .= ' - ' . simbio_security::escape($_data['action']) . ' ' . simbio_security::escape($_data['affectedrow']) . ' : <i>' . simbio_security::escape($_data['additional_information']) . '</i><br/>';
             }
         }
-        return $title . '</br>' . $str;
+        return simbio_security::escape($title) . '</br>' . $str;
     }
 
     // put the result into variables
@@ -1458,6 +1458,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
             $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
         }
         $datagrid->invisible_fields = array(1, 2, 3);
+        // the copies column prints its own markup when there is no copy
+        $datagrid->html_fields = array(($can_read && $can_write) ? 7 : 6);
         $datagrid->setSQLorder('index.last_update DESC');
 
         // set group by
@@ -1492,6 +1494,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
             $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
         }
         $datagrid->invisible_fields = array(0);
+        // the copies column prints its own markup when there is no copy
+        $datagrid->html_fields = array(($can_read && $can_write) ? 4 : 3);
         $datagrid->setSQLorder('biblio.last_update DESC');
 
         // set group by

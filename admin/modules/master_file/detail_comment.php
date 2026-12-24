@@ -95,7 +95,14 @@ if (isset($_GET['keywords']) AND $_GET['keywords']) {
 
 function addTitle($dbs, $data)
 {
-    return '<strong>' . __('Title') . '</strong> : <br>' . $data[1] . ' <hr/></br> <div style="line-height: 1.1;">'.$data[2].'</div>';
+    // members may use basic formatting tags in a comment: filter it like the OPAC does
+    static $purifier = null;
+    if ($purifier === null) {
+        $config = \HTMLPurifier_Config::createDefault();
+        $config->set('Cache.DefinitionImpl', null);
+        $purifier = new \HTMLPurifier($config);
+    }
+    return '<strong>' . __('Title') . '</strong> : <br>' . simbio_security::escape($data[1]) . ' <hr/></br> <div style="line-height: 1.1;">'.$purifier->purify($data[2]).'</div>';
 }
 
 $datagrid->modifyColumnContent(2, 'callback{addTitle}');

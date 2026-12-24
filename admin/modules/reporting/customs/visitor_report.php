@@ -151,7 +151,7 @@ if (!$reportView) {
 
     foreach ($member_types as $id => $member_type) {
         $output .= '<tr>';
-        $output .= '<td>' . $member_type . '</td>' . "\n";
+        $output .= '<td>' . simbio_security::escape($member_type) . '</td>' . "\n";
         $count_row = 0;
         foreach ($visitors[$id] as $month => $value) {
             if ($value > 0) {

@@ -226,7 +226,7 @@ if (isset($_GET['editTopic'])) {
         $ref_q = $dbs->query('SELECT * FROM mst_relation_term');
         while ($ref_d = $ref_q->fetch_row()) {
             $selected = ($ref_d[1] === $rec_d['rt_id'])?'selected':'';
-            echo '<option '.$selected.' value="'.$ref_d[1].'">'.__($ref_d[2]).'</option>';
+            echo '<option '.$selected.' value="'.simbio_security::escape($ref_d[1]).'">'.simbio_security::escape(__($ref_d[2])).'</option>';
         }
         ?>
         </select>
@@ -277,7 +277,7 @@ if (isset($_GET['editTopic'])) {
       <?php 
       $ref_q = $dbs->query('SELECT * FROM mst_relation_term');
       while ($ref_d = $ref_q->fetch_row()) {
-          echo '<option value="'.$ref_d[1].'">'.__($ref_d[2]).'</option>';
+          echo '<option value="'.simbio_security::escape($ref_d[1]).'">'.simbio_security::escape(__($ref_d[2])).'</option>';
       }
       ?>
       </select>

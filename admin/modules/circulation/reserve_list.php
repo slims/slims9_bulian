@@ -102,9 +102,10 @@ if (isset($_SESSION['memberID'])) {
         $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
 
         // remove reserve link
-        $remove_link = '<a href="#" onclick="confirmProcess('.$reserve_list_d['reserve_id'].', \''.$reserve_list_d['title'].'\')" title="'.__('Remove Reservation').'" class="btn btn-danger btn-sm">'.__('Remove').'</a>';
+        $remove_link = '<a href="#" onclick="confirmProcess('.$reserve_list_d['reserve_id'].', '.simbio_security::escape(simbio_security::jsString($reserve_list_d['title'])).')" title="'.__('Remove Reservation').'" class="btn btn-danger btn-sm">'.__('Remove').'</a>';
+        $reserve_list_d['title'] = simbio_security::escape($reserve_list_d['title']);
         // check if item/collection is available
-        $avail_q = $dbs->query("SELECT COUNT(loan_id) FROM loan WHERE item_code='".$reserve_list_d['item_code']."' AND is_lent=1 AND is_return=0");
+        $avail_q = $dbs->query("SELECT COUNT(loan_id) FROM loan WHERE item_code='".$dbs->escape_string($reserve_list_d['item_code'])."' AND is_lent=1 AND is_return=0");
         $avail_d = $avail_q->fetch_row();
         if ($avail_d[0] < 1) {
             $reserve_list_d['title'] .= ' - <strong>'.strtoupper(__('Available')).'</strong>';
@@ -117,7 +118,7 @@ if (isset($_SESSION['memberID'])) {
         $fields = array(
             $remove_link,
             $reserve_list_d['title'],
-            $reserve_list_d['item_code'],
+            simbio_security::escape($reserve_list_d['item_code']),
             $reserve_list_d['reserve_date']
             );
 

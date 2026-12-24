@@ -305,12 +305,16 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
         $circulation->holiday_date = $_SESSION['holiday_date'];
         /* end of modification */
 
+        // title printed in the loan information below
+        $title_info = simbio_security::escape($loan_d['title']);
         // check for overdue
         $overdue = $circulation->countOverdueValue($loan_d['loan_id'], $return_date);
         // check overdue
         if ($overdue) {
             $msg = str_replace('{overdueDays}', $overdue['days'],__('OVERDUED for {overdueDays} days(s) with fines value of')); //mfc
-            $loan_d['title'] .= '<div style="color: red; font-weight: bold;">'.$msg.$overdue['value'].'</div>';
+            $overdue_info = '<div style="color: red; font-weight: bold;">'.$msg.$overdue['value'].'</div>';
+            $loan_d['title'] .= $overdue_info;
+            $title_info .= $overdue_info;
         }
         // return item
         $return_status = $circulation->returnItem($loan_d['loan_id']);
@@ -324,6 +328,7 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
             $member = $reserve_d[1].' ('.$reserve_d[0].')';
             $reserve_msg = str_replace(array('{itemCode}', '{member}'), array($loan_d['item_code'], $member), __('Item {itemCode} is being reserved by member {member}')); //mfc
             $loan_d['title'] .= '<div>'.$reserve_msg.'</div>';
+            $title_info .= '<div>'.simbio_security::escape($reserve_msg).'</div>';
         }
         // write log
         writeLog('member', $loan_d['member_id'], 'circulation', $dbs->escape_string($_SESSION['realname']).' return item ('.$_POST['quickReturnID'].') with title ('.$loan_d['title'].') with Quick Return method', 'Quick Loan', 'Returned');
@@ -349,9 +354,9 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
         $table = new simbio_table();
         $table->table_attr = 'class="border" style="width: 100%; margin-bottom: 5px;" cellpadding="5" cellspacing="0"';
         // append data to table row
-        $table->appendTableRow(array(str_replace(array('{itemCode}', '{returnDate}'), array($_POST['quickReturnID'], $return_date), __('Item {itemCode} successfully returned on&nbsp;{returnDate}')))); //mfc
-        $table->appendTableRow(array(__('Title'), $loan_d['title']));
-        $table->appendTableRow(array(__('Member Name'), $loan_d['member_name'], __('Member ID'), $loan_d['member_id']));
+        $table->appendTableRow(array(str_replace(array('{itemCode}', '{returnDate}'), array(simbio_security::escape($_POST['quickReturnID']), $return_date), __('Item {itemCode} successfully returned on&nbsp;{returnDate}')))); //mfc
+        $table->appendTableRow(array(__('Title'), $title_info));
+        $table->appendTableRow(array(__('Member Name'), simbio_security::escape($loan_d['member_name']), __('Member ID'), simbio_security::escape($loan_d['member_id'])));
         $table->appendTableRow(array(__('Loan Date'), $loan_d['loan_date'], __('Due Date'), $loan_d['due_date']));
         // set the cell attributes
         $table->setCellAttr(1, 0, 'class="dataListHeader" style="color: #fff; font-weight: bold;" colspan="4"');
@@ -553,7 +558,7 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         $html .= '<form id="finishForm" method="post" target="' . (isDev() ? 'submitExec' : 'blindSubmit') . '" action="'.MWB.'circulation/circulation_action.php">'
                . '<input type="hidden" name="finish" value="true" />'
                . '<button type="button" class="btn btn-danger" style="display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .75rem;" id="circFinish" accesskey="T" onclick="confSubmit(\'finishForm\', \''.__('Are you sure want to finish current transaction?').'\', '.config('enable_chbox_confirm', '1').')">'. $svg_cloud_up . __('Finish Transaction').' (Esc)</button>'
-               . '<a class="btn btn-secondary ml-2" style="display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .75rem;" href="'.MWB.'/membership/index.php?itemID='.$member->member_id.'&amp;detail=true" postdata="itemID='.$member->member_id.'&amp;detail=true" title="Edit">'. $svg_person . __('Member Detail').'</a>'
+               . '<a class="btn btn-secondary ml-2" style="display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .75rem;" href="'.MWB.'/membership/index.php?itemID='.rawurlencode($member->member_id).'&amp;detail=true" postdata="itemID='.rawurlencode($member->member_id).'&amp;detail=true" title="Edit">'. $svg_person . __('Member Detail').'</a>'
                . '</form>';
         $html .= '</td>';
         $html .= '</tr>'."\n";
@@ -561,9 +566,9 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         // basic member row (name / id)
         $html .= '<tr>'."\n";
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member Name').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_name.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_name).'</td>';
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member ID').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_id.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_id).'</td>';
 
         // keep image markup here to preserve original placement (outside table cells)
         if ($memberImageHtml) {
@@ -575,17 +580,17 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         // email / type row
         $html .= '<tr>'."\n";
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member Email').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_email.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_email).'</td>';
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member Type').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_type_name.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_type_name).'</td>';
         $html .= '</tr>'."\n";
 
         // register / expiry row
         $html .= '<tr>'."\n";
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Register Date').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->register_date.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->register_date).'</td>';
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Expiry Date').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->expire_date.' '.$expire_msg.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->expire_date).' '.$expire_msg.'</td>';
         $html .= '</tr>'."\n";
 
         // notes / pending row (only if needed)
@@ -594,7 +599,7 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
             $html .= '<td class="alterCell" width="15%"><strong>'.__('Notes').'</strong></td>'
                . '<td class="alterCell2" colspan="4">';
             if (!empty($member->member_notes)) {
-            $html .= '<div class="member_notes">'.$member->member_notes.'</div>';
+            $html .= '<div class="member_notes">'.simbio_security::escape($member->member_notes).'</div>';
             }
             if ($_SESSION['is_pending']) {
             $html .= '<div class="error">('.__('Membership currently in pending state, loan transaction is locked.').')</div>';

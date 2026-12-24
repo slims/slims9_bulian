@@ -186,7 +186,7 @@ class serial
             } else {
                 $_remove_link = '&nbsp;';
                 $_date_exp = $_kardex['date_expected']; $_date_rec = $_kardex['date_received'];
-                $_seq_num = $_kardex['seq_number']; $_notes = $_kardex['notes'];
+                $_seq_num = simbio_security::escape($_kardex['seq_number']); $_notes = simbio_security::escape($_kardex['notes']);
             }
 
             $_table->appendTableRow(array($_remove_link, $_date_exp, $_date_rec, $_seq_num, $_notes));
@@ -202,7 +202,7 @@ class serial
         $_button_grp = '<div><input type="submit" class="s-btn btn btn-primary" name="saveKardexes" value="'.__('Save').'" /></div>';
 
         // header
-        echo '<div class="alert alert-warning">'.__('Kardex Detail for subscription').' <strong>'.$this->serial_period.'</strong></div>';
+        echo '<div class="alert alert-warning">'.__('Kardex Detail for subscription').' <strong>'.simbio_security::escape($this->serial_period).'</strong></div>';
         if ($_can_read AND $_can_write) {
             echo '<form method="post" name="kardexListForm" id="kardexListForm" action="'.$_SERVER['PHP_SELF'].'">';
             echo $_button_grp;

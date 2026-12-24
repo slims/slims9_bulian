@@ -207,7 +207,7 @@ if (!$reportView) {
 
         $fines_q = $obj_db->query('SELECT f.debet,f.credit, f.description, f.fines_date
             FROM fines AS f WHERE f.member_id=\'' . $member_id_sql . '\'' . (!empty($date_criteria) ? $date_criteria : ''));
-        $_buffer = '<div style="font-weight: bold; color: black; font-size: 10pt; margin-bottom: 3px; border-bottom:solid 5px #eaeaea;">' . $member_name . ' (' . $array_data[0] . ')</div>';
+        $_buffer = '<div style="font-weight: bold; color: black; font-size: 10pt; margin-bottom: 3px; border-bottom:solid 5px #eaeaea;">' . simbio_security::escape($member_name) . ' (' . simbio_security::escape($array_data[0]) . ')</div>';
 
         $_SESSION['csvData'][$array_data[0]] = ['data' => $member_d, 'dateCriteria' => (!empty($date_criteria) ? $date_criteria : '')];
 
@@ -216,7 +216,7 @@ if (!$reportView) {
         $credit = 0;
         $_buffer .= '<tr><td>' . __('Fines Date') . '</td><td width="30%"><b>' . __('Description') . '</b></td><td>' . __('Debit') . '</td><td>' . __('Credit') . '</td></tr>';
         while ($fines_d = $fines_q->fetch_assoc()) {
-            $_buffer .= '<tr style = "background-color:#adadad4d;"><td>' . $fines_d['fines_date'] . '</td><td valign="top" width="40%">' . $fines_d['description'] . '</td><td >' . currency($fines_d['debet']) . ' </td><td>' . currency($fines_d['credit']) . '</td></tr>';
+            $_buffer .= '<tr style = "background-color:#adadad4d;"><td>' . simbio_security::escape($fines_d['fines_date']) . '</td><td valign="top" width="40%">' . simbio_security::escape($fines_d['description']) . '</td><td >' . currency($fines_d['debet']) . ' </td><td>' . currency($fines_d['credit']) . '</td></tr>';
             $debet  = $debet + $fines_d['debet'];
             $credit = $credit + $fines_d['credit'];
         }

@@ -284,17 +284,17 @@ if (!$reportView) {
             $_authors .= $_biblio_d[1] . ' - ';
         }
         $_authors = substr_replace($_authors, '', -3);
-        $_output = $_title . '<br /><i>' . $_authors . '</i>' . "\n";
+        $_output = simbio_security::escape($_title) . '<br /><i>' . simbio_security::escape($_authors) . '</i>' . "\n";
         return $_output;
     }
     function showStatus($obj_db, $array_data)
     {
         $output = __('Available');
-        $q = $obj_db->query('SELECT item_status_name FROM mst_item_status WHERE item_status_id=\'' . $array_data[3] . '\'');
+        $q = $obj_db->query('SELECT item_status_name FROM mst_item_status WHERE item_status_id=\'' . $obj_db->escape_string((string)$array_data[3]) . '\'');
         if (!empty($q->num_rows)) {
             $d = $q->fetch_row();
             $s = $d[0];
-            $output = $s;
+            $output = simbio_security::escape($s);
         }
 
         return $output;

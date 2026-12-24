@@ -798,15 +798,15 @@ $(document).ready(function() {
             if($_d[0] != NULL){     
                 $image = $imageDisk->isExists('persons/'.$_d[0])?'images/persons/'.$_d[0]:'images/persons/photo.png';
             }
-            $addr  = $_d[2]!=''?'<i class="fa fa-map-marker" aria-hidden="true"></i></i>&nbsp;'.$_d[2]:'';
-            $phone = $_d[3]!=''?'<i class="fa fa-phone" aria-hidden="true"></i>&nbsp;'.$_d[3]:'';
+            $addr  = $_d[2]!=''?'<i class="fa fa-map-marker" aria-hidden="true"></i></i>&nbsp;'.simbio_security::escape($_d[2]):'';
+            $phone = $_d[3]!=''?'<i class="fa fa-phone" aria-hidden="true"></i>&nbsp;'.simbio_security::escape($_d[3]):'';
         }
-        $imageUrl = SWB . 'lib/minigalnano/createthumb.php?filename=' . $image . '&width=600';
+        $imageUrl = SWB . 'lib/minigalnano/createthumb.php?filename=' . simbio_security::escape($image) . '&width=600';
         $_output = '<div class="media"> 
-                    <a href="'.$imageUrl.'" class="openPopUp notAJAX" title="'.$_d[1].'" width="300" height="400" >
+                    <a href="'.$imageUrl.'" class="openPopUp notAJAX" title="'.simbio_security::escape($_d[1]).'" width="300" height="400" >
                     <img class="mr-3 rounded" src="'.$imageUrl.'" alt="cover image" width="60" height: auto;></a>
                     <div class="media-body">
-                      <div class="title">'.$array_data[2].'</div>
+                      <div class="title">'.simbio_security::escape($array_data[2]).'</div>
                       <div class="sub">'.$phone.'</div>
                       <div class="sub">'.$addr.'</div>
                     </div>
@@ -864,7 +864,7 @@ $(document).ready(function() {
             echo '</div>';
             if (isset($_GET['numExtended']) AND $_GET['numExtended'] > 0) {
                 echo '<div class="infoBox mt-1">';
-                echo '<strong>'.$_GET['numExtended'].'</strong> '.__('members extended!'); //mfc
+                echo '<strong>'.(int)$_GET['numExtended'].'</strong> '.__('members extended!'); //mfc
                 echo '</div>';
             }
         }
