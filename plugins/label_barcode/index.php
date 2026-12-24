@@ -77,7 +77,7 @@ if (isset($_POST['itemID']) AND !empty($_POST['itemID']) AND isset($_POST['itemA
         }
         if (stripos($itemID, 'b', 0) !== false) {
             // Biblio ID
-            $biblioID = str_ireplace('b', '', $itemID);
+            $biblioID = (integer)str_ireplace('b', '', $itemID);
             if (isset($_SESSION['labels']['biblio'][$biblioID])) {
                 continue;
             }

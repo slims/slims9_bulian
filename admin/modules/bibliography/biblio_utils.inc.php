@@ -237,7 +237,7 @@ function showTitleAuthors($obj_db, $array_data)
     if ($arr_labels !== false) {
       foreach ($arr_labels as $label) {
         if (!isset($label_cache[$label[0]]['name'])) {
-          $_label_q = $obj_db->query('SELECT label_name, label_desc, label_image FROM mst_label AS lb WHERE lb.label_name=\'' . $label[0] . '\'');
+          $_label_q = $obj_db->query('SELECT label_name, label_desc, label_image FROM mst_label AS lb WHERE lb.label_name=\'' . $obj_db->escape_string((string)$label[0]) . '\'');
           $_label_d = $_label_q->fetch_row();
           $label_cache[$_label_d[0]] = array('name' => $_label_d[0], 'desc' => $_label_d[1], 'image' => $_label_d[2]);
         }

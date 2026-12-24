@@ -67,7 +67,7 @@ if (isset($_POST['itemID']) AND !empty($_POST['itemID']) AND isset($_POST['itemA
     $data_serialize = serialize(array_values($patterns));
 
     // update
-    $update = $dbs->query('UPDATE setting SET setting_value=\''.$data_serialize.'\' WHERE setting_name=\'batch_item_code_pattern\'');
+    $update = $dbs->query('UPDATE setting SET setting_value=\''.$dbs->escape_string($data_serialize).'\' WHERE setting_name=\'batch_item_code_pattern\'');
     if ($update) {
       echo $succces_msg;
     } else {
