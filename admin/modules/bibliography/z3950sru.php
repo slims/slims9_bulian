@@ -214,8 +214,16 @@ if (isset($_GET['keywords']) AND $can_read) {
     }
 
     $sru_server = $zserver.'?version=1.1&operation=searchRetrieve&query='.$keywords.'&startRecord=1&maximumRecords=20&recordSchema=mods';
-    // parse SRU Server XML
-    $sru_xml = new SimpleXMLElement($sru_server, LIBXML_NSCLEAN, true);
+    // Fetch and parse the remote SRU response. A server that is unreachable,
+    // times out or does not return valid SRU XML must show a message, not an
+    // uncaught error (issue #295). The @ keeps libxml's load/parse warning from
+    // being turned into a 500 by the global handler before the exception below.
+    try {
+      $sru_xml = @new SimpleXMLElement($sru_server, LIBXML_NSCLEAN, true);
+    } catch (\Throwable $e) {
+      echo '<div class="errorBox">' . htmlspecialchars(isDev() ? $e->getMessage() : __('Failed to retrieve data from the Z3950 SRU Server. Please check the server address and your connection.')) . '</div>';
+      die();
+    }
     // below is for debugging purpose
     // echo '<pre>'; var_dump($sru_xml); echo '</pre>'; exit();
     $zs_xml = $sru_xml->children('http://www.loc.gov/zing/srw/');
