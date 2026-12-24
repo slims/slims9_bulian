@@ -65,7 +65,7 @@ function confirmProcess(int_biblio_id, int_file_id, str_file_name)
   var confirmBox = confirm('<?php echo addslashes(__('Are you sure to remove the file attachment data?'));?>');
   if (confirmBox) {
     // set hidden element value
-    var confirmBox2 = confirm('<?php echo __('Do you also want to remove {filename} file from repository?');?>'.replace('{filename}', str_file_name));
+    var confirmBox2 = confirm(<?php echo simbio_security::jsString(__('Do you also want to remove {filename} file from repository?')) ?>.replace('{filename}', str_file_name));
     if (confirmBox2) { document.hiddenActionForm.alsoDeleteFile.value = '1'; }
     document.hiddenActionForm.bid.value = int_biblio_id;
     document.hiddenActionForm.remove.value = int_file_id;

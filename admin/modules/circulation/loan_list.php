@@ -57,9 +57,9 @@ ob_start();
 function confirmProcess(intLoanID, strItemCode, strProcess)
 {
     if (strProcess == 'return') {
-        var confirmBox = confirm('<?php echo __('Are you sure you want to return the item'); ?> ' + strItemCode);
+        var confirmBox = confirm(<?php echo simbio_security::jsString(__('Are you sure you want to return the item')); ?> + ' ' + strItemCode);
     } else {
-        var confirmBox = confirm('<?php echo __('Are you sure to extend loan for'); ?> ' + strItemCode); //mfc
+        var confirmBox = confirm(<?php echo simbio_security::jsString(__('Are you sure to extend loan for')); ?> + ' ' + strItemCode); //mfc
     }
 
     if (confirmBox) {

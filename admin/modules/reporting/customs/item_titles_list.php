@@ -318,7 +318,7 @@ if (!$reportView) {
     $xlsquery = "SELECT i.item_code AS '" . __('Item Code') . "',
             b.title AS '" . __('Title') . "',
             ct.coll_type_name AS '" . __('Collection Type') . "',
-            i.item_status_id AS '" . __('Item Status') . "',
+            i.item_status_id AS '" . $dbs->escape_string(__('Item Status')) . "',
             b.call_number AS '" . __('Call Number') . "' FROM " .
         $table_spec . " WHERE " . $criteria;
     // echo $xlsquery;

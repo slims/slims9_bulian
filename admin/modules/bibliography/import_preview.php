@@ -212,7 +212,7 @@ if ( $files_disk->isExists($csv_file) ) :
             $('.perpage').change(function(){
                 let number = $(this).val()
 
-                if (number == 0 && !confirm('<?= __('Loading all the data in the preview section may take longer. Would you like to continue the process?') ?>'))
+                if (number == 0 && !confirm(<?= simbio_security::jsString(__('Loading all the data in the preview section may take longer. Would you like to continue the process?')) ?>))
                 {
                     $(this).val() = 5
                     return;

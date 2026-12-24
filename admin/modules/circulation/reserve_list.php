@@ -52,7 +52,7 @@ ob_start();
 <script type="text/javascript">
 function confirmProcess(intReserveID, strTitle)
 {
-    var confirmBox = confirm('<?php echo __('Are you sure to remove reservation for'); ?>' + "\n" + strTitle); //mfc
+    var confirmBox = confirm(<?php echo simbio_security::jsString(__('Are you sure to remove reservation for')) ?> + "\n" + strTitle); //mfc
     if (confirmBox) {
         // fill the hidden form value
         document.reserveHiddenForm.reserveID.value = intReserveID;

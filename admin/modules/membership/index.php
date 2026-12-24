@@ -860,7 +860,7 @@ $(document).ready(function() {
     if ((isset($_GET['keywords']) AND $_GET['keywords']) OR isset($_GET['expire'])) {
         if (isset($_GET['expire'])) {
             echo '<div class="infoBox">';
-            echo '<input type="button" value="'.__('Extend Selected Member(s)').'" onclick="javascript: if (confirm(\''.__('Are you sure to EXTEND membership for selected members?').'\')) { $(\'#mainContent\').simbioAJAX(\''.MWB.'membership/index.php?expire=1\', { method: \'post\', addData: $(\'#memberList\').serialize() + \'&batchExtend=true\' } ); }" class="s-btn btn btn-primary" />';
+            echo '<input type="button" value="'.__('Extend Selected Member(s)').'" onclick="javascript: if (confirm('.simbio_security::escape(simbio_security::jsString(__('Are you sure to EXTEND membership for selected members?'))).')) { $(\'#mainContent\').simbioAJAX(\''.MWB.'membership/index.php?expire=1\', { method: \'post\', addData: $(\'#memberList\').serialize() + \'&batchExtend=true\' } ); }" class="s-btn btn btn-primary" />';
             echo '</div>';
             if (isset($_GET['numExtended']) AND $_GET['numExtended'] > 0) {
                 echo '<div class="infoBox mt-1">';

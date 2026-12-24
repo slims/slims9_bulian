@@ -1333,11 +1333,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                 if (!isbn) {
                     var toastrObj = (typeof parent !== 'undefined' && parent.toastr) ? parent.toastr : (typeof toastr !== 'undefined' ? toastr : null);
                     if (toastrObj) {
-                        toastrObj.warning('<?php echo __('Please fill in the ISBN/ISSN field first.') ?>', 'Open Library', {
+                        toastrObj.warning(<?php echo simbio_security::jsString(__('Please fill in the ISBN/ISSN field first.')) ?>, 'Open Library', {
                             "closeButton": true, "timeOut": 4000, "positionClass": "toast-top-right"
                         });
                     } else {
-                        alert('<?php echo __('Please fill in the ISBN/ISSN field first.') ?>');
+                        alert(<?php echo simbio_security::jsString(__('Please fill in the ISBN/ISSN field first.')) ?>);
                     }
                     return;
                 }
@@ -1355,7 +1355,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                             $('#base64picstring').val(data.image);
                             $('#imageFilename img').attr('src', data.message);
                             $('#getUrl').val(coverUrl);
-                            if (toastrObj) toastrObj.success('<?php echo __('Cover found and loaded from Open Library!') ?>', 'Open Library', {
+                            if (toastrObj) toastrObj.success(<?php echo simbio_security::jsString(__('Cover found and loaded from Open Library!')) ?>, 'Open Library', {
                                 "closeButton": true, "timeOut": 4000, "positionClass": "toast-top-right"
                             });
                         } else {
@@ -1369,7 +1369,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                     .fail(function (xhr) {
                         console.error('[FetchCover] AJAX error:', xhr.status, xhr.responseText);
                         var toastrObj = (typeof parent !== 'undefined' && parent.toastr) ? parent.toastr : (typeof toastr !== 'undefined' ? toastr : null);
-                        if (toastrObj) toastrObj.error('<?php echo __('Connection error. Check your internet connection.') ?>', 'Open Library', {
+                        if (toastrObj) toastrObj.error(<?php echo simbio_security::jsString(__('Connection error. Check your internet connection.')) ?>, 'Open Library', {
                             "closeButton": true, "timeOut": 5000, "positionClass": "toast-top-right"
                         });
                     })
@@ -1387,11 +1387,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                 if (!title || title.trim() === '') {
                     var toastrObj = (typeof parent !== 'undefined' && parent.toastr) ? parent.toastr : (typeof toastr !== 'undefined' ? toastr : null);
                     if (toastrObj) {
-                        toastrObj.warning('<?php echo __('Please fill in the Title field first.') ?>', 'Google Images', {
+                        toastrObj.warning(<?php echo simbio_security::jsString(__('Please fill in the Title field first.')) ?>, 'Google Images', {
                             "closeButton": true, "timeOut": 4000, "positionClass": "toast-top-right"
                         });
                     } else {
-                        alert('<?php echo __('Please fill in the Title field first.') ?>');
+                        alert(<?php echo simbio_security::jsString(__('Please fill in the Title field first.')) ?>);
                     }
                     return;
                 }

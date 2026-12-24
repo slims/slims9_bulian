@@ -433,13 +433,13 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
                                                 },
                                                 success: function(response) {
                                                     if (response.status === 'success') {
-                                                        toastr.success('<?= __('Image file successfully deleted:')?>', 'Content', {timeOut: 5000});
+                                                        toastr.success(<?= simbio_security::jsString(__('Image file successfully deleted:')) ?>, 'Content', {timeOut: 5000});
                                                     } else {
-                                                        toastr.error('<?= __('Failed to delete file:')?>' + response.message, 'Content', {timeOut: 5000});
+                                                        toastr.error(<?= simbio_security::jsString(__('Failed to delete file:')) ?> + response.message, 'Content', {timeOut: 5000});
                                                     }
                                                 },
                                                 error: function(xhr) {
-                                                    toastr.error('<?= __('Failed to delete file:')?>', 'Content', {timeOut: 5000});
+                                                    toastr.error(<?= simbio_security::jsString(__('Failed to delete file:')) ?>, 'Content', {timeOut: 5000});
                                                 }
                                             });
                                         }

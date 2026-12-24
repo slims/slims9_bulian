@@ -160,7 +160,7 @@ if (isset($_POST['confirmFinish'])) {
     writeLog('staff', $_SESSION['uid'], 'stock_take', $_SESSION['realname'].' finish stock take ('.$stk_take_d[0].') from address '.$_SERVER['REMOTE_ADDR'], 'Finished', 'OK');
     // send an alert
     echo '<script type="text/javascript">';
-    echo 'alert(\''.__('Stock Take Proccess Finished!').'\');';
+    echo 'alert('.simbio_security::jsString(__('Stock Take Proccess Finished!')).');';
     echo 'parent.location.href = \''.SWB.'admin/index.php?mod=stock_take\';';
     echo '</script>';
   }

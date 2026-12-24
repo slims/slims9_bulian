@@ -54,7 +54,7 @@ ob_start();
 if (isset($_POST['resetPass'])) {
     $email = $dbs->escape_string($_POST['currentmail']);
     if (!$email) {
-        echo '<script type="text/javascript">alert(\''.__('Please supply valid username and password').'\');</script>';
+        echo '<script type="text/javascript">alert('.simbio_security::jsString(__('Please supply valid username and password')).');</script>';
     } else {
         # <!-- Captcha form processing - start -->
         if ($captcha->isSectionActive()) {    

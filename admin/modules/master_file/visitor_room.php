@@ -251,7 +251,7 @@ $(document).ready(function() {
         e.preventDefault()
         navigator.clipboard.writeText(`<?= Url::getSlimsBaseUri() ?>?p=visitor&room=${$(this).data('code')}`)
                 .then(() => {
-                    top.toastr.info('<?= __('Success copied visitor room link') ?>');
+                    top.toastr.info(<?= simbio_security::jsString(__('Success copied visitor room link')) ?>);
                 })
                 .catch(err => {
                     top.toastr.error(err);

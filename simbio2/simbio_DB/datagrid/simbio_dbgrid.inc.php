@@ -467,7 +467,12 @@ class simbio_datagrid extends simbio_table
             foreach ($columns as $_field) {
                 $_column_alias = '';
                 $_real_column = '';
-                if (preg_match('/\sAS\s/i', $_field)) {
+                if (preg_match("/^(.*\sAS\s+)'(.*)'\s*$/s", $_field, $_match)) {
+                    // the column title is a translated text which may contain a quote
+                    $_real_column = $_match[1];
+                    $_column_alias = $_match[2];
+                    $_field = $_real_column."'".str_replace(array('\\', "'"), array('\\\\', "''"), $_column_alias)."'";
+                } else if (preg_match('/\sAS\s/i', $_field)) {
                     $_field_n_alias = explode(' AS ', $_field);
                     $_real_column = $_field_n_alias[0];
                     $_column_alias = str_replace("'", '', $_field_n_alias[1]);

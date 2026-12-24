@@ -499,7 +499,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
                     parent.jQuery('#mainContent').simbioAJAX(uri)
                 })
         } else {
-            alert('<?= __('No data selected!') ?>');
+            alert(<?= simbio_security::jsString(__('No data selected!')) ?>);
         }
 
         });

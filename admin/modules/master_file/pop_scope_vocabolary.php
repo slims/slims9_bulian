@@ -92,7 +92,7 @@ if (isset($_POST['save'])) {
 
     if ($save) {
         $alert_save  = '<script type="text/javascript">';
-        $alert_save .= 'alert(\''.__('Data saved!').'\');';
+        $alert_save .= 'alert('.simbio_security::jsString(__('Data saved!')).');';
         $alert_save .= 'parent.setIframeContent(\'itemIframe\', \''.MWB.'master_file/iframe_vocabolary_control.php?itemID='.$data['topic_id'].'\');';
         $alert_save .= 'top.jQuery.colorbox.close();';
         $alert_save .= '</script>';

@@ -98,12 +98,12 @@ if (isset($_POST['updatePassword'])) {
 
 
       echo '<script type="text/javascript">';
-      echo 'alert("'.__("Password has been updated successfully.").'");';
+      echo 'alert('.simbio_security::jsString(__("Password has been updated successfully.")).');';
       echo 'location.href = "index.php?p=login";';
       echo '</script>';
     } else {
       echo '<script type="text/javascript">';
-      echo 'alert("'.__("Salt key has been expired.").'");';
+      echo 'alert('.simbio_security::jsString(__("Salt key has been expired.")).');';
       echo '</script>';
     }
   }

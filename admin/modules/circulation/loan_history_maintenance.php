@@ -241,8 +241,8 @@ if ($q) { $r = $q->fetch_row(); $missing = (int)($r[0] ?? 0); }
                 <input type="hidden" name="action" value="run">
                 <div class="btn-group">
                     <button type="submit" name="task" value="generate_missing" class="btn btn-default"><?php echo __('Generate Missing'); ?></button>
-                    <button type="submit" name="task" value="rebuild_all" class="btn btn-danger" onclick="return confirm('<?php echo __('This will rebuild all loan history. Continue?'); ?>')"><?php echo __('Rebuild All'); ?></button>
-                    <button type="submit" name="task" value="empty" class="btn btn-warning" onclick="return confirm('<?php echo __('This will empty loan history table. Continue?'); ?>')"><?php echo __('Empty History'); ?></button>
+                    <button type="submit" name="task" value="rebuild_all" class="btn btn-danger" onclick="return confirm(<?php echo simbio_security::escape(simbio_security::jsString(__('This will rebuild all loan history. Continue?'))); ?>)"><?php echo __('Rebuild All'); ?></button>
+                    <button type="submit" name="task" value="empty" class="btn btn-warning" onclick="return confirm(<?php echo simbio_security::escape(simbio_security::jsString(__('This will empty loan history table. Continue?'))); ?>)"><?php echo __('Empty History'); ?></button>
                     <button type="submit" name="task" value="stats" class="btn btn-default"><?php echo __('Refresh Stats'); ?></button>
                 </div>
             </form>

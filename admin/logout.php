@@ -45,7 +45,7 @@ $log = new AlLibrarian('1003', array("username" => $_SESSION['uname'], "uid" => 
 // redirecting pages
 $msg = '<script type="text/javascript">';
 if ($sysconf['logout_message']) {
-    $msg .= 'alert(\''.__('You Have Been Logged Out From Library Automation System').'\');';
+    $msg .= 'alert('.simbio_security::jsString(__('You Have Been Logged Out From Library Automation System')).');';
 }
 $msg .= 'location.href = \''.SWB.'index.php?p=login\';';
 

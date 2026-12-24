@@ -195,7 +195,7 @@ $('#mainFormPattern').submit(function (e) {
     var uri = '<?php echo $_SERVER['PHP_SELF']; ?>';
     
     if ($('#length_serial').val() < 2) {
-        alert("<?php echo __('Please, fill length serial number more than 2'); ?>");
+        alert(<?php echo simbio_security::jsString(__('Please, fill length serial number more than 2')) ?>);
         e.preventDefault();
         return;
     }

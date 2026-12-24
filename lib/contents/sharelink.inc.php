@@ -116,7 +116,7 @@ $socialMedia = [
 					default:
 					navigator.clipboard.writeText(`<?= $link ?>${id}`)
 						.then(() => {
-							parent.toastr.info('<?= __('Link copied to clipboard') ?>', '<?= $title ?>',{positionClass: 'toast-bottom-center'});
+							parent.toastr.info(<?= simbio_security::jsString(__('Link copied to clipboard')) ?>, '<?= $title ?>',{positionClass: 'toast-bottom-center'});
 						})
 						.catch(err => {
 							alert('Error in copying text: ', err);

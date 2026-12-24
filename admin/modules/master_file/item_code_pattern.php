@@ -151,10 +151,10 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
        data.push($(this).val());
     });
     if (data.length === 0) {
-        alert("<?php echo __('Please select data to delete!'); ?>");
+        alert(<?php echo simbio_security::jsString(__('Please select data to delete!')) ?>);
         return;
     }
-    if (!confirm("<?php echo __('Are you sure you want to delete selected pattern(s)?'); ?>")) {
+    if (!confirm(<?php echo simbio_security::jsString(__('Are you sure you want to delete selected pattern(s)?')) ?>)) {
         return;
     }
 
@@ -168,7 +168,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
              parent.jQuery('#mainContent').simbioAJAX(uri)
           })
           .fail(function() {
-            alert("<?php echo __('An error occurred during deletion.'); ?>");
+            alert(<?php echo simbio_security::jsString(__('An error occurred during deletion.')) ?>);
         });
     })
     $(".uncheck-all").on('click',function (e){

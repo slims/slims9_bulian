@@ -1002,7 +1002,7 @@ if ($is_member_login) :
                                 }
 
                             <?php else: ?>
-                                toastr.success('<?= __('Reservation e-mail sent') ?>');
+                                toastr.success(<?= simbio_security::jsString(__('Reservation e-mail sent')) ?>);
                                 setTimeout(() => {
                                     window.location.href = aHREF; 
                                 }, 5000);
@@ -1031,7 +1031,7 @@ if ($is_member_login) :
                         }
                     }).fail(function(state){
                         console.log(state)
-                        toastr.error('<?= __('Unexcpected error. Please tell it to the librarian') ?>')
+                        toastr.error(<?= simbio_security::jsString(__('Unexcpected error. Please tell it to the librarian')) ?>)
                     })
                 })
             }

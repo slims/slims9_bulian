@@ -256,10 +256,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'detail') {
            data.push($(this).val());
         });
         if (data.length === 0) {
-            alert("<?php echo __('Please select data to delete!'); ?>");
+            alert(<?php echo simbio_security::jsString(__('Please select data to delete!')) ?>);
             return;
         }
-        if (!confirm("<?php echo __('Are you sure you want to delete the selected authority data?'); ?>")) {
+        if (!confirm(<?php echo simbio_security::jsString(__('Are you sure you want to delete the selected authority data?')) ?>)) {
             return;
         }
 
@@ -273,7 +273,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'detail') {
              $('#mainContent').simbioAJAX(main_uri);
         })
         .fail(function() {
-            alert("<?php echo __('An error occurred while deleting data.'); ?>");
+            alert(<?php echo simbio_security::jsString(__('An error occurred while deleting data.')) ?>);
         });
     });
 

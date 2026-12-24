@@ -88,7 +88,7 @@ if (isset($_POST['relatedterm']) AND (isset($_POST['topicID']) OR isset($_POST['
 
     # alert sucsess add
     $alert_add  = '<script type="text/javascript">';
-    $alert_add .= 'alert(\''.__('Vocabulary added!').'\');';
+    $alert_add .= 'alert('.simbio_security::jsString(__('Vocabulary added!')).');';
     $alert_add .= 'parent.setIframeContent(\'itemIframe\', \''.MWB.'master_file/iframe_vocabolary_control.php?itemID='.$itemID.'\');';
     $alert_add .= '</script>';
 
@@ -143,7 +143,7 @@ if (isset($_POST['relatedterm']) AND (isset($_POST['topicID']) OR isset($_POST['
         $update = $sql_op->update('mst_voc_ctrl', $data, 'vocabolary_id=' . $dbs->real_escape_string($vocID));
         if ($update) {
             $alert_update  = '<script type="text/javascript">';
-            $alert_update .= 'alert(\''.__('Vocabulary update!').'\');';
+            $alert_update .= 'alert('.simbio_security::jsString(__('Vocabulary update!')).');';
             $alert_update .= 'parent.setIframeContent(\'itemIframe\', \''.MWB.'master_file/iframe_vocabolary_control.php?itemID='.$itemID.'\');';
             $alert_update .= 'top.jQuery.colorbox.close();';
             $alert_update .= '</script>';
