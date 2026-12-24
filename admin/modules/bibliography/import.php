@@ -244,7 +244,7 @@ if (isset($_POST['doImport'])) {
 
         // strip escape chars from all fields
         $field[$index] = str_replace('\\', '', trim($currentValue ?? ''));
-      }, processor: function ($reader, $row) use ($dbs, $pdo, $sysconf, $lineNumber, $state) {
+      }, processor: function ($reader, $row) use ($dbs, $pdo, $sysconf, $lineNumber, $state, &$inserted_row) {
 
         $fields = $reader->getFields();
         $fields = array_pop($fields);
@@ -259,6 +259,8 @@ if (isset($_POST['doImport'])) {
         unset($fields[17]);
 
         $state->execute($fields);
+        // INSERT IGNORE: count only the records which are really saved
+        $inserted_row += $state->rowCount();
 
         if ($state) {
           VarDumper::dump(

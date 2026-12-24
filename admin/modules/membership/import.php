@@ -224,6 +224,8 @@ if (isset($_POST['doImport'])) {
                     // echo "<pre>".print_r($field, true)."<pre>"; die();
 
                     $state->execute($field);
+                    // INSERT IGNORE: count only the members which are really saved
+                    $inserted_row += $state->rowCount();
 
                     /* process fields
 
