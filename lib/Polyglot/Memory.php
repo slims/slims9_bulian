@@ -94,6 +94,14 @@ final class Memory
         return self::$instance;
     }
 
+    /**
+     * Language code which is used for the translation
+     */
+    public function getLocale(): string
+    {
+        return $this->locale;
+    }
+
     public function setDictionary(Object $newDictionary): void
     {
         $this->dictionary = $newDictionary;

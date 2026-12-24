@@ -286,9 +286,16 @@ if (basename($_SERVER['PHP_SELF']) == basename(__FILE__)) {
     </div>
 </div>
     <script src="<?php echo JWB ?>chartjs/Chart.min.js"></script>
+    <?php
+    // numbers follow the admin language; the browser rejects a malformed language tag
+    $number_locale = \SLiMS\Polyglot\Memory::getInstance()->getLocale();
+    $number_locale = preg_match('/^[a-z]{2,3}(_[A-Z]{2})?$/D', $number_locale) ? str_replace('_', '-', $number_locale) : 'en-US';
+    ?>
     <script>
             
         $(function () {
+
+            const numberFormat = new Intl.NumberFormat('<?= $number_locale ?>');
 
             // admin API routes need a short lived token issued for this admin session
             const apiHeaders = {'SLiMS-Http-Cache': 'cache', '<?= \SLiMS\AdminApiToken::HEADER ?>': '<?= \SLiMS\AdminApiToken::issue() ?>'};
@@ -296,7 +303,7 @@ if (basename($_SERVER['PHP_SELF']) == basename(__FILE__)) {
             async function getTotal(url, selector = null) {
                 if(selector !== null) $(selector).text('...');
                 let res = await (await fetch(url,{headers: apiHeaders})).json();
-                if(selector !== null) $(selector).text(new Intl.NumberFormat('id-ID').format(res.data));
+                if(selector !== null) $(selector).text(numberFormat.format(res.data));
                 return res.data;
             }
 
@@ -310,11 +317,11 @@ if (basename($_SERVER['PHP_SELF']) == basename(__FILE__)) {
                 .then(res => res.json())
                 .then(res => {
 
-                    $('.loan_total').text(new Intl.NumberFormat('id-ID').format(res.data.total));
-                    $('.loan_new').text(new Intl.NumberFormat('id-ID').format(res.data.new));
-                    $('.loan_return').text(new Intl.NumberFormat('id-ID').format(res.data.return));
-                    $('.loan_extend').text(new Intl.NumberFormat('id-ID').format(res.data.extend));
-                    $('.loan_overdue').text(new Intl.NumberFormat('id-ID').format(res.data.overdue));
+                    $('.loan_total').text(numberFormat.format(res.data.total));
+                    $('.loan_new').text(numberFormat.format(res.data.new));
+                    $('.loan_return').text(numberFormat.format(res.data.return));
+                    $('.loan_extend').text(numberFormat.format(res.data.extend));
+                    $('.loan_overdue').text(numberFormat.format(res.data.overdue));
 
                     let data = [
                         {
