@@ -22,7 +22,7 @@
 use SLiMS\Extension;
 use SLiMS\Url;
 use SLiMS\Http\Client;
-use SLiMS\Filesystems\Storage;
+use SLiMS\Filesystems\{RemoteFile,Storage};
 
 // key to authenticate
 define('INDEX_AUTH', '1');
@@ -63,21 +63,27 @@ if (!Extension::forFeature('p2p')->isFulfilled($p2pExtRequirement)) {
   die('<div class="errorBox">' . (sprintf(__('Feature P2P needs some PHP extension such as %s'), implode(',', $p2pExtRequirement))) . '</div>');
 }
 
-function downloadFile($url, $storage, $path)
+/**
+ * Get a file from the P2P server. The server itself is registered by the
+ * administrator and may be on the local network, but it may not redirect
+ * the request to another internal address.
+ */
+function downloadFile($url)
 {
-  $file = Client::get($url, [
-    'headers' => [
-      'User-Agent' => $_SERVER['HTTP_USER_AGENT']
-    ]
+  // forget the error and the response of the previous request
+  Client::reset();
+  Client::withOption('allow_redirects', [
+    'max' => 5,
+    'protocols' => ['http', 'https'],
+    'on_redirect' => function ($request, $response, $uri) {
+      if ($uri->getHost() !== $request->getUri()->getHost()) RemoteFile::checkPublicUrl((string)$uri);
+    }
   ]);
 
-  $storage->put($path, $file->getContent());
+  $file = Client::get($url);
+  if (!empty($file->getError())) throw new Exception($file->getError());
 
-  if (!empty($file->getError())) {
-    return $file->getError();
-  } else {
-    return true;
-  }
+  return $file->getContent();
 }
 
 function cleanUrl($url)
@@ -196,10 +202,15 @@ if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
 
       // download image 
 
-      if (isset($biblio['image']) && remoteFileExists($url_image = $p2pserver . 'lib/minigalnano/createthumb.php?filename=images/docs/' . $biblio['image'])) {
-        downloadFile($url_image, Storage::images(), 'docs' . DS . $biblio['image']);
-      }else{
-        $biblio['image'] = NULL; 
+      // the name and the content come from a remote server. A cover that can not
+      // be used must not stop the record from being saved
+      $biblio['image'] = NULL;
+      if (!empty($record['image'])) {
+        try {
+          $biblio['image'] = RemoteFile::storeCover(downloadFile($p2pserver . 'lib/minigalnano/createthumb.php?filename=images/docs/' . rawurlencode($record['image'])));
+        } catch (Exception $e) {
+          toastr(__('Image Uploaded Failed') . ' : ' . htmlspecialchars($e->getMessage()))->warning();
+        }
       }
 
       // for debugging purpose
@@ -239,36 +250,39 @@ if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
       if (isset($_POST['p2pdigital'][$id])) {
         foreach ($record['digitals'] as $digital) {
           if (in_array($digital['id'], $_POST['p2pdigital'][$id])) {
-            $file_name = str_replace('/', '', $digital['path']);
-            $url_file = $p2pserver . '/index.php?p=fstream-pdf&fid=' . $digital['id'] . '&bid=' . $id . '&fname=' . $file_name;
-            $stream_file = $p2pserver . '/index.php?p=fstream&fid=' . $digital['id'] . '&bid=' . $id . '&fname=' . $file_name;
-            $target_path = str_replace('/', DS, $digital['path']);
-            if ($result = downloadFile($url_file, Storage::repository(), $target_path) !== true) {
-              echo '<p>' . $result . '</p>';
-            } else {
-              // save to files
-              $fdata['uploader_id'] = $_SESSION['uid'];
-              $fdata['file_title'] = $dbs->escape_string($digital['title']);
-              $fdata['file_name'] = $dbs->escape_string($file_name);
-              $fdata['file_url'] = $dbs->escape_string($stream_file);
-              $fdata['mime_type'] = $digital['mimetype'];
-              $fdata['file_desc'] = '';
-              $fdata['input_date'] = date('Y-m-d H:i:s');
-              $fdata['last_update'] = $fdata['input_date'];
-              $sql_op->insert('files', $fdata);
-              $saved_file_id = $sql_op->insert_id;
-
-              // save to biblio_attach
-              $ba['biblio_id'] = $biblio_id;
-              $ba['file_id'] = $saved_file_id;
-              $ba['access_type'] = 'public';
-              $ba['access_limit'] = 'literal{NULL}';
-              $sql_op->insert('biblio_attachment', $ba);
-
-        	    // write to logs
-        	    writeLog('staff', $_SESSION['uid'], 'bibliography',sprintf(__('%s download file ( %s ) from  ( %s )'),$_SESSION['realname'],$fdata['file_title'],$stream_file), 'Download');  
-
+            $remote_name = str_replace('/', '', $digital['path']);
+            $file_query = '&fid=' . urlencode($digital['id']) . '&bid=' . urlencode($id) . '&fname=' . urlencode($remote_name);
+            $url_file = $p2pserver . '/index.php?p=fstream-pdf' . $file_query;
+            $stream_file = $p2pserver . '/index.php?p=fstream' . $file_query;
+            try {
+              // never store under the remote name: it could be a script or replace a local file
+              $file_name = RemoteFile::attachmentName($remote_name);
+              Storage::repository()->put($file_name, downloadFile($url_file));
+            } catch (Exception $e) {
+              toastr(__('File Attachment') . ' : ' . htmlspecialchars($e->getMessage()))->error();
+              continue;
             }
+            // save to files
+            $fdata['uploader_id'] = $_SESSION['uid'];
+            $fdata['file_title'] = $dbs->escape_string($digital['title']);
+            $fdata['file_name'] = $file_name;
+            $fdata['file_url'] = $dbs->escape_string($stream_file);
+            $fdata['mime_type'] = $sysconf['mimetype'][pathinfo($file_name, PATHINFO_EXTENSION)] ?? '';
+            $fdata['file_desc'] = '';
+            $fdata['input_date'] = date('Y-m-d H:i:s');
+            $fdata['last_update'] = $fdata['input_date'];
+            $sql_op->insert('files', $fdata);
+            $saved_file_id = $sql_op->insert_id;
+
+            // save to biblio_attach
+            $ba['biblio_id'] = $biblio_id;
+            $ba['file_id'] = $saved_file_id;
+            $ba['access_type'] = 'public';
+            $ba['access_limit'] = 'literal{NULL}';
+            $sql_op->insert('biblio_attachment', $ba);
+
+            // write to logs
+            writeLog('staff', $_SESSION['uid'], 'bibliography',sprintf(__('%s download file ( %s ) from  ( %s )'),$_SESSION['realname'],$fdata['file_title'],$stream_file), 'Download');  
           }
         }
       }

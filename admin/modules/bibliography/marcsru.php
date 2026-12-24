@@ -8,6 +8,7 @@
 
 /* Perpustakaan Nasional SRU Web Services section */
 use SLiMS\Extension;
+use SLiMS\Filesystems\RemoteFile;
 
 // key to authenticate
 define('INDEX_AUTH', '1');
@@ -196,20 +197,12 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
     $k =  $record->getField('856');
     if ($k) {
       if($k->getSubfield('x')){
-        $url_image = $k->getSubfield('x');
-        $url_image = str_replace('http','https',str_replace(' ', '%20', $url_image));
-        $data_image = pathinfo($url_image);
-        $image_name = explode('?', $data_image['basename'])[0];
-        $image_path = IMGBS . 'docs' . DS . $image_name;
-        $arrContextOptions = array(
-            "ssl" => array(
-              "verify_peer" => false,
-              "verify_peer_name" => false,
-            ),
-          );
-        $img = file_put_contents($image_path, file_get_contents($url_image, false, stream_context_create($arrContextOptions)));
-        if($img){
-          $data['image'] = $image_name;    
+        // the address comes from a remote server. A cover that can not be
+        // used must not stop the record from being saved
+        try {
+          $data['image'] = RemoteFile::storeCover(RemoteFile::fetchPublic(str_replace(' ', '%20', $k->getSubfield('x'))));
+        } catch (Exception $e) {
+          toastr(__('Image Uploaded Failed') . ' : ' . htmlspecialchars($e->getMessage()))->warning();
         }
       }
     }
