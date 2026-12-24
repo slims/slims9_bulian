@@ -19,5 +19,15 @@ return [
      * running on standart http port or SLiMS behind
      * proxy server. Set it to 'enable'.
      */
-    'force_https' => false
+    'force_https' => false,
+
+    /**
+     * Addresses of this site
+     *
+     * Password reset links are only sent for these addresses
+     * and for the addresses where the main administrator (user ID 1)
+     * has opened the admin page. Add the port if it is not 80 or 443,
+     * e.g. ['library.example.org', '192.168.1.10:8080']
+     */
+    'hosts' => []
 ];

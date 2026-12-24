@@ -61,6 +61,9 @@ if (isset($_POST['resetPass'])) {
             try {
                 if ($captcha->isValid() === false) throw new Exception(__('Captcha incorrect.'));
                     
+                // the link in the email must point to this site
+                if (!Url::isKnownDomain()) throw new Exception(__('Password reset is not available at this address yet. The main administrator must log in here once.'));
+
                 // Validate current email
                 $_q = $dbs->query("SELECT user_id, realname FROM user WHERE email='{$email}'");
 
