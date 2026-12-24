@@ -67,9 +67,9 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         toastr(__('Name can\'t be empty'))->error();
         exit();
     } else {
-        $data[$type.'_type'] = $dbs->escape_string($name);
-        $data['code'] = $dbs->escape_string($code);
-        $data['code2'] = $dbs->escape_string($code2);
+        $data[$type.'_type'] = $name;
+        $data['code'] = $code;
+        $data['code2'] = $code2;
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 
@@ -84,7 +84,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             // update the data
             $update = $sql_op->update('mst_'.$type.'_type', $data, 'id='.$updateRecordID);
             if ($update) {
-                toastr(__('Data Successfully Updated'))->succes();
+                toastr(__('Data Successfully Updated'))->success();
                 echo '<script type="text/javascript">parent.jQuery(\'#mainContent\').simbioAJAX(parent.jQuery.ajaxHistory[0].url);</script>';
             } else { toastr(__('Data FAILED to Updated. Please Contact System Administrator')."\nDEBUG : ".$sql_op->error)->error(); }
             exit();

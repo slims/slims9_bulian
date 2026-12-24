@@ -83,7 +83,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             // update the data
             $update = $sql_op->update('mst_visitor_room', $data, 'id='.$updateRecordID);
             if ($update) {
-                toastr(__('Data Successfully Updated'))->succes();
+                toastr(__('Data Successfully Updated'))->success();
                 echo '<script type="text/javascript">parent.jQuery(\'#mainContent\').simbioAJAX(parent.jQuery.ajaxHistory[0].url);</script>';
             } else { toastr(__('Data FAILED to Updated. Please Contact System Administrator')."\nDEBUG : ".$sql_op->error)->error(); }
             exit();
