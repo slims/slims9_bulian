@@ -106,7 +106,7 @@ $measure['print']['label']['items_per_row']       = __('(default is 3)');
 $measure['print']['label']['items_margin']        = __('(cm)');
 $measure['print']['label']['box_width']           = __('(cm)');
 $measure['print']['label']['box_height']          = __('(cm)');
-$measure['print']['label']['include_header_text'] = [[0, 'No'], [1, 'Yes']];
+$measure['print']['label']['include_header_text'] = [[0, __('No')], [1, __('Yes')]];
 $measure['print']['label']['header_text']         = __('(empty if you want to use Library Name)');
 $measure['print']['label']['fonts']               = __('(name of the font used)');
 $measure['print']['label']['font_size']           = __('(pt)');
@@ -249,22 +249,122 @@ $measure['print']['catalog']['title_card']                   = $visibility_optio
 $measure['print']['catalog']['author_card']                  = $visibility_options;
 $measure['print']['catalog']['subject_card']                 = $visibility_options;
 
-$form->addAnything(__('Print setting for'), ucwords($type));
+// setting labels, written out in full so that gettext tools can find them
+$setting_labels = [
+  'barcode_page_margin' => __('Barcode Page Margin'),
+  'barcode_items_per_row' => __('Barcode Items Per Row'),
+  'barcode_items_margin' => __('Barcode Items Margin'),
+  'barcode_box_width' => __('Barcode Box Width'),
+  'barcode_box_height' => __('Barcode Box Height'),
+  'barcode_include_header_text' => __('Barcode Include Header Text'),
+  'barcode_cut_title' => __('Barcode Cut Title'),
+  'barcode_header_text' => __('Barcode Header Text'),
+  'barcode_fonts' => __('Barcode Fonts'),
+  'barcode_font_size' => __('Barcode Font Size'),
+  'barcode_scale' => __('Barcode Scale'),
+  'barcode_border_size' => __('Barcode Border Size'),
+  'page_margin' => __('Page Margin'),
+  'items_per_row' => __('Items Per Row'),
+  'items_margin' => __('Items Margin'),
+  'box_width' => __('Box Width'),
+  'box_height' => __('Box Height'),
+  'include_header_text' => __('Include Header Text'),
+  'header_text' => __('Header Text'),
+  'fonts' => __('Fonts'),
+  'font_size' => __('Font Size'),
+  'border_size' => __('Border Size'),
+  'template' => __('Template'),
+  'factor' => __('Factor'),
+  'include_id_label' => __('Include Id Label'),
+  'include_name_label' => __('Include Name Label'),
+  'include_pin_label' => __('Include Pin Label'),
+  'include_inst_label' => __('Include Inst Label'),
+  'include_email_label' => __('Include Email Label'),
+  'include_address_label' => __('Include Address Label'),
+  'include_barcode_label' => __('Include Barcode Label'),
+  'include_expired_label' => __('Include Expired Label'),
+  'front_side_image' => __('Front Side Image'),
+  'back_side_image' => __('Back Side Image'),
+  'logo' => __('Logo'),
+  'front_logo_width' => __('Front Logo Width'),
+  'front_logo_height' => __('Front Logo Height'),
+  'front_logo_left' => __('Front Logo Left'),
+  'front_logo_top' => __('Front Logo Top'),
+  'back_logo_width' => __('Back Logo Width'),
+  'back_logo_height' => __('Back Logo Height'),
+  'back_logo_left' => __('Back Logo Left'),
+  'back_logo_top' => __('Back Logo Top'),
+  'photo_left' => __('Photo Left'),
+  'photo_top' => __('Photo Top'),
+  'photo_width' => __('Photo Width'),
+  'photo_height' => __('Photo Height'),
+  'front_header1_text' => __('Front Header1 Text'),
+  'front_header1_font_size' => __('Front Header1 Font Size'),
+  'front_header2_text' => __('Front Header2 Text'),
+  'front_header2_font_size' => __('Front Header2 Font Size'),
+  'back_header1_text' => __('Back Header1 Text'),
+  'back_header1_font_size' => __('Back Header1 Font Size'),
+  'back_header2_text' => __('Back Header2 Text'),
+  'back_header2_font_size' => __('Back Header2 Font Size'),
+  'header_color' => __('Header Color'),
+  'bio_font_size' => __('Bio Font Size'),
+  'bio_font_weight' => __('Bio Font Weight'),
+  'bio_label_width' => __('Bio Label Width'),
+  'city' => __('City'),
+  'title' => __('Title'),
+  'officials' => __('Officials'),
+  'officials_id' => __('Officials Id'),
+  'stamp_file' => __('Stamp File'),
+  'signature_file' => __('Signature File'),
+  'stamp_left' => __('Stamp Left'),
+  'stamp_top' => __('Stamp Top'),
+  'stamp_width' => __('Stamp Width'),
+  'stamp_height' => __('Stamp Height'),
+  'exp_left' => __('Exp Left'),
+  'exp_top' => __('Exp Top'),
+  'exp_width' => __('Exp Width'),
+  'exp_height' => __('Exp Height'),
+  'barcode_left' => __('Barcode Left'),
+  'barcode_top' => __('Barcode Top'),
+  'barcode_width' => __('Barcode Width'),
+  'barcode_height' => __('Barcode Height'),
+  'rules' => __('Rules'),
+  'rules_font_size' => __('Rules Font Size'),
+  'address' => __('Address'),
+  'address_font_size' => __('Address Font Size'),
+  'address_left' => __('Address Left'),
+  'address_top' => __('Address Top'),
+  'self_list_card' => __('Shelf List Card'),
+  'title_card' => __('Title Card'),
+  'author_card' => __('Author Card'),
+  'subject_card' => __('Subject Card'),
+];
+$type_labels = [
+  'barcode' => __('Barcode'),
+  'label' => __('Label'),
+  'membercard' => __('Member Card'),
+  'catalog' => __('Catalog'),
+];
+
+$form->addAnything(__('Print setting for'), $type_labels[$type]);
 foreach ($sysconf['print'][$type] as $setting_name => $val) {
-  $setting_name_label = ucwords(str_ireplace('_', ' ', $setting_name));
-  if (is_array($measure['print'][$type][$setting_name])) {
-      $form->addSelectList($type.'['.$setting_name.']', __($setting_name_label).'<br/><small><em>(options)</em></small>', $measure['print'][$type][$setting_name], $val, 'style="width: 75%;" class="form-control"');
+  // settings added by a custom template have no label here, use their name
+  $setting_name_label = $setting_labels[$setting_name] ?? __(ucwords(str_ireplace('_', ' ', $setting_name)));
+  // settings kept in the database by a custom template may have no hint
+  $setting_hint = $measure['print'][$type][$setting_name] ?? '';
+  if (is_array($setting_hint)) {
+      $form->addSelectList($type.'['.$setting_name.']', $setting_name_label.'<br/><small><em>'.__('(options)').'</em></small>', $setting_hint, $val, 'style="width: 75%;" class="form-control"');
       continue;
   }
-  if(trim($setting_name_label) === 'Rules' || trim($setting_name_label) === 'Address') {
-    $form->addTextField('textarea', $type.'['.$setting_name.']', __($setting_name_label).'<br/><small><em>'.$measure['print'][$type][$setting_name].'</em></small>', $val, 'rows="5" class="form-control"');
+  if (in_array($setting_name, ['rules', 'address'])) {
+    $form->addTextField('textarea', $type.'['.$setting_name.']', $setting_name_label.'<br/><small><em>'.$setting_hint.'</em></small>', $val, 'rows="5" class="form-control"');
   } else {
-    $form->addTextField('text', $type.'['.$setting_name.']', __($setting_name_label).'<br/><small><em>'.$measure['print'][$type][$setting_name].'</em></small>', $val, 'style="width: 75%;" class="form-control"');
+    $form->addTextField('text', $type.'['.$setting_name.']', $setting_name_label.'<br/><small><em>'.$setting_hint.'</em></small>', $val, 'style="width: 75%;" class="form-control"');
   }
 }
 $form->addHidden('settingType', $type);
 ?>
-<strong><?php echo sprintf(__('Change print %s settings'),$type); ?></strong>
+<strong><?php echo sprintf(__('Change print %s settings'), $type_labels[$type]); ?></strong>
 <?php
 // print out the object
 echo $form->printOut();
