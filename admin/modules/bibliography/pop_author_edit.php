@@ -92,9 +92,9 @@ else{
     $form->addHidden('biblio_id',$rec_d['biblio_id']);
     $form->addHidden('author_id',$rec_d['author_id']);
     // biblio title
-    $form->addAnything(__('Title'),  $rec_d['title']);
+    $form->addAnything(__('Title'),  simbio_security::escape($rec_d['title']));
     // author name
-    $form->addAnything(__('Author Name'),  $rec_d['author_name']);
+    $form->addAnything(__('Author Name'),  simbio_security::escape($rec_d['author_name']));
     // authority type
     $form->addAnything(__('Authority Type'),  $sysconf['authority_type'][$rec_d['authority_type']]);
     // authority_level

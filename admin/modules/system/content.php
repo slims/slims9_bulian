@@ -160,7 +160,7 @@ if (isset($_POST['saveData'])) {
         utility::jsToastr('Error', __('Title or Path can\'t be empty!'), 'error');
         exit();
     } else {
-        $data['content_title'] = $dbs->escape_string(strip_tags(trim($contentTitle)));
+        $data['content_title'] = $contentTitle;
         $data['content_path'] = strtolower($dbs->escape_string(strip_tags(trim($contentPath))));
         $data['is_news'] = '0';
         if ($_POST['isNews'] && $_POST['isNews'] == '1') {
@@ -333,7 +333,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
         <div id="editor" class="col-8">
             <div id="titleContent" class="my-3">
                 <label class="font-weight-bold"><?= __('Content Title') ?>*</label>
-                <input id="setPath" type="text" name="contentTitle" value="<?= $rec_d['content_title']??'' ?>" class="form-control"/>
+                <input id="setPath" type="text" name="contentTitle" value="<?= simbio_security::escape($rec_d['content_title']??'') ?>" class="form-control"/>
             </div>
             <div id="toolbarContainer"></div>
             <div id="outerContent" style="background-color: #e1e1e1; padding: 30px">
@@ -348,11 +348,11 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
                 </div>
                 <hr>
                 <label class="m-0 font-weight-bold"><?= __('Publish at') ?></label>
-                <input type="date" name="publishDate" class="form-control" value="<?= $rec_d['publish_date']??''?>"/>
+                <input type="date" name="publishDate" class="form-control" value="<?= simbio_security::escape($rec_d['publish_date']??'')?>"/>
                 <label class="m-0 font-weight-bold"><?= __('This is News') ?>*</label>
                 <?= simbio_form_element::selectList('isNews', [[1, __('Yes')],[0,__('No')]], $rec_d['is_news']??'', 'class="form-control"') . '&nbsp;'; ?>
                 <label class="m-0 font-weight-bold"><?= __('Path (Must be unique)') ?>*</label>
-                <input type="text" name="contentPath" value="<?= $rec_d['content_path']??'' ?>" id="path" class="form-control"/>
+                <input type="text" name="contentPath" value="<?= simbio_security::escape($rec_d['content_path']??'') ?>" id="path" class="form-control"/>
                 <small id="warningChar" class="text-danger d-none"><?= __('Max 20 character') ?></small>
                 <label class="m-0 font-weight-bold"><?= __('Draft?') ?>*</label><br>
                 <?= simbio_form_element::selectList('isDraft', [[0, __('No')],[1,__('Yes')]], $rec_d['is_draft']??'', 'class="form-control"') . '&nbsp;'; ?>

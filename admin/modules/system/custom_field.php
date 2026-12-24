@@ -87,11 +87,11 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             utility::jsToastr(__('Custom Field'), __('Table is not allowed'), 'error');
             exit();
         }
-        $data['label'] = ucwords($dbs->escape_string($label));
+        $data['label'] = ucwords($label);
         $data['type'] = $dbs->escape_string(trim($_POST['type']));   
         $data['is_public'] = $dbs->escape_string(trim($_POST['is_public']));  
-        $data['class'] = $dbs->escape_string(trim($_POST['class']));  
-        $data['note'] = $dbs->escape_string(trim($_POST['note']));
+        $data['class'] = trim(strip_tags($_POST['class']));  
+        $data['note'] = trim($_POST['note']);
         $data['width'] = '100';
         $data['data'] = NULL;
         if($data['type'] == 'choice' || $data['type'] == 'checklist' || $data['type'] == 'dropdown'){
@@ -101,8 +101,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                         utility::jsToastr(__('Custom Field'), __('Data List can\'t be empty'), 'error');
                 exit();
                     }
-                    $escaped_value = $dbs->escape_string($value);
-                    $arr[$key] = array($key, $escaped_value);
+                    $arr[$key] = array($key, $value);
                 }
             $data['data'] = serialize($arr);
             }else{
@@ -312,7 +311,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
         if(is_array($data)){
             $x = 1;
             foreach ($data as $key => $value) {
-                $str_input .= '<div class="item" style="display:flex;"><input type="text" class="itemCode form-control col-6 mb-2" id="data-'.$x.'" name="data[]" value="'.$value[1].'"/><button class="remove_field btn btn-danger btn btn-sm '.$visibility.'">'.__('Remove').'</button></div>';
+                $str_input .= '<div class="item" style="display:flex;"><input type="text" class="itemCode form-control col-6 mb-2" id="data-'.$x.'" name="data[]" value="'.simbio_security::escape($value[1]).'"/><button class="remove_field btn btn-danger btn btn-sm '.$visibility.'">'.__('Remove').'</button></div>';
                 $x++;
             }
         }
@@ -324,7 +323,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 
      // edit mode message
     if ($form->edit_mode) {    
-    echo '<div class="infoBox">'.sprintf(__('You are going to edit %s custom field'),$rec_d['primary_table']).' : <b>'.$rec_d['label'].'</b></div>'; //mfc
+    echo '<div class="infoBox">'.sprintf(__('You are going to edit %s custom field'),$rec_d['primary_table']).' : <b>'.simbio_security::escape($rec_d['label']).'</b></div>'; //mfc
     echo '<div class="alert alert-danger m-3">'.__('<strong>Warning</strong> : Update data list or primary table will be delete this table content').'</div>';
     }
     // print out the form object

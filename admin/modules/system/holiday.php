@@ -53,7 +53,7 @@ if (!$can_read) {
 /* RECORD OPERATION */
 if (isset($_POST['saveData']) AND $can_read AND $can_write) {
     // check form validity
-    $holDesc = trim($dbs->escape_string(strip_tags($_POST['holDesc'])));
+    $holDesc = trim(strip_tags($_POST['holDesc']));
     if (empty($holDesc)) {
         utility::jsToastr(__('Holiday Settings'),__('Holiday description can\'t be empty!'),'warning');
         exit();
@@ -223,7 +223,7 @@ if (isset($_GET['mode'])) {
 
         // edit mode messagge
         if ($form->edit_mode) {
-            echo '<div class="infoBox">'.__('You are going to edit holiday data').' : <b>'.$rec_d['description'].'</b></div>'; //mfc
+            echo '<div class="infoBox">'.__('You are going to edit holiday data').' : <b>'.simbio_security::escape($rec_d['description']).'</b></div>'; //mfc
         }
         // print out the form object
         echo $form->printOut();

@@ -128,6 +128,21 @@ class simbio_security
     }
 
     /**
+     * Static method to print a value as text inside HTML content or
+     * a quoted HTML attribute. Entities which are already in the value
+     * are kept, so the value is not escaped twice. Do not use it for
+     * JavaScript inside an attribute.
+     *
+     * @param   mixed   $value
+     * @return  string
+     */
+    public static function escape($value)
+    {
+        if (!is_scalar($value)) return '';
+        return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', false);
+    }
+
+    /**
      * Static method to validate password string
      * from html element and attributes
      *

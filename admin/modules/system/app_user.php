@@ -438,7 +438,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     /* Form Element(s) */
     // user name
     if ($_SESSION['uid'] > 1) {
-        $form->addAnything(__('Login Username'), '<strong>'.$rec_d['username'].'</strong>');
+        $form->addAnything(__('Login Username'), '<strong>'.simbio_security::escape($rec_d['username']).'</strong>');
     } else {
         $form->addTextField('text', 'userName', __('Login Username').'*', $rec_d['username']??'', 'style="width: 50%;" class="form-control"');
     }
@@ -476,7 +476,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
         $str_input .= '<img src="'.SWB.'lib/minigalnano/createthumb.php?filename=images/persons/'.urlencode(($rec_d['user_image']??'photo.png')).'&width=600&v='.date('this').'" class="img-fluid rounded" id="current_image_preview" alt="Image cover">';
         $str_input .= '</a>';
         // Tombol Remove
-        $str_input .= '<a href="'.MWB.'system/app_user.php" postdata="removeImage=true&uimg='.$itemID.'&img='.($rec_d['user_image']??'photo.png').'" loadcontainer="imageFilename" class="s-margin__bottom-1 s-btn btn btn-danger btn-block rounded-0 makeHidden removeImage">'.__('Remove Image').'</a>';
+        $str_input .= '<a href="'.MWB.'system/app_user.php" postdata="removeImage=true&uimg='.$itemID.'&img='.simbio_security::escape($rec_d['user_image']??'photo.png').'" loadcontainer="imageFilename" class="s-margin__bottom-1 s-btn btn btn-danger btn-block rounded-0 makeHidden removeImage">'.__('Remove Image').'</a>';
     } else {
         $str_input .= '<img src="'.SWB.'images/persons/person.png'.'?'.date('this').'" class="img-fluid rounded" id="current_image_preview" alt="Image cover">';
     }
@@ -601,11 +601,11 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     if ($form->edit_mode) {
         if (isset($rec_d['user_image'])) {
             if ($imageDisk->isExists('persons/'.$rec_d['user_image'])) {
-                echo '<div id="memberImage" class="d-none"><img src="'.SWB.'lib/minigalnano/createthumb.php?filename=images/persons/'.urlencode($rec_d['user_image']).'&width=120&v='.date('his').'" alt="'.$rec_d['realname'].'" /></div>';
+                echo '<div id="memberImage" class="d-none"><img src="'.SWB.'lib/minigalnano/createthumb.php?filename=images/persons/'.urlencode($rec_d['user_image']).'&width=120&v='.date('his').'" alt="'.simbio_security::escape($rec_d['realname']).'" /></div>';
             }
         }
         echo '<div class="per_title"><h2>'.__('Change User Profiles').'</h2></div>';
-        echo '<div class="infoBox row"><div class="col-6">'.__('You are going to edit user profile'),' : <b>'.$rec_d['realname'].'</b> <br />'.__('Last Update').'&nbsp;'.$rec_d['last_update'].'
+        echo '<div class="infoBox row"><div class="col-6">'.__('You are going to edit user profile'),' : <b>'.simbio_security::escape($rec_d['realname']).'</b> <br />'.__('Last Update').'&nbsp;'.$rec_d['last_update'].'
         <div>'.__('Leave Password field blank if you don\'t want to change the password').'</div></div>';
         if ($rec_d['user_image']) {
             if ($imageDisk->isExists('persons/'.$rec_d['user_image'])) {

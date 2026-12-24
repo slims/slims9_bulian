@@ -62,8 +62,8 @@ if (isset($_POST['saveData'])) {
             toastr(__('Modules path doesn\'t exists! Please check again in module base directory'))->error();
             exit();
         }
-        $data['module_name'] = $dbs->escape_string($moduleName);
-        $data['module_desc'] = trim($dbs->escape_string(strip_tags($_POST['moduleDesc'])));
+        $data['module_name'] = $moduleName;
+        $data['module_desc'] = trim(strip_tags($_POST['moduleDesc']));
 
         // create sql op object
         $sql_op = new simbio_dbop($dbs);
@@ -192,7 +192,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit data').' : <b>'.$rec_d['module_name'].'</b></div>'; //mfc
+        echo '<div class="infoBox">'.__('You are going to edit data').' : <b>'.simbio_security::escape($rec_d['module_name']).'</b></div>'; //mfc
     }
     // print out the form object
     echo $form->printOut();

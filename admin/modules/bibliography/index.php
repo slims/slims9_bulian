@@ -1065,7 +1065,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         $str_input .= '<a href="' . $url . '&width=220" class="openPopUp notAJAX" title="' . __('Click to enlarge preview') . '">';
         $str_input .= '<img src="' . $url .'&width=130" class="img-fluid rounded" alt="Image cover">';
         $str_input .= '</a>';
-        $str_input .= '<a href="' . MWB . 'bibliography/index.php" postdata="removeImage=true&bimg=' . $itemID . '&img=' . ($rec_d['image'] ?? '') . '" loadcontainer="imageFilename" class="s-margin__bottom-1 mt-1 s-btn btn btn-danger btn-block makeHidden removeImage">' . __('Remove Image') . '</a>';
+        $str_input .= '<a href="' . MWB . 'bibliography/index.php" postdata="removeImage=true&bimg=' . $itemID . '&img=' . simbio_security::escape($rec_d['image'] ?? '') . '" loadcontainer="imageFilename" class="s-margin__bottom-1 mt-1 s-btn btn btn-danger btn-block makeHidden removeImage">' . __('Remove Image') . '</a>';
     } else {
         $str_input .= '<img src="' . $upper_dir . '../lib/minigalnano/createthumb.php?filename=images/default/image.png&width=130" class="img-fluid rounded" alt="Image cover">';
     }
@@ -1167,13 +1167,13 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
       <div class="input-group s-labels__group noAutoFocus">
         <div class="input-group-prepend">
           <span class="input-group-text" style="width:150px">
-            <input type="checkbox" name="labels[]" value="' . $label_d['label_name'] . '"' . $checked . ' aria-label="Labels">&nbsp;' . $label_d['label_desc'] . '
+            <input type="checkbox" name="labels[]" value="' . simbio_security::escape($label_d['label_name']) . '"' . $checked . ' aria-label="Labels">&nbsp;' . simbio_security::escape($label_d['label_desc']) . '
           </span>
           <span class="input-group-text s-labels__icon">
-            <img src="../lib/minigalnano/createthumb.php?filename=' . IMG . '/labels/' . urlencode($label_d['label_image']) . '&amp;width=24" class="' . $label_d['label_name'] . '" id="' . $label_d['label_name'] . '" alt="' . $label_d['label_name'] . '"/>
+            <img src="../lib/minigalnano/createthumb.php?filename=' . IMG . '/labels/' . urlencode($label_d['label_image']) . '&amp;width=24" class="' . simbio_security::escape($label_d['label_name']) . '" id="' . simbio_security::escape($label_d['label_name']) . '" alt="' . simbio_security::escape($label_d['label_name']) . '"/>
           </span>
         </div>
-        <input type="text" value="' . $url . '" placeholder="Enter a website link/URL to make this label clickable" title="Enter a website link/URL to make this label clickable" name="label_urls[' . $label_d['label_name'] . ']" id="label_urls[' . $label_d['label_name'] . ']" class="form-control" aria-label="Url for current label" style="border-left:none;">
+        <input type="text" value="' . simbio_security::escape($url) . '" placeholder="Enter a website link/URL to make this label clickable" title="Enter a website link/URL to make this label clickable" name="label_urls[' . simbio_security::escape($label_d['label_name']) . ']" id="label_urls[' . simbio_security::escape($label_d['label_name']) . ']" class="form-control" aria-label="Url for current label" style="border-left:none;">
         </div>';
     }
     $form->addAnything('Label', $str_input);
@@ -1182,7 +1182,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
     // edit mode messagge
     if ($form->edit_mode) {
         echo '<div class="s-alert infoBox">'
-            . __('You are going to edit biblio data') . ' : <b>' . $rec_d['title'] . '</b>  <br />' . __('Last Updated') . '&nbsp;' . date('d F Y h:i:s', strtotime($rec_d['last_update'])); //mfc
+            . __('You are going to edit biblio data') . ' : <b>' . simbio_security::escape($rec_d['title']) . '</b>  <br />' . __('Last Updated') . '&nbsp;' . date('d F Y h:i:s', strtotime($rec_d['last_update'])); //mfc
         if (isset($rec_d['image'])) {
             if (file_exists(IMGBS . 'docs/' . $rec_d['image'])) {
                 $upper_dir = '';

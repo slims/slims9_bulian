@@ -330,10 +330,10 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
     /* Form Element(s) */
     // title
     if (!$in_pop_up) {
-        $str_input = $b_title;
+        $str_input = simbio_security::escape($b_title);
         $str_input .= '<div class="makeHidden"><a class="s-btn btn btn-default notAJAX openPopUp" href="' . MWB . 'bibliography/pop_biblio.php?inPopUp=true&action=detail&itemID=' . ($rec_d['biblio_id'] ?? '') . '&itemCollID=' . ($rec_d['item_id'] ?? '') . '" width="750" height="500" title="' . __('Edit Biblographic data') . '">' . __('Edit Biblographic data') . '</a></div>';
     } else {
-        $str_input = $b_title;
+        $str_input = simbio_security::escape($b_title);
     }
     $form->addAnything(__('Title'), $str_input);
     $form->addHidden('biblioTitle', $b_title);
@@ -412,7 +412,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="s-alert infoBox">' . __('You are going to edit Item data') . ': <b>' . $rec_d['title'] . '</b> ' //mfc
+        echo '<div class="s-alert infoBox">' . __('You are going to edit Item data') . ': <b>' . simbio_security::escape($rec_d['title']) . '</b> ' //mfc
             . '<br />' . __('Last Updated') . '&nbsp;' . date('d F Y h:i:s', strtotime($rec_d['last_update']));
         echo '</div>' . "\n";
     }

@@ -238,14 +238,14 @@ if (isset($_GET['editTopic'])) {
       <?php
       $ajax_exp = "ajaxFillSelect('../../AJAX_lookup_handler.php', 'mst_topic', 'topic_id:topic:topic_type', 'topicID', $('#search_str').val())";
       ?>
-      <input type="text" value="<?php echo $topic_name;?>" name="search_str" id="search_str" class="form-control" placeholder="Vocabulary" oninput="<?php echo $ajax_exp; ?>" />
+      <input type="text" value="<?php echo simbio_security::escape($topic_name);?>" name="search_str" id="search_str" class="form-control" placeholder="Vocabulary" oninput="<?php echo $ajax_exp; ?>" />
       <select name="topicID" id="topicID" size="5" class="form-control"><option value="0"><?php echo __('Type to search for existing topics or to add a new one'); ?></option></select>
       </div>
     </div>
     <div class="form-group">
     <label for="subname" class="col-xs-2 control-label"><?php echo __('Classification'); ?></label>
     <div class="col-xs-10">
-      <input type="text" name="topicClass" class="form-control" value="<?php echo $topic_class; ?>">
+      <input type="text" name="topicClass" class="form-control" value="<?php echo simbio_security::escape($topic_class); ?>">
     </div>
   </div>
     <div class="form-group">

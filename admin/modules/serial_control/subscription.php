@@ -69,7 +69,7 @@ if (isset($_POST['saveData']) && !$can_write) {
 if (isset($_POST['saveData'])) {
     $dateStart = trim($dbs->escape_string(strip_tags($_POST['dateStart'])));
     // $dateEnd = trim($dbs->escape_string(strip_tags($_POST['dateEnd'])));
-    $period = trim($dbs->escape_string(strip_tags($_POST['period'])));
+    $period = trim(strip_tags($_POST['period']));
     // check form validity
     if (!$period OR !$dateStart) {
         toastr(__('Error inserting subscription data, Subscription Date must be filled!'))->error();
@@ -208,7 +208,7 @@ if ($can_write AND ( isset($_POST['detail']) OR (isset($_GET['detail']) AND $_GE
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit Subscription data').' : <b>'.$rec_d['period'].'</b><div><i>'.$rec_d['notes'].'</i></div></div>'; //mfc
+        echo '<div class="infoBox">'.__('You are going to edit Subscription data').' : <b>'.simbio_security::escape($rec_d['period']).'</b><div><i>'.simbio_security::escape($rec_d['notes']).'</i></div></div>'; //mfc
     }
     // print out the form object
     echo $form->printOut();

@@ -188,7 +188,7 @@ if ((isset($_GET['detail']) && isset($_GET['itemID'])) || (isset($_GET['action']
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<br><div class="infoBox">'.__('You are going to edit fines data').' : <b>'.$rec_d['description'].'</b></div>'; //mfc
+        echo '<br><div class="infoBox">'.__('You are going to edit fines data').' : <b>'.simbio_security::escape($rec_d['description']).'</b></div>'; //mfc
     }
     // print out the form object
     echo $form->printOut();
