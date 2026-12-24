@@ -847,4 +847,21 @@ class utility
         }
     }
 
+    /**
+     * Clean bibliographic notes before saving. The OPAC prints notes as HTML,
+     * so only basic formatting tags are kept, without any attribute.
+     */
+    public static function purifyNotes($notes): string
+    {
+        if (!is_string($notes) || trim($notes) === '') return '';
+        static $purifier = null;
+        if ($purifier === null) {
+            $config = \HTMLPurifier_Config::createDefault();
+            $config->set('HTML.Allowed', 'br,p,div,span,i,em,strong,b,code');
+            $config->set('Cache.DefinitionImpl', null);
+            $purifier = new \HTMLPurifier($config);
+        }
+        return trim($purifier->purify($notes));
+    }
+
 }

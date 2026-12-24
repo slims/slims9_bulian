@@ -227,6 +227,10 @@ if (isset($_POST['doImport'])) {
             $currentValue = empty($currentValue) ? NULL : utility::getID($dbs, 'mst_place', 'place_id', 'place_name', $currentValue);
             break;
 
+          case 12:
+            $currentValue = empty($currentValue) ? NULL : utility::purifyNotes($currentValue);
+            break;
+
           default:
             $currentValue = empty($currentValue) ? NULL : $currentValue;
             break;

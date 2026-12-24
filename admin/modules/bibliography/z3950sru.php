@@ -95,6 +95,8 @@ if (isset($_POST['zrecord']) && isset($_SESSION['z3950result'])) {
           $sql_op = new simbio_dbop($dbs);
           // escape all string value
           foreach ($record as $field => $content) { if (is_string($content)) { $biblio[$field] = $dbs->escape_string(trim($content)); } }
+          // notes come from a remote server and are shown as HTML in the OPAC
+          if (isset($record['notes'])) $biblio['notes'] = utility::purifyNotes($record['notes']);
           // gmd
           $biblio['gmd_id'] = utility::getID($dbs, 'mst_gmd', 'gmd_id', 'gmd_name', $record['gmd']??'', $gmd_cache);
           unset($biblio['gmd']);

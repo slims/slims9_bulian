@@ -84,7 +84,10 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['z3950result'])) {
         // get the record from session
         $biblio = $_SESSION['z3950result'][$rec_idx];
         // escape all string value
+        $raw_notes = $biblio['notes'] ?? null;
         foreach ($biblio as $field => $content) { if (is_string($content)) { $biblio[$field] = $dbs->escape_string($content); } }
+        // notes come from a remote server and are shown as HTML in the OPAC
+        if (isset($raw_notes)) $biblio['notes'] = utility::purifyNotes($raw_notes);
         // gmd
         $biblio['gmd_id'] = utility::getID($dbs, 'mst_gmd', 'gmd_id', 'gmd_name', $biblio['gmd'], $gmd_cache);
         unset($biblio['gmd']);

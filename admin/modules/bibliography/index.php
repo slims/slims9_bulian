@@ -230,7 +230,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             $data['publish_place_id'] = intval($_POST['placeID']);
         }
 
-        $data['notes'] = trim(strip_tags($_POST['notes'], '<br><p><div><span><i><em><strong><b><code>s'));
+        $data['notes'] = utility::purifyNotes($_POST['notes'] ?? '');
         $data['opac_hide'] = ($_POST['opacHide'] == '0') ? 'literal{0}' : '1';
         $data['promoted'] = ($_POST['promote'] == '0') ? 'literal{0}' : '1';
         // labels

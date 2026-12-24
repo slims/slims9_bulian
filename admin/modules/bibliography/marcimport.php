@@ -312,6 +312,7 @@ if (isset($_POST['doImport'])) {
             }
           }
         }
+        $data['notes'] = utility::purifyNotes($data['notes']);
       }
 
       // insert biblio data
