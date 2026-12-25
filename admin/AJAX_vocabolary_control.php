@@ -127,6 +127,7 @@ if (isset($_GET['format'])) {
 		echo '<li>NO DATA FOUND</li>' . "\n";
 	} else {
 		while ($row = $query->fetch_row()) {
+			$row = array_map(['simbio_security', 'escape'], $row);
 
 			$output  = '<li>';
 			$output .= '<span class="voc" style="font-style:italic;padding: 0 5px; border-radius:2px;">' . $row[1] . (isset($row[2]) ? '</span> - ' . $row[2] : '') . (isset($row[3]) ? ' - ' . $row[3] : '');
@@ -139,9 +140,9 @@ if (isset($_GET['format'])) {
 				if (is_null($voc_d[2])) {
 					$topic_q = $dbs->query('SELECT topic, topic_type FROM mst_topic WHERE topic_id=' . (int)$voc_d[1]);
 					$topic_d = $topic_q->fetch_row() ?: ['', ''];
-					$li .= '<li><strong style="margin-right:10px;">' . __($voc_d[0]) . '</strong><span style="padding: 0 5px; border-radius:2px;" class="voc">' . $topic_d[0] . ' - ' . $topic_d[1] . '</span></li>';
+					$li .= '<li><strong style="margin-right:10px;">' . simbio_security::escape(__($voc_d[0])) . '</strong><span style="padding: 0 5px; border-radius:2px;" class="voc">' . simbio_security::escape($topic_d[0]) . ' - ' . simbio_security::escape($topic_d[1]) . '</span></li>';
 				} else {
-					$scope = $voc_d[2];
+					$scope = simbio_security::escape($voc_d[2]);
 				}
 			}
 
