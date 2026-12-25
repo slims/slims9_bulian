@@ -254,10 +254,11 @@ if (isset($_GET['mode'])) {
             $datagrid->setSQLCriteria('holiday_date IS NOT NULL');
         }
 
-        $datagrid->modifyColumnContent(1, 'callback{replaceDayname}');
+        // without write access the list has no ID column
+        $datagrid->modifyColumnContent(($can_read AND $can_write) ? 1 : 0, 'callback{replaceDayname}');
 
-        function replaceDayname($obj_db, $array_data){
-            switch ($array_data[1]) {
+        function replaceDayname($obj_db, $array_data, $index){
+            switch ($array_data[$index]) {
                 case 'Sun':
                     $dayname = __('Sunday');
                     break;
@@ -280,7 +281,7 @@ if (isset($_GET['mode'])) {
                     $dayname = __('Saturday');
                     break;
                 default:
-                    $dayname = simbio_security::escape($array_data[1]);
+                    $dayname = simbio_security::escape($array_data[$index]);
                 }
             return $dayname;
         }

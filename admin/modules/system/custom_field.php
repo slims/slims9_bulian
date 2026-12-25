@@ -354,6 +354,10 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
         return simbio_security::escape($data[$index]);
     }
     $datagrid->modifyColumnContent(1, 'callback{showPrimaryMenu}');
+    // an editable list drops the ID column itself
+    if (!($can_read AND $can_write)) {
+        $datagrid->invisible_fields = array(0);
+    }
 
     // is there any search
     if (isset($_GET['keywords']) AND $_GET['keywords']) {
