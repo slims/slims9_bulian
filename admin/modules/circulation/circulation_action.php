@@ -171,7 +171,6 @@ if (isset($_POST['process']) AND isset($_POST['loanID'])) {
 
 // add temporary item to session
 if (isset($_POST['tempLoanID'])) {
-    $_POST['tempLoanID'] = $dbs->escape_string($_POST['tempLoanID']);
     // create circulation object
     $circulation = new circulation($dbs, $_SESSION['memberID']);
     // set holiday settings
@@ -259,7 +258,7 @@ if (isset($_POST['overrideID']) AND !empty($_POST['overrideID'])) {
     $circulation->holiday_dayname = $_SESSION['holiday_dayname'];
     $circulation->holiday_date = $_SESSION['holiday_date'];
     // add item to loan session
-    $add = $circulation->addLoanSession($dbs->escape_string(trim($_POST['overrideID'])));
+    $add = $circulation->addLoanSession(trim($_POST['overrideID']));
     echo '<script type="text/javascript">';
     echo 'location.href = \'loan.php\';';
     echo '</script>';
@@ -282,14 +281,13 @@ if (isset($_GET['removeID'])) {
 
 // quick return proccess
 if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
-    $_POST['quickReturnID'] = $dbs->escape_string($_POST['quickReturnID']);
     // get loan data
     $loan_info_q = $dbs->query("SELECT l.*,m.member_id,m.member_name,b.title, b.classification, mt.member_type_name FROM loan AS l
         LEFT JOIN item AS i ON i.item_code=l.item_code
         LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
         LEFT JOIN member AS m ON l.member_id=m.member_id
         LEFT JOIN mst_member_type AS mt ON m.member_type_id=mt.member_type_id
-        WHERE l.item_code='".$_POST['quickReturnID']."' AND is_lent=1 AND is_return=0");
+        WHERE l.item_code='".$dbs->escape_string($_POST['quickReturnID'])."' AND is_lent=1 AND is_return=0");
     if ($loan_info_q->num_rows < 1) {
         echo '<div class="errorBox">'.__('This is item already returned or not exists in loan database').'</div>';
     } else {
@@ -378,7 +376,7 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
 
 // add reservation
 if (isset($_POST['reserveItemID'])) {
-    $item_id = $dbs->escape_string(trim($_POST['reserveItemID']));
+    $item_id = trim($_POST['reserveItemID']);
     if (!$item_id) {
         toastr(__('NO DATA Selected to reserve!'))->error();
         echo '<script type="text/javascript">';
@@ -421,14 +419,14 @@ if (isset($_POST['reserveItemID'])) {
     }
     // get the availability status
     $avail_q = $dbs->query('SELECT COUNT(l.loan_id) FROM loan AS l
-        WHERE l.item_code=\''.$item_id.'\' AND l.is_lent=1 AND l.is_return=0 AND l.member_id!=\''.$dbs->escape_string($_SESSION['memberID']).'\'');
+        WHERE l.item_code=\''.$dbs->escape_string($item_id).'\' AND l.is_lent=1 AND l.is_return=0 AND l.member_id!=\''.$dbs->escape_string($_SESSION['memberID']).'\'');
     $avail_d = $avail_q->fetch_row();
     if ($avail_d[0] > 0) {
         // write log
         writeLog('member', $_SESSION['memberID'], 'circulation', $dbs->escape_string($_SESSION['realname']).' reserve item '.$item_id.' for member ('.$_SESSION['memberID'].')', 'Reservation', 'Add');
         // add reservation to database
         $reserve_date = date('Y-m-d H:i:s');
-        $reserved = $dbs->query('INSERT INTO reserve(member_id, biblio_id, item_code, reserve_date) VALUES (\''.$dbs->escape_string($_SESSION['memberID']).'\', \''.$biblio_d[0].'\', \''.$item_id.'\', \''.$reserve_date.'\')');
+        $reserved = $dbs->query('INSERT INTO reserve(member_id, biblio_id, item_code, reserve_date) VALUES (\''.$dbs->escape_string($_SESSION['memberID']).'\', \''.$biblio_d[0].'\', \''.$dbs->escape_string($item_id).'\', \''.$reserve_date.'\')');
         // execute registered hook
         if ($reserved) Plugins::run(Plugins::CIRCULATION_AFTER_RESERVE, [$_SESSION['memberID'], $biblio_d[0], $item_id]);
         toastr(__('Reservation added'))->success();

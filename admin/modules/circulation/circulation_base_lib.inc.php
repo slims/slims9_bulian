@@ -151,16 +151,18 @@ class circulation extends member
         if ($this->is_pending) {
             return LOAN_NOT_PERMITTED_PENDING;
         }
+        // for queries only, the session keeps the item code as it is
+        $_item_code_sql = $this->obj_db->escape_string((string)$str_item_code);
         $_q = $this->obj_db->query("SELECT b.title, i.coll_type_id,
             b.gmd_id, ist.no_loan FROM biblio AS b
             LEFT JOIN item AS i ON b.biblio_id=i.biblio_id
             LEFT JOIN mst_item_status AS ist ON i.item_status_id=ist.item_status_id
-            WHERE i.item_code='$str_item_code'");
+            WHERE i.item_code='$_item_code_sql'");
         $_d = $_q->fetch_row();
         if ($_q->num_rows > 0) {
             // first, check for availability for this item
             $_avail_q = $this->obj_db->query("SELECT item_code FROM loan AS L
-                WHERE L.item_code='$str_item_code' AND L.is_lent=1 AND L.is_return=0");
+                WHERE L.item_code='$_item_code_sql' AND L.is_lent=1 AND L.is_return=0");
             // if we find any record then it means the item is unavailable
             if ($_avail_q->num_rows > 0) {
                 return ITEM_UNAVAILABLE;
@@ -173,10 +175,10 @@ class circulation extends member
             if (!defined('IGNORE_LOAN_RULES')) {
                 // check if this item is being reserved by other member
                 $_resv_q = $this->obj_db->query("SELECT * FROM reserve AS rs
-                    WHERE rs.item_code='$str_item_code' AND rs.member_id<>'".$this->obj_db->escape_string((string)$this->member_id)."'");
+                    WHERE rs.item_code='$_item_code_sql' AND rs.member_id<>'".$this->obj_db->escape_string((string)$this->member_id)."'");
                 if ($_resv_q->num_rows > 0) {
                     $_resv2_q = $this->obj_db->query("SELECT * FROM reserve AS rs
-                        WHERE rs.item_code='$str_item_code' ORDER BY reserve_date ASC LIMIT 1");
+                        WHERE rs.item_code='$_item_code_sql' ORDER BY reserve_date ASC LIMIT 1");
                     $_resv2_d = $_resv2_q->fetch_assoc();
                     if ($_resv2_d['member_id'] != $this->member_id) {
                         return ITEM_RESERVED;
@@ -499,7 +501,7 @@ class circulation extends member
         LEFT JOIN mst_coll_type mct ON i.coll_type_id=mct.coll_type_id
         LEFT JOIN member m ON m.member_id='".$this->obj_db->escape_string((string)$loan_data['member_id'])."'
         LEFT JOIN mst_member_type mmt ON m.member_type_id=mmt.member_type_id
-        WHERE i.item_code='{$loan_data['item_code']}'";
+        WHERE i.item_code='".$this->obj_db->escape_string((string)$loan_data['item_code'])."'";
 
         $result = $this->obj_db->query($query);
         if ($result && $result->num_rows > 0) {
@@ -656,7 +658,7 @@ class circulation extends member
 
                         if (isset($_SESSION['receipt_record'])) {
                             // get title
-                            $_title_q = $this->obj_db->query('SELECT title, classification FROM biblio AS b INNER JOIN item AS i ON b.biblio_id=i.biblio_id WHERE i.item_code=\''.$data['item_code'].'\'');
+                            $_title_q = $this->obj_db->query('SELECT title, classification FROM biblio AS b INNER JOIN item AS i ON b.biblio_id=i.biblio_id WHERE i.item_code=\''.$this->obj_db->escape_string((string)$data['item_code']).'\'');
                             $_title_d = $_title_q->fetch_row();
                             $_title = $_title_d[0];
                             $_classification = $_title_d[1];
@@ -672,7 +674,7 @@ class circulation extends member
                             $_SESSION['receipt_record']['loan'][] = $_loans;
                         }
                         // remove any reservation related to this items
-                        @$this->obj_db->query('DELETE FROM reserve WHERE member_id=\''.$this->obj_db->escape_string((string)$this->member_id).'\' AND item_code=\''.$data['item_code'].'\'');
+                        @$this->obj_db->query('DELETE FROM reserve WHERE member_id=\''.$this->obj_db->escape_string((string)$this->member_id).'\' AND item_code=\''.$this->obj_db->escape_string((string)$data['item_code']).'\'');
                     } else {
                         throw new Exception($sql_op->error);
                     }

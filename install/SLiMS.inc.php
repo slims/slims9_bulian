@@ -450,6 +450,47 @@ SQL;
     return 0;
   }
 
+  /**
+   * Remove the backslashes that were added to item codes with a quote.
+   * A code is changed only when it belongs to exactly one existing item.
+   *
+   * @return int number of repaired codes
+   */
+  function repairItemCodes($table)
+  {
+    $repaired = 0;
+    try {
+      if (!in_array($table, $this->getTables())) return 0;
+
+      $query = $this->db->query("SELECT DISTINCT item_code FROM `{$table}` WHERE INSTR(item_code, CHAR(92)) > 0");
+      foreach ($query->fetch_all() as list($saved)) {
+        $saved_sql = $this->db->escape_string($saved);
+        if ($this->db->query("SELECT 1 FROM item WHERE item_code='{$saved_sql}'")->num_rows > 0) continue;
+
+        // the end of a long code may have been cut off
+        $start = stripslashes($saved);
+        $items = $this->db->query(sprintf("SELECT DISTINCT item_code FROM item WHERE LEFT(item_code, %d)='%s'",
+          mb_strlen($start, 'UTF-8'), $this->db->escape_string($start)))->fetch_all();
+        $codes = [];
+        foreach ($items as list($code)) {
+          $escaped = $this->db->escape_string($code);
+          if (strcasecmp($escaped, $saved) === 0) {
+            $codes = [$code];
+            break;
+          }
+          if (mb_strlen($saved, 'UTF-8') >= 20 && stripos($escaped, $saved) === 0) $codes[] = $code;
+        }
+        if (count($codes) !== 1) continue;
+
+        if ($this->db->query(sprintf("UPDATE `{$table}` SET item_code='%s' WHERE item_code='%s'",
+          $this->db->escape_string($codes[0]), $saved_sql))) $repaired++;
+      }
+    } catch (\Throwable $exception) {
+      error_log("Can not repair item codes of {$table}: " . $exception->getMessage());
+    }
+    return $repaired;
+  }
+
   function createConfigFile(array $options)
   {
     $base_config_file = __DIR__ . '/../config/database.sample.php';

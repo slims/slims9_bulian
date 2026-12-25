@@ -248,7 +248,7 @@ HTML;
         // check if this collection is on loan
         $loan_stat_q = $this->db->query('SELECT due_date FROM loan AS l
             LEFT JOIN item AS i ON l.item_code=i.item_code
-            WHERE l.item_code=\''.$copy_d['item_code'].'\' AND is_lent=1 AND is_return=0');
+            WHERE l.item_code=\''.$this->db->escape_string((string)$copy_d['item_code']).'\' AND is_lent=1 AND is_return=0');
 
         if ($loan_stat_q->num_rows > 0) {
             $loan_stat_d = $loan_stat_q->fetch_row();

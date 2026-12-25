@@ -1212,6 +1212,10 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
       $this->slims->widenColumns('mst_publisher', ['publisher_name'], $length);
       $this->slims->widenColumns('mst_place', ['place_name'], $length);
     }
+
+    // Item codes with a quote were saved with a backslash, see https://github.com/slims/slims9_bulian/issues/437
+    $this->slims->repairItemCodes('loan');
+    $this->slims->repairItemCodes('loan_history');
   }
 
   private function getSubMenuFromAllModules()
