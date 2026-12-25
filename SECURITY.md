@@ -8,7 +8,7 @@ Security fixes are made on the `develop` branch and shipped in the next release.
 
 Please **do not open a public issue** for a security problem.
 
-Report it privately by email to admin@slims.web.id.
+Report it privately by email to official@slims.web.id.
 
 Please include:
 
