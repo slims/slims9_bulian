@@ -93,14 +93,10 @@ if (isset($_SESSION['barcodes'])) {
     // unset the session
     unset($_SESSION['barcodes']);
 
-    // write to file
-    $print_file_name = 'barcode_gen_print_result_'.strtolower(str_replace(' ', '_', $_SESSION['uname'])).'.html';
-    $file_write = @file_put_contents(UPLOAD.$print_file_name, $html_str);
-
-    if ($file_write) {
-      // open result in window
-      echo '<script type="text/javascript">top.$.colorbox({href: "'.SWB.FLS.'/'.$print_file_name.'", iframe: true, width: 800, height: 500, title:"'.__('Barcode Generator').'"})</script>';
-    } else { toastr(str_replace('{directory}', SB.FLS, __('ERROR! Barcodes failed to generate, possibly because {directory} directory is not writable')))->error(); }
+    // keep the result in the session of this staff member, never in the public files directory
+    $print_url = \SLiMS\PrintResult::store($html_str);
+    // open result in window
+    echo '<script type="text/javascript">top.$.colorbox({href: "' . $print_url . '", iframe: true, width: 800, height: 500, title:"'.__('Barcode Generator').'"})</script>';
     exit();
 }
 

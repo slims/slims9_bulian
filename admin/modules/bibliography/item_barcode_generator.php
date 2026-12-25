@@ -209,17 +209,12 @@ if (isset($_GET['action']) and $_GET['action'] == 'print') {
   $html_str .= '</body></html>' . "\n";
   // unset the session
   unset($_SESSION['barcodes']);
-  // write to file
-  $print_file_name = 'item_barcode_gen_print_result_' . strtolower(str_replace(' ', '_', $_SESSION['uname'])) . '.html';
-  $file_write = @file_put_contents(UPLOAD . $print_file_name, $html_str);
-  if ($file_write) {
-    // update print queue count object
-    echo '<script type="text/javascript">parent.$(\'#queueCount\').html(\'0\');</script>';
-    // open result in window
-    echo '<script type="text/javascript">top.$.colorbox({href: "' . SWB . FLS . '/' . $print_file_name . '?v=' . date('YmdHis') . '", iframe: true, width: 800, height: 500, title: "' . __('Item Barcodes Printing') . '"})</script>';
-  } else {
-    utility::jsToastr('Item Barcode', str_replace('{directory}', SB . FLS, __('ERROR! Item barcodes failed to generate, possibly because {directory} directory is not writable')), 'error');
-  }
+  // keep the result in the session of this staff member, never in the public files directory
+  $print_url = \SLiMS\PrintResult::store($html_str);
+  // update print queue count object
+  echo '<script type="text/javascript">parent.$(\'#queueCount\').html(\'0\');</script>';
+  // open result in window
+  echo '<script type="text/javascript">top.$.colorbox({href: "' . $print_url . '", iframe: true, width: 800, height: 500, title: "' . __('Item Barcodes Printing') . '"})</script>';
   exit();
 }
 
