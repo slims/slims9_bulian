@@ -232,16 +232,13 @@ class simbio_date
     {
         $_calendar = '<table cellspacing="0" class="calendar">'."\n";
         $_date = getdate(strtotime($mix_year.'-'.$mix_month.'-01'));
-        $_max_week = 5;
-
         // start day of month
         $_start_day = $_date['wday'];
-        if ($_start_day == 6) {
-            $_max_week = 6;
-        }
         // get the last date of month
         $_lastdate_ts = mktime(0, 0, 0, preg_replace('@^0+@i', '', $mix_month)+1, 0, (integer)$mix_year);
         $_lastdate =  date('j', $_lastdate_ts);
+        // number of weeks needed to show every day of the month
+        $_max_week = (int)ceil(($_start_day + $_lastdate) / 7);
 
         $_day[0] = __('Sunday');
         $_day[1] = __('Monday');
