@@ -146,7 +146,7 @@ if (!$reportView) {
     }
     if (isset($_GET['itemCode']) and !empty($_GET['itemCode'])) {
         $item_code = $dbs->real_escape_string(trim($_GET['itemCode']));
-        $criteria .= ' AND i.item_code LIKE \'%' . $item_code . '%\'';
+        $criteria .= ' AND r.item_code LIKE \'%' . $item_code . '%\'';
     }
     if (isset($_GET['member']) and !empty($_GET['member'])) {
         $member = $dbs->real_escape_string($_GET['member']);
