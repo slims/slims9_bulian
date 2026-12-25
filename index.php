@@ -32,7 +32,7 @@ define('PUBLIC_AREA', 'public_area');
 require 'sysconfig.inc.php';
 
 // Cleanup SQL Injection and Common XSS
-$sanitizer->cleanUp(exception: ['contentDesc','fieldEnc']);
+$sanitizer->cleanUp(exception: ['contentDesc','fieldEnc','comment']);
 
 // IP based access limitation
 require LIB.'ip_based_access.inc.php';

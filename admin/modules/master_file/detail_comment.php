@@ -104,6 +104,7 @@ function addTitle($dbs, $data)
     if ($purifier === null) {
         $config = \HTMLPurifier_Config::createDefault();
         $config->set('Cache.DefinitionImpl', null);
+        $config->set('HTML.Allowed', 'p,br,em,i,strong,b,u,s,ol,ul,li');
         $purifier = new \HTMLPurifier($config);
     }
     return '<strong>' . __('Title') . '</strong> : <br>' . simbio_security::escape($data[1]) . ' <hr/></br> <div style="line-height: 1.1;">'.$purifier->purify($data[2]).'</div>';
