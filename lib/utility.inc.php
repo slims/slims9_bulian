@@ -260,7 +260,9 @@ class utility
 
 
     /**
-     * Static Method to get an ID of database table record
+     * Static Method to get an ID of database table record,
+     * adding the record when it does not exist yet.
+     * An empty value has no record: null is returned
      *
      * @param   object  $obj_db
      * @param   string  $str_table_name
@@ -273,6 +275,9 @@ class utility
     public static function getID($obj_db, $str_table_name, $str_id_field, $str_value_field, $str_value, &$arr_cache = false)
     {
         $str_value = trim($str_value);
+        if ($str_value === '') {
+            return null;
+        }
         if ($arr_cache) {
             if (isset($arr_cache[$str_value])) {
                 return $arr_cache[$str_value];
@@ -290,6 +295,16 @@ class utility
                 return $id_d[0];
             } else {
                 $_curr_date = date('Y-m-d');
+                // a text key is not filled in by the database
+                $new_id = self::getFreeTextID($obj_db, $str_table_name, $str_id_field, $str_value);
+                if ($new_id !== null) {
+                    $obj_db->query('INSERT IGNORE INTO ' . $str_table_name . ' (' . $str_id_field . ', ' . $str_value_field . ', input_date, last_update)
+                        VALUES (\'' . $new_id . '\', \'' . $obj_db->escape_string($str_value) . '\', \'' . $_curr_date . '\', \'' . $_curr_date . '\')');
+                    if ($obj_db->error || $obj_db->affected_rows < 1) {
+                        return null;
+                    }
+                    return $new_id;
+                }
                 // if not found then we insert it as new value
                 $obj_db->query('INSERT IGNORE INTO ' . $str_table_name . ' (' . $str_value_field . ', input_date, last_update)
                     VALUES (\'' . $obj_db->escape_string($str_value) . '\', \'' . $_curr_date . '\', \'' . $_curr_date . '\')');
@@ -302,6 +317,39 @@ class utility
                 }
             }
         }
+    }
+
+
+    /**
+     * Static Method to get an unused ID for a table whose primary key is a
+     * short text (mst_location, mst_item_status), not an auto increment number.
+     * The ID is made from the value, e.g. "BRA" or "BR1" for "Branch Library"
+     *
+     * @param   object  $obj_db
+     * @param   string  $str_table_name
+     * @param   string  $str_id_field
+     * @param   string  $str_value
+     * @return  string|null  null if the key is not a text or every ID is used
+     */
+    private static function getFreeTextID($obj_db, $str_table_name, $str_id_field, $str_value)
+    {
+        $_length_q = $obj_db->query('SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=\'' . $str_table_name . '\' AND COLUMN_NAME=\'' . $str_id_field . '\'');
+        $_length_d = $_length_q->fetch_row();
+        $length = (int)($_length_d[0] ?? 0);
+
+        // no leading zero: "0" means no status in the item form
+        $prefix = ltrim(strtoupper(preg_replace('/[^a-z0-9]/i', '', $str_value)), '0');
+        for ($number = 0; strlen((string)$number) <= $length; $number++) {
+            $suffix = $number > 0 ? (string)$number : '';
+            $new_id = substr($prefix, 0, $length - strlen($suffix)) . $suffix;
+            if ($new_id === '') continue;
+            $_id_q = $obj_db->query('SELECT 1 FROM ' . $str_table_name . ' WHERE ' . $str_id_field . '=\'' . $new_id . '\'');
+            if ($_id_q->num_rows < 1) {
+                return $new_id;
+            }
+        }
+        return null;
     }
 
 
