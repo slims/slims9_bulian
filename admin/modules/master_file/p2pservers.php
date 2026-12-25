@@ -188,7 +188,9 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
   
   // create datagrid
   $datagrid = new simbio_datagrid();
+  $server_type_fld = 2;
   if ($can_read AND $can_write) {
+    $server_type_fld = 3;
     $datagrid->setSQLColumn('ms.server_id',
       'ms.name AS \''.__('Server Name').'\'',
       'ms.uri AS \''.__('URI').'\'',
@@ -217,11 +219,11 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
   // callback function to change value of authority type
   function callbackServerType($obj_db, $rec_d)
   {
-      global $sysconf;
-	  return $sysconf['p2pserver_type'][$rec_d[3]];
+      global $sysconf, $server_type_fld;
+	  return $sysconf['p2pserver_type'][$rec_d[$server_type_fld]];
   }
   // modify column content
-  $datagrid->modifyColumnContent(3, 'callback{callbackServerType}');
+  $datagrid->modifyColumnContent($server_type_fld, 'callback{callbackServerType}');
 
   // put the result into variables
   $datagrid_result = $datagrid->createDataGrid($dbs, $table_spec, 20, ($can_read AND $can_write));

@@ -288,7 +288,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
         $table_spec = 'mst_topic AS t';
     }
 
-    $subj_type_fld = 1;
+    $subj_type_fld = 2;
     // create datagrid
     $datagrid = new simbio_datagrid();
     if ($can_read AND $can_write) {
