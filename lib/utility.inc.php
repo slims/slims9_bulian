@@ -839,11 +839,11 @@ class utility
         $data['setting_value'] = $dbs->real_escape_string(json_encode($value));
         $query = $dbs->query("SELECT setting_value FROM setting WHERE setting_name = '{$name}'");
         if ($query->num_rows > 0) {
-            $sql_op->update('setting', $data, "setting_name='{$name}'");
+            return $sql_op->update('setting', $data, "setting_name='{$name}'");
         } else {
             // insert
             $data['setting_name'] = $name;
-            $sql_op->insert('setting', $data);
+            return $sql_op->insert('setting', $data);
         }
     }
 

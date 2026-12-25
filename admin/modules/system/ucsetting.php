@@ -35,47 +35,23 @@ require SIMBIO.'simbio_GUI/form_maker/simbio_form_table_AJAX.inc.php';
 require SIMBIO.'simbio_GUI/table/simbio_table.inc.php';
 require SIMBIO.'simbio_DB/simbio_dbop.inc.php';
 
-// Took from index.php at system module
-if (!function_exists('addOrUpdateSetting')) {
-  function addOrUpdateSetting($name, $value) {
-      global $dbs;
-      $sql_op = new simbio_dbop($dbs);
-      $data['setting_value'] = $dbs->escape_string(serialize($value));
-
-      $query = $dbs->query("SELECT setting_value FROM setting WHERE setting_name = '{$name}'");
-      if ($query->num_rows > 0) {
-          // update
-          return ['status' => $sql_op->update('setting', $data, "setting_name='{$name}'"), 'state' => 'updated'];
-      } else {
-          // insert
-          $data['setting_name'] = $name;
-          return ['status' => $sql_op->insert('setting', $data), 'state' => 'inserted'];
-      }
-  }
-}
-
 if (isset($_POST['updateData'])) {
   $ucs['enable'] = $_POST['enable'];
   $ucs['auto_delete'] = $_POST['auto_delete'];
   $ucs['auto_insert'] = $_POST['auto_insert'];
-  $ucs['serveraddr'] = $dbs->escape_string(strip_tags(trim($_POST['serveraddr'])));
-  $ucs['id'] = $dbs->escape_string(strip_tags(trim($_POST['id'])));
+  $ucs['serveraddr'] = strip_tags(trim($_POST['serveraddr']));
+  $ucs['id'] = strip_tags(trim($_POST['id']));
   $ucs['password'] = trim($_POST['password']);
-  $ucs['name'] = $dbs->escape_string(strip_tags(trim($_POST['name'])));
+  $ucs['name'] = strip_tags(trim($_POST['name']));
 
-  // data serialize
-  $data_serialize = serialize($ucs);
-  // insert if not available value ucsettings
-  $upsert = addOrUpdateSetting('ucs', $ucs);
-
-  if ($upsert['status']) {
+  if (utility::addOrUpdateSetting('ucs', $ucs)) {
     // write log
     writeLog('staff', $_SESSION['uid'], 'system', $_SESSION['realname'].' change UCS Settings', 'UCS config', 'Update');
-    utility::jsToastr(__('UCS Configuration'), __('Settings ' . $upsert['state'] . '.'), 'success');
+    utility::jsToastr(__('UCS Configuration'), __('Settings saved'), 'success');
   } else {
     // write log
     writeLog('staff', $_SESSION['uid'], 'system', $_SESSION['realname'].' change UCS Settings');
-    utility::jsToastr(__('UCS Configuration'), __('Failed save settings!'), 'success');      
+    utility::jsToastr(__('UCS Configuration'), __('Failed save settings!'), 'error');
   }
 
   echo '<script type="text/javascript">parent.jQuery(\'#mainContent\').simbioAJAX(\''.$_SERVER['PHP_SELF'].'\');</script>';
