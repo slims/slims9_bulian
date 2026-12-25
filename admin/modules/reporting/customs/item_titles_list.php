@@ -258,7 +258,7 @@ if (!$reportView) {
     if (isset($_GET['inputDateStart']) and !empty($_GET['inputDateStart']) && isset($_GET['inputDateEnd']) and !empty($_GET['inputDateEnd'])) {
         $inputDateStart = $dbs->escape_string(trim($_GET['inputDateStart']));
         $inputDateEnd = $dbs->escape_string(trim($_GET['inputDateEnd']));
-        $criteria .= ' AND (i.input_date >= \'' . $inputDateStart . '\' AND i.input_date <= \'' . $inputDateEnd . '\')';
+        $criteria .= ' AND (TO_DAYS(i.input_date) BETWEEN TO_DAYS(\'' . $inputDateStart . '\') AND TO_DAYS(\'' . $inputDateEnd . '\'))';
     }
     if (isset($_GET['recsEachPage'])) {
         $recsEachPage = (int)$_GET['recsEachPage'];
