@@ -89,7 +89,7 @@ if (isset($_POST['finish'])) {
     if ($flush == TRANS_FLUSH_ERROR) {
         // write log
         writeLog('member', $memberID, 'circulation', 'ERROR : '.$dbs->escape_string($_SESSION['realname']).' FAILED finish circulation transaction with member ('.$memberID.')', 'Transaction', 'Failed');
-        toastr(__('ERROR! Loan data can\'t be saved to database'))->error();
+        toastr(__('ERROR! Loan data can\'t be saved to database').'<br />'.nl2br(simbio_security::escape($circulation->error)))->error();
         // set error result
         dump($circulation->error);
     } else {
