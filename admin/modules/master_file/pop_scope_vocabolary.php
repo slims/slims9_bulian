@@ -44,6 +44,10 @@ require SIMBIO.'simbio_DB/simbio_dbop.inc.php';
 $can_read = utility::havePrivilege('master_file', 'r');
 $can_write = utility::havePrivilege('master_file', 'w');
 
+if (!$can_read) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 // saving needs the write privilege
 if (isset($_POST['save']) && !$can_write) {
     die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
@@ -72,22 +76,24 @@ if (isset($_POST['topic_id'])) {
 
 if (isset($_POST['save'])) {
     $data['topic_id'] = (integer)$_POST['topic_id'];
-    $data['scope'] = trim($dbs->real_escape_string(strip_tags($_POST['scope'])));
+    $data['scope'] = trim(strip_tags($_POST['scope']));
 
     # create new sql op object
     $sql_op = new simbio_dbop($dbs);
 
-    if (!empty($_POST['vocabolary_id'])) {
-        // do update
-        $save = $sql_op->update('mst_voc_ctrl', $data, 'vocabolary_id=' . (integer)$_POST['vocabolary_id']);
-    } else {
-        // insert
-        $save = $sql_op->insert('mst_voc_ctrl', $data);
-    }
+    $vocabolary_id = (integer)$_POST['vocabolary_id'];
 
-    if (isset($_POST['delete'])) {
-        # create new sql op object
-        $save = $sql_op->delete('mst_voc_ctrl', 'vocabolary_id=' . (integer)$_POST['vocabolary_id']);
+    if (isset($_POST['delete']) || $data['scope'] === '') {
+        // an empty note is no note
+        $save = $vocabolary_id > 0 ? $sql_op->delete('mst_voc_ctrl', 'vocabolary_id=' . $vocabolary_id) : true;
+    } else if ($vocabolary_id > 0) {
+        // do update
+        $save = $sql_op->update('mst_voc_ctrl', $data, 'vocabolary_id=' . $vocabolary_id);
+    } else {
+        // insert, a scope note has no related topic but the columns have no default value
+        $data['rt_id'] = '';
+        $data['related_topic_id'] = '';
+        $save = $sql_op->insert('mst_voc_ctrl', $data);
     }
 
     if ($save) {
@@ -121,7 +127,7 @@ $page_title = __('Scope Note Vocabulary');
 ?>
 <strong><?php echo $page_title; ?></strong>
 <hr>
-<form name="scopeForm" action="<?php echo $_SERVER['PHP_SELF'];?>" method="post">
+<form name="scopeForm" action="<?php echo $_SERVER['PHP_SELF'];?>?itemID=<?php echo $itemID; ?>" method="post">
   <div class="form-group">
     <label for="exampleInputEmail1"><?php echo __('Scope'); ?></label>
     <textarea class="form-control" name="scope" rows="5"><?php echo simbio_security::escape($scope_text); ?></textarea>
