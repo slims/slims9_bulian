@@ -1508,7 +1508,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
 
     // is there any search
     if (isset($_GET['keywords']) AND $_GET['keywords']) {
-        $keywords = $dbs->escape_string(trim($_GET['keywords']));
+        $keywords = str_replace('"', '\"', trim($_GET['keywords']));
         $keywords = preg_replace($stopwords, ' ', $keywords);
         $searchable_fields = array('title', 'author', 'subject', 'isbn', 'publisher');
         if ($_GET['field'] != '0' AND in_array($_GET['field'], $searchable_fields)) {

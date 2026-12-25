@@ -69,19 +69,22 @@ if (isset($_GET['search'])) {
         // opac limit result
         $engine->setLimit(config('opac_result_num', 10));
 
+        // the engines bind their values, so undo the escaping of apostrophes done by the input sanitizer
+        $clean = fn($value) => strtr(trim(strip_tags(urldecode($value))), ['\\\\' => '\\', "\\'" => "'"]);
+
         // initialize criteria
         $criteria = new Criteria;
         $searched_fields = array_intersect($engine->searchable_fields, array_keys($_GET));
         if (!empty($searched_fields) && !isset($_GET['filter'])) {
             // get criteria from advanced search
             foreach ($searched_fields as $field) {
-                $value = !is_array($_GET[$field]) ? trim(strip_tags(urldecode($_GET[$field]))) : '';
+                $value = !is_array($_GET[$field]) ? $clean($_GET[$field]) : '';
                 if ($value !== '' && $value !== '0') $criteria->and($field, $value);
             }
             $keywords = $criteria->getQueries();
         } else {
             // get criteria from simple search
-            $keywords = trim(strip_tags(urldecode($_GET['keywords'] ?? '')));
+            $keywords = $clean($_GET['keywords'] ?? '');
             if ($keywords !== '') {
                 $criteria->keywords = $keywords;
                 // Simplified search: if enabled, search only in title

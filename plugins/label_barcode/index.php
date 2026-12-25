@@ -344,7 +344,7 @@ if ($sysconf['index']['type'] == 'index' || ($sysconf['index']['type'] == 'sphin
 $datagrid->setSQLorder('item.last_update DESC');
 // is there any search
 if (isset($_GET['keywords']) AND $_GET['keywords']) {
-    $keywords = utility::filterData('keywords', 'get', true, true, true);
+    $keywords = str_replace('"', '\"', utility::filterData('keywords', 'get', false, true, true));
     $searchable_fields = array('title', 'author', 'class', 'callnumber', 'itemcode');
     $search_str = '';
     // if no qualifier in fields

@@ -179,7 +179,7 @@ class DefaultEngine extends Contract
 
             // search value
             $query = $token['q'] ?? null;
-            $query = !in_array($field, ['location','colltype','gmd','attachment','lang']) ? str_replace(['\\','"','\''], '', $query) : $query;
+            $query = !in_array($field, ['location','colltype','gmd','attachment','lang']) ? str_replace(['\\','"'], '', $query) : $query;
             switch ($field) {
                 case 'title':
                     $this->execute[] = "%" . $query . "%";
@@ -343,12 +343,11 @@ class DefaultEngine extends Contract
                     break;
 
                 case 'notes':
-                    $query = isset($query['is_phrase']) ? '"' . $query . '"' : $query;
-                    $this->execute[] = "'" . $query . "' in boolean mode";
+                    $this->execute[] = isset($token['is_phrase']) ? '"' . $query . '"' : $query;
                     if ($bool === '-') {
-                        $sql_criteria .= " not (match (b.notes) against (?))";
+                        $sql_criteria .= " not (match (b.notes) against (? in boolean mode))";
                     } else {
-                        $sql_criteria .= " (match (b.notes) against ('" . $query . "' in boolean mode))";
+                        $sql_criteria .= " (match (b.notes) against (? in boolean mode))";
                     }
                     break;
 

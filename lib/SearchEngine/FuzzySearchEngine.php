@@ -223,8 +223,8 @@ class FuzzySearchEngine extends Contract
             $query = $token['q'] ?? null;
             if (empty($query)) continue;
 
-            // Split query into individual words
-            $words = preg_split('/\s+/', trim($query));
+            // Split query into individual words, the index splits on apostrophes too
+            $words = preg_split("/(?:\s|'|’)+/", trim($query));
             foreach ($words as $word) {
                 $word = strtolower(trim($word));
                 if (strlen($word) >= $this->minWordLength && !in_array($word, $this->stop_words)) {

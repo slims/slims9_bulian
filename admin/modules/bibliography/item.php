@@ -534,7 +534,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
 
     // is there any search
     if (isset($_GET['keywords']) && $_GET['keywords']) {
-        $keywords = utility::filterData('keywords', 'get', true, true, true);
+        $keywords = str_replace('"', '\"', utility::filterData('keywords', 'get', false, true, true));
         $searchable_fields = array('title', 'author', 'subject', 'itemcode');
         $search_str = '';
         // if no qualifier in fields

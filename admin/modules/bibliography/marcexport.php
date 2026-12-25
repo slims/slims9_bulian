@@ -249,7 +249,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'batch') {
   $datagrid->setSQLorder('last_update DESC');
   // is there any search
   if (isset($_GET['keywords']) and $_GET['keywords']) {
-    $keywords = utility::filterData('keywords', 'get', true, true, true);
+    $keywords = str_replace('"', '\"', utility::filterData('keywords', 'get', false, true, true));
     $searchable_fields = array('title', 'author', 'subject');
     $search_str = '';
     // if no qualifier in fields
