@@ -354,6 +354,7 @@ class circulation extends member
         // Update loan history (replaces update_loan_history trigger)
         $this->updateLoanHistory($int_loan_id, array(
             'renewed' => $new_renewed_count,
+            'due_date' => $_due_date,
             'is_return' => 0,
             'last_update' => date("Y-m-d H:i:s")
         ));
@@ -570,6 +571,7 @@ class circulation extends member
             'is_lent' => 'is_lent',
             'is_return' => 'is_return',
             'renewed' => 'renewed',
+            'due_date' => 'due_date',
             'return_date' => 'return_date',
             'last_update' => 'last_update'
         );

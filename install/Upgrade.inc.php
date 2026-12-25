@@ -1216,6 +1216,14 @@ ADD INDEX (  `input_date` ,  `last_update` ,  `uid` ) ;";
     // Item codes with a quote were saved with a backslash, see https://github.com/slims/slims9_bulian/issues/437
     $this->slims->repairItemCodes('loan');
     $this->slims->repairItemCodes('loan_history');
+
+    // The history kept the old due date of extended loans, see https://github.com/slims/slims9_bulian/issues/440
+    try {
+      $this->slims->getDb()->query("UPDATE loan_history AS h INNER JOIN loan AS l ON h.loan_id=l.loan_id AND h.loan_date=l.loan_date
+        SET h.due_date=l.due_date WHERE l.renewed > 0 AND h.due_date <> l.due_date");
+    } catch (\Throwable $exception) {
+      error_log('Can not repair due dates of loan_history: ' . $exception->getMessage());
+    }
   }
 
   private function getSubMenuFromAllModules()
