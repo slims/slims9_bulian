@@ -787,7 +787,7 @@ $(document).ready(function() {
 <?php
 } else {
     /* MEMBERSHIP LIST */
-    function showMemberImage($obj_db, $array_data) {
+    function showMemberImage($obj_db, $array_data, $index) {
         global $sysconf;
         $imageDisk = Storage::images();
         $image = 'images/persons/photo.png';
@@ -806,7 +806,7 @@ $(document).ready(function() {
                     <a href="'.$imageUrl.'" class="openPopUp notAJAX" title="'.simbio_security::escape($_d[1]).'" width="300" height="400" >
                     <img class="mr-3 rounded" src="'.$imageUrl.'" alt="cover image" width="60" height: auto;></a>
                     <div class="media-body">
-                      <div class="title">'.simbio_security::escape($array_data[2]).'</div>
+                      <div class="title">'.simbio_security::escape($array_data[$index]).'</div>
                       <div class="sub">'.$phone.'</div>
                       <div class="sub">'.$addr.'</div>
                     </div>
