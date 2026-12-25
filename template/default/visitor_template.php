@@ -9,7 +9,7 @@ $main_template_path = __DIR__ . '/login_template.inc.php';
 
 // set default language
 if (isset($_GET['select_lang'])) {
-    $select_lang = trim(strip_tags($_GET['select_lang']));
+    $select_lang = $sysconf['default_lang']; // taken from the URL and checked in sysconfig.inc.php
     // delete previous language cookie
     if (isset($_COOKIE['select_lang'])) {
         #@setcookie('select_lang', $select_lang, time()-14400, SWB);
