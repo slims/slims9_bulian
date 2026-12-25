@@ -211,7 +211,7 @@ if (isset($_POST['doImport'])) {
                 if ($field) {
                     // pre-process some fields
                     $field[3] = utility::getID($dbs, 'mst_member_type', 'member_type_id', 'member_type_name', $field[3], $mtype_id_cache);
-                    $field[17] = ( isset($field[18]) && !empty($field[17]) ) ? $field[17] : null;
+                    $field[17] = !empty($field[17]) ? $field[17] : null;
                     
                     // if last field is password field, hash it
                     $withPassword = isset($_SESSION['csv']['password']) && $_SESSION['csv']['password'] == 1;
