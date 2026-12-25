@@ -97,7 +97,7 @@ if (isset($_POST['doExport'])) {
                     foreach ($member_data as $key => $fld_data) {
                         $headers[$key] = $key;
                         // an encloser inside the data is doubled, as in the bibliography export
-                        $fld_data = str_replace($encloser, $encloser.$encloser, $fld_data??'');
+                        $fld_data = str_replace($encloser, $encloser.$encloser, \SLiMS\Csv\Formula::escape($fld_data));
                         // data
                         $buffer .=  $encloser.$fld_data.$encloser;
                         // field separator

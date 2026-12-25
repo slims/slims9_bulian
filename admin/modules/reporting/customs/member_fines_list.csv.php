@@ -47,7 +47,7 @@ $finesStatement = \SLiMS\DB::getInstance()
                                     FROM fines AS f WHERE f.member_id= ? ' . $date_criteria);
 
 // a double quote inside a value is doubled
-$quote = fn($value) => '"' . str_replace('"', '""', (string)$value) . '"';
+$quote = fn($value) => '"' . str_replace('"', '""', \SLiMS\Csv\Formula::escape($value)) . '"';
 
 $columns = '';
 foreach ($_SESSION['csvData']??[] as $memberId => $value) {

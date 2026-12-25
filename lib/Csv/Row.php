@@ -94,7 +94,7 @@ class Row implements IteratorAggregate,Countable
         $separator = $this->standart['separator'];
         
         if (is_callable($this->customFormatter)) $content = $this->customFormatter($content);
-        return $encloser . str_replace($encloser, $encloser.$encloser, $content) . $encloser . $separator;
+        return $encloser . str_replace($encloser, $encloser.$encloser, Formula::escape($content)) . $encloser . $separator;
     }
 
     /**

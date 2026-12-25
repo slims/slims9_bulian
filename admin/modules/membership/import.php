@@ -209,6 +209,7 @@ if (isset($_POST['doImport'])) {
                 // get an array of field
                 $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
                 if ($field) {
+                    $field = array_map(['SLiMS\Csv\Formula', 'unescape'], $field);
                     // pre-process some fields
                     $field[3] = utility::getID($dbs, 'mst_member_type', 'member_type_id', 'member_type_name', $field[3], $mtype_id_cache);
                     $field[17] = !empty($field[17]) ? $field[17] : null;

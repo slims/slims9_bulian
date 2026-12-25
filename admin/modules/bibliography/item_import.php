@@ -205,6 +205,7 @@ if (isset($_POST['doImport'])) {
                     // get an array of field
                     $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
                     if ($field) {
+                        $field = array_map(['SLiMS\Csv\Formula', 'unescape'], $field);
                         // preprocess fields
                         $item_code = $field[0];
                         $title = $field[18];

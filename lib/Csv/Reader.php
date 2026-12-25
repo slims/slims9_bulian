@@ -68,6 +68,7 @@ class Reader
             if (in_array(trim($csv[0]), ['item_code','title','member_id'])) continue;
 
             $row++;
+            $csv = array_map([Formula::class, 'unescape'], $csv);
             
             if (is_callable($formatter)) {
                 foreach ($csv as $index => $data) {

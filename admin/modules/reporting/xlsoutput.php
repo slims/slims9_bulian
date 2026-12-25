@@ -43,7 +43,7 @@ if (!$can_read) {
 // A value with a quote or a tab is enclosed, or else the spreadsheet program reads it as other columns or rows
 function xlsCell($value)
 {
-	$value = (string)$value;
+	$value = \SLiMS\Csv\Formula::escape($value);
 	return strpbrk($value, "\"\t") === false ? $value : '"'.str_replace('"', '""', $value).'"';
 }
 
