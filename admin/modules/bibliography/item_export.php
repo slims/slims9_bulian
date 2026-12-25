@@ -125,9 +125,10 @@ if (isset($_POST['doExport'])) {
                     $buffer = null;
                     foreach ($item_d as $key => $fld_d) {
                         $headers[$key] = $key;
-                        $fld_d = $dbs->escape_string($fld_d??'');
+                        // an encloser inside the data is doubled, as in the bibliography export
+                        $fld_d = str_replace($encloser, $encloser.$encloser, $fld_d??'');
                         // data
-                        $buffer .=  stripslashes($encloser.$fld_d.$encloser);
+                        $buffer .=  $encloser.$fld_d.$encloser;
                         // field separator
                         $buffer .= $sep;
                     }

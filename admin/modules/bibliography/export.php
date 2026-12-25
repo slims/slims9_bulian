@@ -123,7 +123,7 @@ if (isset($_POST['doExport'])) {
           $header = new Row([], array_merge($csv_params, ['key_based' => true]));
 
           while ($biblio_d = $all_data_q->fetch_assoc()) {
-              array_walk($biblio_d, function(&$item, $key) { $item = trim( str_replace(array("\n", "\r"), '\\n', $item) ); });
+              $biblio_d = array_map(fn($item) => trim((string)$item), $biblio_d);
               $itemData = '';
               $id = $biblio_d['biblio_id'];
 

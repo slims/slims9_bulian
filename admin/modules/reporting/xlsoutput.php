@@ -40,6 +40,13 @@ if (!$can_read) {
 // Make some functions for writing out an excel file. These functions do some hex writing and to be honest I got
 // them from some where else but hey it works so I am not going to question it just reuse
 
+// A value with a quote or a tab is enclosed, or else the spreadsheet program reads it as other columns or rows
+function xlsCell($value)
+{
+	$value = (string)$value;
+	return strpbrk($value, "\"\t") === false ? $value : '"'.str_replace('"', '""', $value).'"';
+}
+
 if (isset($_SESSION["xlsquery"])) {
 	$q = $_SESSION["xlsquery"];
 	$dbtable = $_SESSION["tblout"];
@@ -77,7 +84,7 @@ if (isset($_SESSION["xlsquery"])) {
             if(!isset($row[$j]))
                 $schema_insert .= "NULL".$sep;
             elseif ($row[$j] != "")
-                $schema_insert .= "$row[$j]".$sep;
+                $schema_insert .= xlsCell($row[$j]).$sep;
             else
                 $schema_insert .= "".$sep;
         }
@@ -106,7 +113,7 @@ if (isset($_SESSION["xlsquery"])) {
 			if(!isset($cols[$j])) 
 				$schema_insert .= "NULL".$sep;
 			elseif ($cols[$j] != "")
-				$schema_insert .= "$cols[$j]".$sep;
+				$schema_insert .= xlsCell($cols[$j]).$sep;
 			else
 				$schema_insert .= "".$sep;
 		}	

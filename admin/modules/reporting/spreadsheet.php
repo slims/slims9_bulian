@@ -70,6 +70,12 @@ $spreadsheet->getActiveSheet()
       'A1'         // Top left coordinate of the worksheet range where
                    //    we want to set these values (default is A1)
   );
+// report data is text, a value that starts with "=" must not become a formula
+$worksheet = $spreadsheet->getActiveSheet();
+foreach ($worksheet->getCoordinates() as $coordinate) {
+  $cell = $worksheet->getCell($coordinate);
+  if ($cell->getDataType() === 'f') $cell->setValueExplicit($cell->getValue(), 's');
+}
 $writer = new Xlsx($spreadsheet);
 $tblout = $_SESSION['tblout'] ?? 'spreadsheet';
 header("Content-Type: application/xlsx");
