@@ -1511,8 +1511,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         $keywords = str_replace('"', '\"', trim($_GET['keywords']));
         $keywords = preg_replace($stopwords, ' ', $keywords);
         $searchable_fields = array('title', 'author', 'subject', 'isbn', 'publisher');
-        if ($_GET['field'] != '0' AND in_array($_GET['field'], $searchable_fields)) {
-            $field = $_GET['field'];
+        $field = $_GET['field'] ?? '0';
+        if (in_array($field, $searchable_fields, true)) {
             $search_str = $field . '=' . $keywords;
         } else {
             $search_str = '';
