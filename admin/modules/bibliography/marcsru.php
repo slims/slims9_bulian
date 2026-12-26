@@ -7,7 +7,6 @@
 # @Last modified time: 2017-09-22T11:01:48+07:00
 
 /* Perpustakaan Nasional SRU Web Services section */
-use SLiMS\Extension;
 use SLiMS\Filesystems\RemoteFile;
 
 // key to authenticate
@@ -56,11 +55,6 @@ if ($_SESSION['uid'] != 1) {
     if (!utility::haveAccess('bibliography.marc-sru')) {
         die('<div class="errorBox">' . __('You are not authorized to view this section') . '</div>');
     }
-}
-
-$marcExtRequirement = [];
-if (!Extension::forFeature('MARC')->isFulfilled($marcExtRequirement)) {
-  die('<div class="errorBox">' . (sprintf(__('Feature MARC needs some PHP extension such as %s'), implode(',', $marcExtRequirement))) . '</div>');
 }
 
 if (!\Marc\XMLParser::isSupport()) {
