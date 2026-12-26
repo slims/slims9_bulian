@@ -18,7 +18,18 @@ class Currency
     public function __construct($input = 0)
     {
         $this->input = $input;
-        if ($this->isSupport()) $this->formatter = new \NumberFormatter(config('custom_currency_locale.region', config('default_lang')), \NumberFormatter::CURRENCY);
+        if (!$this->isSupport()) return;
+
+        // a region saved without validation by older versions may not be a valid locale
+        foreach ([config('custom_currency_locale.region'), config('default_lang'), 'en_US'] as $locale) {
+            if (!is_string($locale) || $locale === '') continue;
+            try {
+                $this->formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
+                return;
+            } catch (\ValueError|\IntlException $e) {
+                continue;
+            }
+        }
     }
 
     /**
@@ -39,7 +50,7 @@ class Currency
      */
     public function get()
     {
-        if (!$this->isSupport()) return $this->input;
+        if (!$this->isSupport() || $this->formatter === null) return $this->input;
         
         // override default value
         $custom = config('custom_currency_locale');
@@ -47,12 +58,22 @@ class Currency
         // enable or not
         if (isset($custom['enable']) && !(bool)$custom['enable']) return $this->input;
 
-        if (!is_null($custom))
-        {
-            foreach ($custom['detail']??[] as $property => $data) {
-                foreach ($data as $const => $value) {
-                    call_user_func_array([$this->formatter, 'set' . ucfirst($property)], [constant('\NumberFormatter::'. $const), $value]);
+        // apply the saved overrides; values that older versions saved without
+        // validation (blank, text, unknown names) are skipped
+        $setters = ['attribute' => 'setAttribute', 'textAttribute' => 'setTextAttribute'];
+        $detail = is_array($custom) && is_array($custom['detail'] ?? null) ? $custom['detail'] : [];
+        foreach ($detail as $property => $data) {
+            if (!isset($setters[$property]) || !is_array($data)) continue;
+            foreach ($data as $const => $value) {
+                $name = 'NumberFormatter::' . $const;
+                if (!is_string($const) || !defined($name)) continue;
+                if ($property === 'attribute') {
+                    if (!is_numeric($value)) continue;
+                    $value = (int)$value;
+                } else if (!is_string($value)) {
+                    continue;
                 }
+                $this->formatter->{$setters[$property]}(constant($name), $value);
             }
         }
 

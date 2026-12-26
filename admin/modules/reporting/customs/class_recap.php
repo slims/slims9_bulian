@@ -111,7 +111,7 @@ if (!$reportView) {
                 $gmd_q = $dbs->query("SELECT DISTINCT gmd_id, gmd_name FROM mst_gmd");
                 while ($gmd_d = $gmd_q->fetch_row()) {
                     $row_class = ($row_class == 'alterCellPrinted') ? 'alterCellPrinted2' : 'alterCellPrinted';
-                    $output .= '<tr><td class="' . $row_class . '">' . $gmd_d[1] . '</td>';
+                    $output .= '<tr><td class="' . $row_class . '">' . simbio_security::escape($gmd_d[1]) . '</td>';
                     // count by title
                     $bytitle_q = $dbs->query("SELECT COUNT(biblio_id) FROM biblio WHERE gmd_id=" . $gmd_d[0]);
                     $bytitle_d = $bytitle_q->fetch_row();
@@ -134,7 +134,7 @@ if (!$reportView) {
                 $lang_q = $dbs->query("SELECT DISTINCT language_id, language_name FROM mst_language");
                 while ($lang_d = $lang_q->fetch_row()) {
                     $row_class = ($row_class == 'alterCellPrinted') ? 'alterCellPrinted2' : 'alterCellPrinted';
-                    $output .= '<tr><td class="' . $row_class . '"><strong style="font-size: 1.5em;">' . $lang_d[1] . '</strong></td>';
+                    $output .= '<tr><td class="' . $row_class . '"><strong style="font-size: 1.5em;">' . simbio_security::escape($lang_d[1]) . '</strong></td>';
                     // count by title
                     $bytitle_q = $dbs->query("SELECT COUNT(biblio_id) FROM biblio WHERE language_id='" . $lang_d[0] . "'");
                     $bytitle_d = $bytitle_q->fetch_row();
@@ -158,7 +158,7 @@ if (!$reportView) {
                 /* COLLECTION TYPE */
                 $ctype_q = $dbs->query("SELECT DISTINCT coll_type_id, coll_type_name FROM mst_coll_type");
                 while ($ctype_d = $ctype_q->fetch_row()) {
-                    $output .= '<tr><td>' . $ctype_d[1] . '</td>';
+                    $output .= '<tr><td>' . simbio_security::escape($ctype_d[1]) . '</td>';
                     // count by title
                     $bytitle_q = $dbs->query("SELECT DISTINCT biblio_id FROM item AS i
                     WHERE i.coll_type_id=" . $ctype_d[0] . "");
@@ -252,16 +252,16 @@ if (!$reportView) {
         $_non_decimal_q = $dbs->query("SELECT DISTINCT classification FROM biblio WHERE classification REGEXP '^[^0-9]'");
         if ($_non_decimal_q->num_rows > 0) {
             while ($_non_decimal = $_non_decimal_q->fetch_row()) {
-                $output .= '<tr><td>' . $_non_decimal[0] . ' classes</td>';
+                $output .= '<tr><td>' . simbio_security::escape($_non_decimal[0]) . ' classes</td>';
                 // count by title
-                $bytitle_q = $dbs->query("SELECT COUNT(biblio_id) FROM biblio WHERE classification LIKE '" . $_non_decimal[0] . "'");
+                $bytitle_q = $dbs->query("SELECT COUNT(biblio_id) FROM biblio WHERE classification LIKE '" . $dbs->escape_string($_non_decimal[0]) . "'");
                 $bytitle_d = $bytitle_q->fetch_row();
                 $output .= '<td>' . $bytitle_d[0] . '</td>';
 
                 // count by item
                 $byitem_q = $dbs->query("SELECT COUNT(item_id) FROM item AS i INNER JOIN biblio AS b
                     ON i.biblio_id=b.biblio_id
-                    WHERE classification LIKE '" . $_non_decimal[0] . "'");
+                    WHERE classification LIKE '" . $dbs->escape_string($_non_decimal[0]) . "'");
                 $byitem_d = $byitem_q->fetch_row();
                 $output .= '<td>' . $byitem_d[0] . '</td>';
 

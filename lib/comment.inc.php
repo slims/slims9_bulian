@@ -67,6 +67,8 @@ function showComment($_detail_id)
 			$purifier = null;
 			if (class_exists('HTMLPurifier')) {
 				$config = \HTMLPurifier_Config::createDefault();
+				// basic formatting only, without attributes: a class or style could cover the page
+				$config->set('HTML.Allowed', 'p,br,em,i,strong,b,u,s,ol,ul,li');
 				$purifier = new \HTMLPurifier($config);
 			}
 

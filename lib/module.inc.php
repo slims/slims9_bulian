@@ -209,6 +209,12 @@ class module extends simbio
                         continue;
                     }
                 } else {
+                    // groups saved before 9.7 store md5(url) instead of the menu key,
+                    // and the upgrader can only convert them for installs at the web root
+                    if (!is_numeric($id) && !utility::haveAccess($access_id)
+                        && in_array(md5($item[1]), $_SESSION['priv'][$str_module]['menus'] ?? [], true)) {
+                        $_SESSION['priv'][$str_module]['menus'][] = $access_id;
+                    }
                     if (utility::haveAccess($access_id)) {
                         $access_passed = true;
                     }

@@ -43,6 +43,9 @@ if (!$can_read) {
 }
 
 if (isset($_POST['itemID']) AND !empty($_POST['itemID']) AND isset($_POST['itemAction'])) {
+    if (!$can_write) {
+        die();
+    }
     foreach ($_POST['itemID'] as $id) {
         \SLiMS\DB::getInstance()->prepare('DELETE FROM comment WHERE comment_id = ?')->execute([$id]);
     }
@@ -84,7 +87,8 @@ $table = 'comment AS c
 
 $datagrid->setSQLColumn('c.comment_id', 'b.title', 'c.comment AS `' . __('Comment') . '`', 'm.member_name AS `' . __('Comment By') . '`', 'c.input_date AS `' . __('Comment At') . '`');
 $datagrid->setSQLorder('c.input_date DESC');
-$datagrid->invisible_fields = [0];
+// an editable list drops the ID column itself and counts from the title column
+$datagrid->invisible_fields = $can_write ? [0] : [0, 1];
 
 // is there any search
 if (isset($_GET['keywords']) AND $_GET['keywords']) {
@@ -95,7 +99,15 @@ if (isset($_GET['keywords']) AND $_GET['keywords']) {
 
 function addTitle($dbs, $data)
 {
-    return '<strong>' . __('Title') . '</strong> : <br>' . $data[1] . ' <hr/></br> <div style="line-height: 1.1;">'.$data[2].'</div>';
+    // members may use basic formatting tags in a comment: filter it like the OPAC does
+    static $purifier = null;
+    if ($purifier === null) {
+        $config = \HTMLPurifier_Config::createDefault();
+        $config->set('Cache.DefinitionImpl', null);
+        $config->set('HTML.Allowed', 'p,br,em,i,strong,b,u,s,ol,ul,li');
+        $purifier = new \HTMLPurifier($config);
+    }
+    return '<strong>' . __('Title') . '</strong> : <br>' . simbio_security::escape($data[1]) . ' <hr/></br> <div style="line-height: 1.1;">'.$purifier->purify($data[2]).'</div>';
 }
 
 $datagrid->modifyColumnContent(2, 'callback{addTitle}');
@@ -110,7 +122,7 @@ $datagrid->chbox_property = array('itemID', __('Delete'));
 $datagrid->chbox_form_URL = $_SERVER['PHP_SELF'];
 $datagrid->column_width = array(0 => '5%', 1 => '75%');
 // put the result into variables
-$datagrid_result = $datagrid->createDataGrid($dbs, $table, 20, $can_read);
+$datagrid_result = $datagrid->createDataGrid($dbs, $table, 20, $can_write);
 
 if (isset($_GET['keywords']) AND $_GET['keywords']) {
     $msg = str_replace('{result->num_rows}', $datagrid->num_rows, __('Found <strong>{result->num_rows}</strong> from your keywords'));

@@ -39,6 +39,11 @@ require SIMBIO.'simbio_GUI/form_maker/simbio_form_element.inc.php';
 require SIMBIO.'simbio_DB/datagrid/simbio_dbgrid.inc.php';
 require MDLBS.'reporting/report_dbgrid.inc.php';
 
+// privileges checking
+if (!utility::havePrivilege('stock_take', 'r')) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to access this area!').'</div>');
+}
+
 $page_title = 'Stock Take Lost Items';
 
 $reportView = false;
@@ -152,7 +157,7 @@ if (!$reportView) {
         if (count($words) > 1) {
             $concat_sql = ' AND (';
             foreach ($words as $word) {
-                $concat_sql .= " (b.title LIKE '%$word%' OR b.isbn_issn LIKE '%$word%') AND";
+                $concat_sql .= " title LIKE '%$word%' AND";
             }
             // remove the last AND
             $concat_sql = substr_replace($concat_sql, '', -3);
@@ -180,7 +185,7 @@ if (!$reportView) {
     }
     if (isset($_GET['location']) AND !empty($_GET['location'])) {
         $location = $dbs->escape_string(trim($_GET['location']));
-        $criteria .= ' AND location_name=\''.$location.'\'';
+        $criteria .= ' AND location=\''.$location.'\'';
     }
     $reportgrid->setSQLCriteria($criteria);
 

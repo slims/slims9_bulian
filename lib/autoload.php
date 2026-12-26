@@ -73,7 +73,7 @@ foreach ($namespaces as $namespace => $classpaths) {
         } elseif (isset($class_alias[$classname]) && class_exists($class_alias[$classname])) {
             class_alias($class_alias[$classname], $classname);
         }
-    });
+    }, true, $namespace === "Ifsnop\\Mysqldump\\"); // the bundled copy is adapted to SLiMS, so it goes before the one in vendor/
 }
 
 /*

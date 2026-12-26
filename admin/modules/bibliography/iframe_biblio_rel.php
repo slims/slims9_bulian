@@ -106,9 +106,9 @@ if ($biblioID) {
 
     // remove link
     $remove_link = '<a href="#" class="notAJAX btn button btn-danger btn-delete" onclick="confirmProcess('.$biblioID.', '.$biblio_relation_d['rel_biblio_id'].')">' . __('Delete') . '</a>';
-    $title = $biblio_relation_d['title'];
-    $publish_year = $biblio_relation_d['publish_year'];
-    $edition = $biblio_relation_d['edition'];
+    $title = simbio_security::escape($biblio_relation_d['title']);
+    $publish_year = simbio_security::escape($biblio_relation_d['publish_year']);
+    $edition = simbio_security::escape($biblio_relation_d['edition']);
 
     $table->appendTableRow(array($remove_link, $title, $publish_year, $edition));
     $table->setCellAttr($row, 0, 'valign="top" class="'.$row_class.'" style="font-weight: bold; width: 10%;"');
@@ -136,9 +136,9 @@ if ($biblioID) {
           $title_q = $dbs->query("SELECT title, publish_year, edition FROM biblio
               WHERE biblio_id=".(int)$biblio_session[0]);
           $title_d = $title_q->fetch_row();
-          $title = $title_d[0];
-          $publish_year = $title_d[1];
-          $edition = $title_d[2];
+          $title = simbio_security::escape($title_d[0]);
+          $publish_year = simbio_security::escape($title_d[1]);
+          $edition = simbio_security::escape($title_d[2]);
       }
 
       $table->appendTableRow(array($remove_link, $title, $publish_year, $edition));

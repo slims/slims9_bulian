@@ -53,7 +53,7 @@ if (!$can_read) {
 /* RECORD OPERATION */
 if (isset($_POST['saveData']) AND $can_read AND $can_write) {
     // check form validity
-    $holDesc = trim($dbs->escape_string(strip_tags($_POST['holDesc'])));
+    $holDesc = trim(strip_tags($_POST['holDesc']));
     if (empty($holDesc)) {
         utility::jsToastr(__('Holiday Settings'),__('Holiday description can\'t be empty!'),'warning');
         exit();
@@ -223,7 +223,7 @@ if (isset($_GET['mode'])) {
 
         // edit mode messagge
         if ($form->edit_mode) {
-            echo '<div class="infoBox">'.__('You are going to edit holiday data').' : <b>'.$rec_d['description'].'</b></div>'; //mfc
+            echo '<div class="infoBox">'.__('You are going to edit holiday data').' : <b>'.simbio_security::escape($rec_d['description']).'</b></div>'; //mfc
         }
         // print out the form object
         echo $form->printOut();
@@ -254,10 +254,11 @@ if (isset($_GET['mode'])) {
             $datagrid->setSQLCriteria('holiday_date IS NOT NULL');
         }
 
-        $datagrid->modifyColumnContent(1, 'callback{replaceDayname}');
+        // without write access the list has no ID column
+        $datagrid->modifyColumnContent(($can_read AND $can_write) ? 1 : 0, 'callback{replaceDayname}');
 
-        function replaceDayname($obj_db, $array_data){
-            switch ($array_data[1]) {
+        function replaceDayname($obj_db, $array_data, $index){
+            switch ($array_data[$index]) {
                 case 'Sun':
                     $dayname = __('Sunday');
                     break;
@@ -280,7 +281,7 @@ if (isset($_GET['mode'])) {
                     $dayname = __('Saturday');
                     break;
                 default:
-                    $dayname = $array_data[1];
+                    $dayname = simbio_security::escape($array_data[$index]);
                 }
             return $dayname;
         }
@@ -295,14 +296,14 @@ if (isset($_GET['mode'])) {
         $datagrid_result = $datagrid->createDataGrid($dbs, $table_spec, 20, ($can_read AND $can_write));
         if (isset($_GET['keywords']) AND $_GET['keywords']) {
             $msg = str_replace('{result->num_rows}', $datagrid->num_rows, __('Found <strong>{result->num_rows}</strong> from your keywords')); //mfc
-            echo '<div class="infoBox">'.$msg.' : "'.$_GET['keywords'].'"</div>';
+            echo '<div class="infoBox">'.$msg.' : "'.simbio_security::escape($_GET['keywords']).'"</div>';
         }
 
         echo $datagrid_result;
     }
 } else {
     // holiday setting saving proccess
-    if (isset($_POST['dayname'])) {
+    if (isset($_POST['dayname']) AND $can_write) {
         // make sure that not all day selected
         if (count($_POST['dayname']) > 6) {
             echo '<div class="errorBox">'.__('Maximum 6 day can be set as holiday!').'</div>';
@@ -323,7 +324,7 @@ if (isset($_GET['mode'])) {
             }
         }
     // remove all the holiday from holiday setting and emptying session    
-} else if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+} else if ($_SERVER['REQUEST_METHOD'] == 'POST' AND $can_write) {
     $_SESSION['holiday_dayname'] = array();
     $dbs->query('DELETE FROM holiday WHERE holiday_date IS NULL'); 
 }

@@ -114,8 +114,8 @@ if ($biblioID) {
     $edit_link = '<div class="btn btn-group"><a href="'.MWB.'bibliography/pop_author_edit.php?authorID=' .$biblio_author_d['author_id']. '&biblio_id='.$biblioID.'" class="s-btn btn btn-default notAJAX openPopUp" title="'.__('Author').'">' . __('Edit') . '</a>';
     // remove link
     $remove_link = '<a href="#" class="s-btn btn btn-danger notAJAX" onclick="confirmProcess('.$biblioID.', '.$biblio_author_d['author_id'].')">' . __('Delete') . '</a></div>';
-    $author = $biblio_author_d['author_name'];
-    $author_year = $biblio_author_d['author_year'];
+    $author = simbio_security::escape($biblio_author_d['author_name']);
+    $author_year = simbio_security::escape($biblio_author_d['author_year']);
     $authority_type = $sysconf['authority_type'][$biblio_author_d['authority_type']];
 
     $authority_level_link =  '<a href="'.MWB.'bibliography/pop_author_edit.php?authorID=' .$biblio_author_d['author_id']. '&biblio_id='.$biblioID.'&authority_level=true" class="notAJAX openPopUp" title="'.__('Authority Level').'">' .$sysconf['authority_level'][$biblio_author_d['level']]. '</a>';
@@ -147,8 +147,8 @@ if ($biblioID) {
           $author_q = $dbs->query("SELECT author_name, author_year, authority_type FROM mst_author
               WHERE author_id=".(int)$biblio_session[0]);
           $author_d = $author_q->fetch_row();
-          $author = $author_d[0];
-          $author_year = $author_d[1];
+          $author = simbio_security::escape($author_d[0]);
+          $author_year = simbio_security::escape($author_d[1]);
           $authority_type = $author_d[2];
       }
 

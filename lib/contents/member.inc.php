@@ -267,20 +267,20 @@ if ($is_member_login) :
             $_detail .= '</tr>' . "\n";
         }
         $_detail .= '<tr>' . "\n";
-        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member Name') . '</strong></td><td class="value alterCell2" width="30%">' . $_SESSION['m_name'] . '</td>';
-        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member ID') . '</strong></td><td class="value alterCell2" width="30%">' . $_SESSION['mid'] . '</td>';
+        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member Name') . '</strong></td><td class="value alterCell2" width="30%">' . simbio_security::escape($_SESSION['m_name']) . '</td>';
+        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member ID') . '</strong></td><td class="value alterCell2" width="30%">' . simbio_security::escape($_SESSION['mid']) . '</td>';
         $_detail .= '</tr>' . "\n";
         $_detail .= '<tr>' . "\n";
-        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member Email') . '</strong></td><td class="value alterCell2" width="30%">' . $_SESSION['m_email'] . '</td>';
-        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member Type') . '</strong></td><td class="value alterCell2" width="30%">' . $_SESSION['m_member_type'] . '</td>';
+        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member Email') . '</strong></td><td class="value alterCell2" width="30%">' . simbio_security::escape($_SESSION['m_email']) . '</td>';
+        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Member Type') . '</strong></td><td class="value alterCell2" width="30%">' . simbio_security::escape($_SESSION['m_member_type']) . '</td>';
         $_detail .= '</tr>' . "\n";
         $_detail .= '<tr>' . "\n";
-        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Register Date') . '</strong></td><td class="value alterCell2" width="30%">' . $_SESSION['m_register_date'] . '</td>';
-        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Expiry Date') . '</strong></td><td class="value alterCell2" width="30%">' . $_SESSION['m_expire_date'] . '</td>';
+        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Register Date') . '</strong></td><td class="value alterCell2" width="30%">' . simbio_security::escape($_SESSION['m_register_date']) . '</td>';
+        $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Expiry Date') . '</strong></td><td class="value alterCell2" width="30%">' . simbio_security::escape($_SESSION['m_expire_date']) . '</td>';
         $_detail .= '</tr>' . "\n";
         $_detail .= '<tr>' . "\n";
         $_detail .= '<td class="key alterCell" width="15%"><strong>' . __('Institution') . '</strong></td>'
-            . '<td class="value alterCell2" colspan="3">' . $_SESSION['m_institution'] . '</td>';
+            . '<td class="value alterCell2" colspan="3">' . simbio_security::escape($_SESSION['m_institution']) . '</td>';
         $_detail .= '</tr>' . "\n";
         $_detail .= '</table>' . "\n";
 
@@ -461,11 +461,11 @@ if ($is_member_login) :
         if ($author->num_rows > 0)
         {
             while ($result = $author->fetch_row()) {
-                $list[] = $result[0];
+                $list[] = simbio_security::escape($result[0]);
             }
         }
 
-        return '<strong><a title="'.__('Click to view detail').'" href="'.Url::getSlimsBaseUri('?p=show_detail&id=' . $data[2]).'">'.$data[0].'</a></strong>
+        return '<strong><a title="'.__('Click to view detail').'" href="'.Url::getSlimsBaseUri('?p=show_detail&id=' . $data[2]).'">'.simbio_security::escape($data[0]).'</a></strong>
                 <br>
                 <div class="d-flex flex-row"><span class="text-muted text-sm">'.implode('</span>,<span class="text-muted text-sm">', $list).'</span></div>';
     }
@@ -554,7 +554,7 @@ if ($is_member_login) :
         if (!function_exists('titleLink')) {
             function titleLink($db, $data)
             {
-                return '<a target="_blank" href="index.php?p=show_detail&id=' . $data[0] . '">' . $data[1] . '</a>';
+                return '<a target="_blank" href="index.php?p=show_detail&id=' . $data[0] . '">' . simbio_security::escape($data[1]) . '</a>';
             }
         }
         $_loan_list->modifyColumnContent(0, '<input type="checkbox" name="basket[]" class="basketItem" value="{column_value}" />');
@@ -832,10 +832,10 @@ if ($is_member_login) :
                     ?>
                     <i class="far fa-calendar-times mr-2 text-red"></i>Member expired
                 <?php else: ?>
-                    <i class="far fa-user mr-2 text-green"></i><?php echo $_SESSION['m_member_type']; ?>
+                    <i class="far fa-user mr-2 text-green"></i><?php echo simbio_security::escape($_SESSION['m_member_type']); ?>
                 <?php endif; ?>
             </div>
-            <h1 class="mb-2">Hi, <?php echo $_SESSION['m_name']; ?> <a href="index.php?p=member&sec=membercard" title="View Library Card" class="btn btn-primary" target="_blank"><i class="fas fa-address-card"></i></a></h1>
+            <h1 class="mb-2">Hi, <?php echo simbio_security::escape($_SESSION['m_name']); ?> <a href="index.php?p=member&sec=membercard" title="View Library Card" class="btn btn-primary" target="_blank"><i class="fas fa-address-card"></i></a></h1>
             <p id="info" class="w-75 mb-4">
                 <?php echo $info; ?>
             </p>
@@ -1002,7 +1002,7 @@ if ($is_member_login) :
                                 }
 
                             <?php else: ?>
-                                toastr.success('<?= __('Reservation e-mail sent') ?>');
+                                toastr.success(<?= simbio_security::jsString(__('Reservation e-mail sent')) ?>);
                                 setTimeout(() => {
                                     window.location.href = aHREF; 
                                 }, 5000);
@@ -1031,7 +1031,7 @@ if ($is_member_login) :
                         }
                     }).fail(function(state){
                         console.log(state)
-                        toastr.error('<?= __('Unexcpected error. Please tell it to the librarian') ?>')
+                        toastr.error(<?= simbio_security::jsString(__('Unexcpected error. Please tell it to the librarian')) ?>)
                     })
                 })
             }

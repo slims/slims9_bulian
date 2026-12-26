@@ -58,6 +58,9 @@ if ($sysconf['https_enable']) {
     simbio_security::doCheckHttps($sysconf['https_port']);
 }
 
+// password reset links are only sent for the addresses used by the super administrator
+if ((int)$_SESSION['uid'] === 1) \SLiMS\Url::rememberDomain();
+
 /**
  * Just info for who want to
  * upgrade SLiMS if didn't have access

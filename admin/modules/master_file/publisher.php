@@ -215,7 +215,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit publisher data').' : <b>'.$rec_d['publisher_name'].'</b> <br />'.__('Last Update').' '.$rec_d['last_update'] //mfc
+        echo '<div class="infoBox">'.__('You are going to edit publisher data').' : <b>'.simbio_security::escape($rec_d['publisher_name']).'</b> <br />'.__('Last Update').' '.$rec_d['last_update'] //mfc
             .'</div>'."\n";
     }
     // print out the form object

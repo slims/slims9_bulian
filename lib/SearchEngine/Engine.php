@@ -52,6 +52,19 @@ class Engine
 
     static function active($default = FuzzySearchEngine::class): string
     {
-        return config('search_engine', $default);
+        $engine = config('search_engine', $default);
+        if (!is_string($engine) || $engine === '') return $default;
+        if (class_exists($engine)) return $engine;
+
+        // A value saved by v9.8.0 or earlier can lose its backslashes when the
+        // settings are read (SLiMS\SearchEngine\DefaultEngine comes back as
+        // SLiMSSearchEngineDefaultEngine), so match it against the registered
+        // engines without them.
+        $normalized = str_replace('\\', '', $engine);
+        foreach (self::init()->get() as $class) {
+            if (str_replace('\\', '', $class) === $normalized) return $class;
+        }
+
+        return $engine;
     }
 }

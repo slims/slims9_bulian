@@ -60,11 +60,16 @@ if (isset($_POST['biblioID'])) {
     $biblioID = (integer)$_POST['biblioID'];
 }
 
+// saving needs the write privilege
+if (isset($_POST['saveData']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* RECORD OPERATION */
 if (isset($_POST['saveData'])) {
     $dateStart = trim($dbs->escape_string(strip_tags($_POST['dateStart'])));
     // $dateEnd = trim($dbs->escape_string(strip_tags($_POST['dateEnd'])));
-    $period = trim($dbs->escape_string(strip_tags($_POST['period'])));
+    $period = trim(strip_tags($_POST['period']));
     // check form validity
     if (!$period OR !$dateStart) {
         toastr(__('Error inserting subscription data, Subscription Date must be filled!'))->error();
@@ -73,7 +78,7 @@ if (isset($_POST['saveData'])) {
         $data['date_start'] = $dateStart;
         // $data['date_end'] = $dateEnd;
         $data['period'] = $period;
-        $data['notes'] = trim($_POST['notes'])==''?'literal{NULL}':trim($dbs->escape_string(strip_tags($_POST['notes'])));
+        $data['notes'] = trim($_POST['notes'])==''?'literal{NULL}':trim(strip_tags($_POST['notes']));
         $data['input_date'] = date('Y-m-d');
         $data['last_update'] = date('Y-m-d');
 
@@ -203,7 +208,7 @@ if ($can_write AND ( isset($_POST['detail']) OR (isset($_GET['detail']) AND $_GE
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit Subscription data').' : <b>'.$rec_d['period'].'</b><div><i>'.$rec_d['notes'].'</i></div></div>'; //mfc
+        echo '<div class="infoBox">'.__('You are going to edit Subscription data').' : <b>'.simbio_security::escape($rec_d['period']).'</b><div><i>'.simbio_security::escape($rec_d['notes']).'</i></div></div>'; //mfc
     }
     // print out the form object
     echo $form->printOut();
@@ -212,7 +217,7 @@ if ($can_write AND ( isset($_POST['detail']) OR (isset($_GET['detail']) AND $_GE
     function serialTitle($obj_db, $array_data)
     {
         $_output = '';
-        $_output .= '<strong>'.$array_data[1].'</strong>';
+        $_output .= '<strong>'.simbio_security::escape($array_data[1]).'</strong>';
         $_output .= '<div><a href="'.MWB.'serial_control/kardex.php?serialID='.$array_data[0].'" title="'.__('View/Edit Kardex Detail').'" class="s-btn btn btn-success btn-sm">'.__('View/Edit Kardex Detail').'</a></div>';
         return $_output;
     }
@@ -255,7 +260,7 @@ if ($can_write AND ( isset($_POST['detail']) OR (isset($_GET['detail']) AND $_GE
     $datagrid_result = $datagrid->createDataGrid($dbs, $table_spec, 20, ($can_read AND $can_write));
     if (isset($_GET['keywords']) AND $_GET['keywords']) {
         $msg = str_replace('{result->num_rows}', $datagrid->num_rows, __('Found <strong>{result->num_rows}</strong> from your keywords')); //mfc
-        echo '<div class="infoBox">'.$msg.' : "'.$_GET['keywords'].'"</div>';
+        echo '<div class="infoBox">'.$msg.' : "'.simbio_security::escape($_GET['keywords']).'"</div>';
     }
 
     echo $datagrid_result;

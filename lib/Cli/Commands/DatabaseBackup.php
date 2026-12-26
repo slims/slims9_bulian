@@ -43,7 +43,7 @@ class DatabaseBackup extends \SLiMS\Cli\Command
 
         // Starting backup
         $path = ($this->option('path')??SB . 'files' . DS . 'backup' . DS);
-        $filename = ($this->option('filename')??'backup-database-' . date('YmdHis') . '.sql');
+        $filename = ($this->option('filename')??'backup-database-' . date('YmdHis') . '-' . bin2hex(random_bytes(16)) . '.sql');
         $backup->start($path . $filename);
 
         if (file_exists($path . $filename)) {

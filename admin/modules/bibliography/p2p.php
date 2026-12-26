@@ -22,7 +22,7 @@
 use SLiMS\Extension;
 use SLiMS\Url;
 use SLiMS\Http\Client;
-use SLiMS\Filesystems\Storage;
+use SLiMS\Filesystems\{RemoteFile,Storage};
 
 // key to authenticate
 define('INDEX_AUTH', '1');
@@ -63,21 +63,27 @@ if (!Extension::forFeature('p2p')->isFulfilled($p2pExtRequirement)) {
   die('<div class="errorBox">' . (sprintf(__('Feature P2P needs some PHP extension such as %s'), implode(',', $p2pExtRequirement))) . '</div>');
 }
 
-function downloadFile($url, $storage, $path)
+/**
+ * Get a file from the P2P server. The server itself is registered by the
+ * administrator and may be on the local network, but it may not redirect
+ * the request to another internal address.
+ */
+function downloadFile($url)
 {
-  $file = Client::get($url, [
-    'headers' => [
-      'User-Agent' => $_SERVER['HTTP_USER_AGENT']
-    ]
+  // forget the error and the response of the previous request
+  Client::reset();
+  Client::withOption('allow_redirects', [
+    'max' => 5,
+    'protocols' => ['http', 'https'],
+    'on_redirect' => function ($request, $response, $uri) {
+      if ($uri->getHost() !== $request->getUri()->getHost()) RemoteFile::checkPublicUrl((string)$uri);
+    }
   ]);
 
-  $storage->put($path, $file->getContent());
+  $file = Client::get($url);
+  if (!empty($file->getError())) throw new Exception($file->getError());
 
-  if (!empty($file->getError())) {
-    return $file->getError();
-  } else {
-    return true;
-  }
+  return $file->getContent();
 }
 
 function cleanUrl($url)
@@ -110,6 +116,11 @@ while ($server = $server_q->fetch_assoc()) {
 }
 
 /* RECORD OPERATION */
+// saving needs the write privilege
+if (isset($_POST['saveResults']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
   require MDLBS . 'bibliography/biblio_utils.inc.php';
 
@@ -150,6 +161,8 @@ if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
           $biblio[$field] = $dbs->escape_string(trim($content));
         }
       }
+      // notes come from a remote server and are shown as HTML in the OPAC
+      if (isset($record['notes'])) $biblio['notes'] = utility::purifyNotes($record['notes']);
       // gmd
       $biblio['gmd_id'] = utility::getID($dbs, 'mst_gmd', 'gmd_id', 'gmd_name', $record['gmd'], $gmd_cache);
       unset($biblio['gmd']);
@@ -194,10 +207,15 @@ if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
 
       // download image 
 
-      if (isset($biblio['image']) && remoteFileExists($url_image = $p2pserver . 'lib/minigalnano/createthumb.php?filename=images/docs/' . $biblio['image'])) {
-        downloadFile($url_image, Storage::images(), 'docs' . DS . $biblio['image']);
-      }else{
-        $biblio['image'] = NULL; 
+      // the name and the content come from a remote server. A cover that can not
+      // be used must not stop the record from being saved
+      $biblio['image'] = NULL;
+      if (!empty($record['image'])) {
+        try {
+          $biblio['image'] = RemoteFile::storeCover(downloadFile($p2pserver . 'lib/minigalnano/createthumb.php?filename=images/docs/' . rawurlencode($record['image'])));
+        } catch (Exception $e) {
+          toastr(__('Image Uploaded Failed') . ' : ' . htmlspecialchars($e->getMessage()))->warning();
+        }
       }
 
       // for debugging purpose
@@ -237,36 +255,39 @@ if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
       if (isset($_POST['p2pdigital'][$id])) {
         foreach ($record['digitals'] as $digital) {
           if (in_array($digital['id'], $_POST['p2pdigital'][$id])) {
-            $file_name = str_replace('/', '', $digital['path']);
-            $url_file = $p2pserver . '/index.php?p=fstream-pdf&fid=' . $digital['id'] . '&bid=' . $id . '&fname=' . $file_name;
-            $stream_file = $p2pserver . '/index.php?p=fstream&fid=' . $digital['id'] . '&bid=' . $id . '&fname=' . $file_name;
-            $target_path = str_replace('/', DS, $digital['path']);
-            if ($result = downloadFile($url_file, Storage::repository(), $target_path) !== true) {
-              echo '<p>' . $result . '</p>';
-            } else {
-              // save to files
-              $fdata['uploader_id'] = $_SESSION['uid'];
-              $fdata['file_title'] = $dbs->escape_string($digital['title']);
-              $fdata['file_name'] = $dbs->escape_string($file_name);
-              $fdata['file_url'] = $dbs->escape_string($stream_file);
-              $fdata['mime_type'] = $digital['mimetype'];
-              $fdata['file_desc'] = '';
-              $fdata['input_date'] = date('Y-m-d H:i:s');
-              $fdata['last_update'] = $fdata['input_date'];
-              $sql_op->insert('files', $fdata);
-              $saved_file_id = $sql_op->insert_id;
-
-              // save to biblio_attach
-              $ba['biblio_id'] = $biblio_id;
-              $ba['file_id'] = $saved_file_id;
-              $ba['access_type'] = 'public';
-              $ba['access_limit'] = 'literal{NULL}';
-              $sql_op->insert('biblio_attachment', $ba);
-
-        	    // write to logs
-        	    writeLog('staff', $_SESSION['uid'], 'bibliography',sprintf(__('%s download file ( %s ) from  ( %s )'),$_SESSION['realname'],$fdata['file_title'],$stream_file), 'Download');  
-
+            $remote_name = str_replace('/', '', $digital['path']);
+            $file_query = '&fid=' . urlencode($digital['id']) . '&bid=' . urlencode($id) . '&fname=' . urlencode($remote_name);
+            $url_file = $p2pserver . '/index.php?p=fstream-pdf' . $file_query;
+            $stream_file = $p2pserver . '/index.php?p=fstream' . $file_query;
+            try {
+              // never store under the remote name: it could be a script or replace a local file
+              $file_name = RemoteFile::attachmentName($remote_name);
+              Storage::repository()->put($file_name, downloadFile($url_file));
+            } catch (Exception $e) {
+              toastr(__('File Attachment') . ' : ' . htmlspecialchars($e->getMessage()))->error();
+              continue;
             }
+            // save to files
+            $fdata['uploader_id'] = $_SESSION['uid'];
+            $fdata['file_title'] = $dbs->escape_string($digital['title']);
+            $fdata['file_name'] = $file_name;
+            $fdata['file_url'] = $dbs->escape_string($stream_file);
+            $fdata['mime_type'] = $sysconf['mimetype'][pathinfo($file_name, PATHINFO_EXTENSION)] ?? '';
+            $fdata['file_desc'] = '';
+            $fdata['input_date'] = date('Y-m-d H:i:s');
+            $fdata['last_update'] = $fdata['input_date'];
+            $sql_op->insert('files', $fdata);
+            $saved_file_id = $sql_op->insert_id;
+
+            // save to biblio_attach
+            $ba['biblio_id'] = $biblio_id;
+            $ba['file_id'] = $saved_file_id;
+            $ba['access_type'] = 'public';
+            $ba['access_limit'] = 'literal{NULL}';
+            $sql_op->insert('biblio_attachment', $ba);
+
+            // write to logs
+            writeLog('staff', $_SESSION['uid'], 'bibliography',sprintf(__('%s download file ( %s ) from  ( %s )'),$_SESSION['realname'],$fdata['file_title'],$stream_file), 'Download');  
           }
         }
       }
@@ -322,7 +343,7 @@ if (isset($_POST['saveResults']) && isset($_POST['p2precord'])) {
                     <span class="mx-2"><?php echo __('Server'); ?>:</span>
                     <select name="p2pserver" style="width: 20%;"
                             class="form-control"><?php foreach ($sysconf['p2pserver'] as $serverid => $p2pserver) {
-                            echo '<option value="' . $serverid . '" '.trim(isset($_GET['p2pserver']) && $_GET['p2pserver'] == $serverid ? 'selected' : '').'>' . $p2pserver['name'] . '</option>';
+                            echo '<option value="' . $serverid . '" '.trim(isset($_GET['p2pserver']) && $_GET['p2pserver'] == $serverid ? 'selected' : '').'>' . simbio_security::escape($p2pserver['name']) . '</option>';
                         } ?></select>
                     <input type="submit" id="doSearch" value="<?php echo __('Search'); ?>"
                            class="s-btn btn btn-default"/>
@@ -363,6 +384,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
   debug('P2P Debug', [$url, $data]);
 
   if (isset($data['records'])) {
+    $data['result_num'] = (int)$data['result_num'];
 
     echo '<div class="infoBox">' .sprintf(__('Found %s records from <strong>%s</strong> Server'),$data['result_num'],$p2pserver_name).'</div>';
     echo '<div class="p-3" style="padding: 1rem 0px 0px 1rem !important;"><span id="pagingBox"></span></div>';
@@ -379,13 +401,15 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
 
     $row = 1;
     foreach ($data['records'] as $record) {
-      $cb = '<input class="p2precord" type="checkbox" name="p2precord['.$record['id'].']" value="'.$record['id'].'">';
+      // the record comes from a remote server: escape everything that is printed
+      $record_id = htmlspecialchars((string)$record['id']);
+      $cb = '<input class="p2precord" type="checkbox" name="p2precord['.$record_id.']" value="'.$record_id.'">';
       if ($row > $max_fetch) {
         break;
       }
       $authors = '';
       foreach ($record['authors'] as $author) {
-        $authors .= $author['name'] . ' - ';
+        $authors .= htmlspecialchars((string)$author['name']) . ' - ';
       }
       $authors = substr_replace($authors, '', -3);
 
@@ -394,7 +418,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
         $digital_str .= '<ul style="padding: 0; margin: 0; list-style: none">';
         foreach ($record['digitals'] as $digital) {
           $file_name = str_replace('/', '', $digital['path']);
-          $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record['id'].'" name="p2pdigital[' . $record['id'] . '][]" value="' . $digital['id'] . '" type="checkbox"></span><span>' . $file_name . '</span></li>';
+          $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record_id.'" name="p2pdigital[' . $record_id . '][]" value="' . htmlspecialchars((string)$digital['id']) . '" type="checkbox"></span><span>' . htmlspecialchars($file_name) . '</span></li>';
         }
         $digital_str .= '<ul>';
       } else {
@@ -409,7 +433,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
                 $digital_str .= '<ul style="padding: 0; margin: 0; list-style: none">';
                 foreach ($detail['digitals'] as $digital) {
                     $file_name = str_replace('/', '', $digital['path']);
-                    $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record['id'].'" name="p2pdigital[' . $record['id'] . '][]" value="' . $digital['id'] . '" type="checkbox"></span><span>' . $file_name . '</span></li>';
+                    $digital_str .= '<li class="d-flex"><span class="pr-2"><input class="p2pdigital" data-biblio="'.$record_id.'" name="p2pdigital[' . $record_id . '][]" value="' . htmlspecialchars((string)$digital['id']) . '" type="checkbox"></span><span>' . htmlspecialchars($file_name) . '</span></li>';
                 }
                 $digital_str .= '<ul>';
             } else {
@@ -426,11 +450,11 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
 
       $server = urlencode($p2pserver);
 
-      $detail = '<a class="s-btn btn btn-default btn-sm notAJAX openPopUp" href="modules/bibliography/pop_p2p.php?uri='.$serverid.'&biblioID='.$record['id'].'" title="detail">'.__('Detail').'</a>';
+      $detail = '<a class="s-btn btn btn-default btn-sm notAJAX openPopUp" href="modules/bibliography/pop_p2p.php?uri='.$serverid.'&biblioID='.urlencode((string)$record['id']).'" title="detail">'.__('Detail').'</a>';
       $title_content = '<div class="media">
-                    <img class="mr-3 rounded" src="'.$image_uri.'" alt="'.$image_uri.'" loading="lazy" style="height:70px;">
+                    <img class="mr-3 rounded" src="'.htmlspecialchars($image_uri).'" alt="'.htmlspecialchars($image_uri).'" loading="lazy" style="height:70px;">
                     <div class="media-body">
-                      <div class="title">'.stripslashes($record['title']).'</div><div class="authors">'.$authors.'</div>
+                      <div class="title">'.htmlspecialchars(stripslashes($record['title'])).'</div><div class="authors">'.$authors.'</div>
                     </div>
                   </div>';
       
@@ -475,7 +499,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
                     parent.jQuery('#mainContent').simbioAJAX(uri)
                 })
         } else {
-            alert('<?= __('No data selected!') ?>');
+            alert(<?= simbio_security::jsString(__('No data selected!')) ?>);
         }
 
         });
@@ -493,7 +517,7 @@ if (isset($_GET['keywords']) && $can_read && isset($_GET['p2pserver'])) {
   } else {
     echo '<div class="errorBox">' . 
     sprintf(__('Sorry, no result found from %s OR maybe XML result and detail disabled.'), $p2pserver) . ',<button type="button" onclick="$(\'#detailError\').show()" class="' . (!isDev() ? 'notAJAX btn btn-link text-white' : 'd-none') . ' ">' . __('read error detail') . '.</button>' .
-    '<div id="detailError" class="mt-2" style="display: none;background-color: #18171B; padding: 15px; color: #56DB3A; font: 12px Menlo, Monaco, Consolas, monospace">' . (json_encode($data??[])) . '</div>' .
+    '<div id="detailError" class="mt-2" style="display: none;background-color: #18171B; padding: 15px; color: #56DB3A; font: 12px Menlo, Monaco, Consolas, monospace">' . htmlspecialchars((string)json_encode($data??[])) . '</div>' .
     '</div>';
     exit();
   }

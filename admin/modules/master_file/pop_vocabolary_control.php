@@ -88,7 +88,7 @@ if (isset($_POST['relatedterm']) AND (isset($_POST['topicID']) OR isset($_POST['
 
     # alert sucsess add
     $alert_add  = '<script type="text/javascript">';
-    $alert_add .= 'alert(\''.__('Vocabulary added!').'\');';
+    $alert_add .= 'alert('.simbio_security::jsString(__('Vocabulary added!')).');';
     $alert_add .= 'parent.setIframeContent(\'itemIframe\', \''.MWB.'master_file/iframe_vocabolary_control.php?itemID='.$itemID.'\');';
     $alert_add .= '</script>';
 
@@ -143,7 +143,7 @@ if (isset($_POST['relatedterm']) AND (isset($_POST['topicID']) OR isset($_POST['
         $update = $sql_op->update('mst_voc_ctrl', $data, 'vocabolary_id=' . $dbs->real_escape_string($vocID));
         if ($update) {
             $alert_update  = '<script type="text/javascript">';
-            $alert_update .= 'alert(\''.__('Vocabulary update!').'\');';
+            $alert_update .= 'alert('.simbio_security::jsString(__('Vocabulary update!')).');';
             $alert_update .= 'parent.setIframeContent(\'itemIframe\', \''.MWB.'master_file/iframe_vocabolary_control.php?itemID='.$itemID.'\');';
             $alert_update .= 'top.jQuery.colorbox.close();';
             $alert_update .= '</script>';
@@ -226,7 +226,7 @@ if (isset($_GET['editTopic'])) {
         $ref_q = $dbs->query('SELECT * FROM mst_relation_term');
         while ($ref_d = $ref_q->fetch_row()) {
             $selected = ($ref_d[1] === $rec_d['rt_id'])?'selected':'';
-            echo '<option '.$selected.' value="'.$ref_d[1].'">'.__($ref_d[2]).'</option>';
+            echo '<option '.$selected.' value="'.simbio_security::escape($ref_d[1]).'">'.simbio_security::escape(__($ref_d[2])).'</option>';
         }
         ?>
         </select>
@@ -238,14 +238,14 @@ if (isset($_GET['editTopic'])) {
       <?php
       $ajax_exp = "ajaxFillSelect('../../AJAX_lookup_handler.php', 'mst_topic', 'topic_id:topic:topic_type', 'topicID', $('#search_str').val())";
       ?>
-      <input type="text" value="<?php echo $topic_name;?>" name="search_str" id="search_str" class="form-control" placeholder="Vocabulary" oninput="<?php echo $ajax_exp; ?>" />
+      <input type="text" value="<?php echo simbio_security::escape($topic_name);?>" name="search_str" id="search_str" class="form-control" placeholder="Vocabulary" oninput="<?php echo $ajax_exp; ?>" />
       <select name="topicID" id="topicID" size="5" class="form-control"><option value="0"><?php echo __('Type to search for existing topics or to add a new one'); ?></option></select>
       </div>
     </div>
     <div class="form-group">
     <label for="subname" class="col-xs-2 control-label"><?php echo __('Classification'); ?></label>
     <div class="col-xs-10">
-      <input type="text" name="topicClass" class="form-control" value="<?php echo $topic_class; ?>">
+      <input type="text" name="topicClass" class="form-control" value="<?php echo simbio_security::escape($topic_class); ?>">
     </div>
   </div>
     <div class="form-group">
@@ -277,7 +277,7 @@ if (isset($_GET['editTopic'])) {
       <?php 
       $ref_q = $dbs->query('SELECT * FROM mst_relation_term');
       while ($ref_d = $ref_q->fetch_row()) {
-          echo '<option value="'.$ref_d[1].'">'.__($ref_d[2]).'</option>';
+          echo '<option value="'.simbio_security::escape($ref_d[1]).'">'.simbio_security::escape(__($ref_d[2])).'</option>';
       }
       ?>
       </select>

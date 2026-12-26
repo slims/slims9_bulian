@@ -258,7 +258,7 @@ if (!$reportView) {
     if (isset($_GET['inputDateStart']) and !empty($_GET['inputDateStart']) && isset($_GET['inputDateEnd']) and !empty($_GET['inputDateEnd'])) {
         $inputDateStart = $dbs->escape_string(trim($_GET['inputDateStart']));
         $inputDateEnd = $dbs->escape_string(trim($_GET['inputDateEnd']));
-        $criteria .= ' AND (i.input_date >= \'' . $inputDateStart . '\' AND i.input_date <= \'' . $inputDateEnd . '\')';
+        $criteria .= ' AND (TO_DAYS(i.input_date) BETWEEN TO_DAYS(\'' . $inputDateStart . '\') AND TO_DAYS(\'' . $inputDateEnd . '\'))';
     }
     if (isset($_GET['recsEachPage'])) {
         $recsEachPage = (int)$_GET['recsEachPage'];
@@ -284,17 +284,17 @@ if (!$reportView) {
             $_authors .= $_biblio_d[1] . ' - ';
         }
         $_authors = substr_replace($_authors, '', -3);
-        $_output = $_title . '<br /><i>' . $_authors . '</i>' . "\n";
+        $_output = simbio_security::escape($_title) . '<br /><i>' . simbio_security::escape($_authors) . '</i>' . "\n";
         return $_output;
     }
     function showStatus($obj_db, $array_data)
     {
         $output = __('Available');
-        $q = $obj_db->query('SELECT item_status_name FROM mst_item_status WHERE item_status_id=\'' . $array_data[3] . '\'');
+        $q = $obj_db->query('SELECT item_status_name FROM mst_item_status WHERE item_status_id=\'' . $obj_db->escape_string((string)$array_data[3]) . '\'');
         if (!empty($q->num_rows)) {
             $d = $q->fetch_row();
             $s = $d[0];
-            $output = $s;
+            $output = simbio_security::escape($s);
         }
 
         return $output;
@@ -318,7 +318,7 @@ if (!$reportView) {
     $xlsquery = "SELECT i.item_code AS '" . __('Item Code') . "',
             b.title AS '" . __('Title') . "',
             ct.coll_type_name AS '" . __('Collection Type') . "',
-            i.item_status_id AS '" . __('Item Status') . "',
+            i.item_status_id AS '" . $dbs->escape_string(__('Item Status')) . "',
             b.call_number AS '" . __('Call Number') . "' FROM " .
         $table_spec . " WHERE " . $criteria;
     // echo $xlsquery;

@@ -164,7 +164,7 @@ if (!$reportView) {
     {
         global $selected_year;
         $_usage_q = $obj_db->query('SELECT COUNT(*) FROM loan AS l
-            WHERE l.item_code=\'' . $array_data[0] . '\' AND l.loan_date LIKE \'' . $selected_year . '-' . $array_data[$int_current_field_num] . '%\'');
+            WHERE l.item_code=\'' . $obj_db->escape_string((string)$array_data[0]) . '\' AND l.loan_date LIKE \'' . $selected_year . '-' . $array_data[$int_current_field_num] . '%\'');
         $_usage_d = $_usage_q->fetch_row();
         return ($_usage_d[0] == '0') ? '<span>0</span>' : '<strong>' . $_usage_d[0] . '</strong>';
     }

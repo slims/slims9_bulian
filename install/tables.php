@@ -1108,7 +1108,7 @@ return [
       ],
       [
         'field' => 'author_name',
-        'type' => 'varchar(100)',
+        'type' => 'varchar(255)',
         'null' => false,
         'default' => ''
       ],
@@ -1718,7 +1718,7 @@ return [
       ],
       [
         'field' => 'place_name',
-        'type' => 'varchar(30)',
+        'type' => 'varchar(255)',
         'null' => false,
         'default' => ''
       ],
@@ -1747,7 +1747,7 @@ return [
       ],
       [
         'field' => 'publisher_name',
-        'type' => 'varchar(100)',
+        'type' => 'varchar(255)',
         'null' => false,
         'default' => ''
       ],
@@ -1911,7 +1911,7 @@ return [
       ],
       [
         'field' => 'topic',
-        'type' => 'varchar(50)',
+        'type' => 'varchar(255)',
         'null' => false,
         'default' => ''
       ],
@@ -2064,13 +2064,13 @@ return [
       ],
       [
         'field' => 'publisher',
-        'type' => 'varchar(100)',
+        'type' => 'varchar(255)',
         'null' => true,
         'default' => null
       ],
       [
         'field' => 'publish_place',
-        'type' => 'varchar(30)',
+        'type' => 'varchar(255)',
         'null' => true,
         'default' => null
       ],

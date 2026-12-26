@@ -192,7 +192,7 @@ if (!$reportView) {
             $_authors .= $_biblio_d[1] . ' - ';
         }
         $_authors = substr_replace($_authors, '', -3);
-        $_output = $_title . '<br /><i>' . $_authors . '</i>' . "\n";
+        $_output = simbio_security::escape($_title) . '<br /><i>' . simbio_security::escape($_authors) . '</i>' . "\n";
         return $_output;
     }
 

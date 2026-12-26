@@ -59,6 +59,19 @@ require SIMBIO . 'simbio_DB/simbio_dbop.inc.php';
 require SIMBIO . 'simbio_FILE/simbio_file_upload.inc.php';
 require MDLBS . 'system/biblio_indexer.inc.php';
 
+$updateSearchIndex = function (callable $update, int $biblio_id): void {
+    static $reported = false;
+    try {
+        $update();
+    } catch (Throwable $e) {
+        error_log('Bibliographic index update failed for biblio ' . $biblio_id . ': ' . $e->getMessage());
+        if (!$reported) {
+            $reported = true;
+            utility::jsToastr('Bibliography', __('The search index could not be updated. Please rebuild it in System > Biblio Indexes.') . "\n" . htmlspecialchars($e->getMessage()), 'warning');
+        }
+    }
+};
+
 // privileges checking
 $can_read = utility::havePrivilege('bibliography', 'r');
 $can_write = utility::havePrivilege('bibliography', 'w');
@@ -95,6 +108,11 @@ if (!function_exists('getimagesizefromstring')) {
 
 // RDA Content, Media and Carrier
 $rda_cmc = array('content' => 'Content Type', 'media' => 'Media Type', 'carrier' => 'Carrier Type');
+
+// saving needs the write privilege
+if (isset($_POST['removeImage']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
 
 /* REMOVE IMAGE */
 if (isset($_POST['removeImage']) && isset($_POST['bimg']) && isset($_POST['img'])) {
@@ -217,7 +235,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             $data['publish_place_id'] = intval($_POST['placeID']);
         }
 
-        $data['notes'] = trim(strip_tags($_POST['notes'], '<br><p><div><span><i><em><strong><b><code>s'));
+        $data['notes'] = utility::purifyNotes($_POST['notes'] ?? '');
         $data['opac_hide'] = ($_POST['opacHide'] == '0') ? 'literal{0}' : '1';
         $data['promoted'] = ($_POST['promote'] == '0') ? 'literal{0}' : '1';
         // labels
@@ -384,7 +402,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                     echo '<script type="text/javascript">top.$(\'#mainContent\').simbioAJAX(parent.jQuery.ajaxHistory[0].url);</script>';
                 }
                 // update index
-                $indexer->updateIndex($updateRecordID);
+                $updateSearchIndex(fn() => $indexer->updateIndex($updateRecordID), (int)$updateRecordID);
                 RemoteIndexEngine::sync($dbs, (int)$updateRecordID);
             } else {
                 utility::jsToastr('Bibliography', __('Bibliography Data FAILED to Updated. Please Contact System Administrator') . "\n" . $sql_op->error, 'error');
@@ -451,8 +469,10 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 $_SESSION['biblioToBiblio'] = array();
 
                 // make index
-                $indexer->makeIndex($last_biblio_id);
-                $indexer->makeIndexWord($last_biblio_id);
+                $updateSearchIndex(function () use ($indexer, $last_biblio_id) {
+                    $indexer->makeIndex($last_biblio_id);
+                    $indexer->makeIndexWord($last_biblio_id);
+                }, (int)$last_biblio_id);
                 RemoteIndexEngine::sync($dbs, (int)$last_biblio_id);
 
                 // auto insert catalog to UCS if enabled
@@ -503,12 +523,12 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 $itemcode .= $chars_last;
                 $item_insert_sql = sprintf("INSERT IGNORE INTO item (biblio_id, item_code, received_date, supplier_id, order_no, order_date, item_status_id, site, source, invoice, price, price_currency, invoice_date, call_number, coll_type_id, location_id, input_date, last_update, uid)
         VALUES ( %d, '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s', %d)",
-                    isset($updateRecordID) ? $updateRecordID : $last_biblio_id, $itemcode, $dbs->escape_string($_POST['recvDate']), intval($_POST['supplierID']), $dbs->escape_string($_POST['ordNo']), $dbs->escape_string($_POST['orDate']), $dbs->escape_string($_POST['itemStatusID']), $dbs->escape_string($_POST['itemSite']), intval($_POST['source']), $dbs->escape_string($_POST['invoice']), intval($_POST['price']), $dbs->escape_string($_POST['priceCurrency']), $dbs->escape_string($_POST['invcDate']), $dbs->escape_string($data['call_number']), intval($_POST['collTypeID']), $dbs->escape_string($_POST['locationID']), date('Y-m-d H:i:s'), date('Y-m-d H:i:s'), $_SESSION['uid']);
+                    isset($updateRecordID) ? $updateRecordID : $last_biblio_id, $dbs->escape_string($itemcode), $dbs->escape_string($_POST['recvDate']), intval($_POST['supplierID']), $dbs->escape_string($_POST['ordNo']), $dbs->escape_string($_POST['orDate']), $dbs->escape_string($_POST['itemStatusID']), $dbs->escape_string($_POST['itemSite']), intval($_POST['source']), $dbs->escape_string($_POST['invoice']), intval($_POST['price']), $dbs->escape_string($_POST['priceCurrency']), $dbs->escape_string($_POST['invcDate']), $dbs->escape_string($data['call_number']), intval($_POST['collTypeID']), $dbs->escape_string($_POST['locationID']), date('Y-m-d H:i:s'), date('Y-m-d H:i:s'), $_SESSION['uid']);
                 @$dbs->query($item_insert_sql);
             }
 
             // update items data into search_biblio
-            $indexer->updateItems((isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
+            $updateSearchIndex(fn() => $indexer->updateItems((isset($updateRecordID) ? $updateRecordID : $last_biblio_id)), (int)(isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
             RemoteIndexEngine::sync($dbs, (int)(isset($updateRecordID) ? $updateRecordID : $last_biblio_id));
         }
 
@@ -578,7 +598,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
                 $sql_op->delete('biblio_relation', "biblio_id=$itemID");
 
                 # delete from index
-                $indexer->deleteIndex($itemID);
+                $updateSearchIndex(fn() => $indexer->deleteIndex($itemID), (int)$itemID);
                 RemoteIndexEngine::forget((int)$itemID);
 
                 // delete serial data
@@ -721,10 +741,10 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         if ($_q->num_rows > 0) {
             while ($_data = $_q->fetch_assoc()) {
                 $title = $_data['title'];
-                $str .= ' - ' . $_data['action'] . ' ' . $_data['affectedrow'] . ' : <i>' . $_data['additional_information'] . '</i><br/>';
+                $str .= ' - ' . simbio_security::escape($_data['action']) . ' ' . simbio_security::escape($_data['affectedrow']) . ' : <i>' . simbio_security::escape($_data['additional_information']) . '</i><br/>';
             }
         }
-        return $title . '</br>' . $str;
+        return simbio_security::escape($title) . '</br>' . $str;
     }
 
     // put the result into variables
@@ -1045,7 +1065,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         $str_input .= '<a href="' . $url . '&width=220" class="openPopUp notAJAX" title="' . __('Click to enlarge preview') . '">';
         $str_input .= '<img src="' . $url .'&width=130" class="img-fluid rounded" alt="Image cover">';
         $str_input .= '</a>';
-        $str_input .= '<a href="' . MWB . 'bibliography/index.php" postdata="removeImage=true&bimg=' . $itemID . '&img=' . ($rec_d['image'] ?? '') . '" loadcontainer="imageFilename" class="s-margin__bottom-1 mt-1 s-btn btn btn-danger btn-block makeHidden removeImage">' . __('Remove Image') . '</a>';
+        $str_input .= '<a href="' . MWB . 'bibliography/index.php" postdata="removeImage=true&bimg=' . $itemID . '&img=' . simbio_security::escape($rec_d['image'] ?? '') . '" loadcontainer="imageFilename" class="s-margin__bottom-1 mt-1 s-btn btn btn-danger btn-block makeHidden removeImage">' . __('Remove Image') . '</a>';
     } else {
         $str_input .= '<img src="' . $upper_dir . '../lib/minigalnano/createthumb.php?filename=images/default/image.png&width=130" class="img-fluid rounded" alt="Image cover">';
     }
@@ -1147,13 +1167,13 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
       <div class="input-group s-labels__group noAutoFocus">
         <div class="input-group-prepend">
           <span class="input-group-text" style="width:150px">
-            <input type="checkbox" name="labels[]" value="' . $label_d['label_name'] . '"' . $checked . ' aria-label="Labels">&nbsp;' . $label_d['label_desc'] . '
+            <input type="checkbox" name="labels[]" value="' . simbio_security::escape($label_d['label_name']) . '"' . $checked . ' aria-label="Labels">&nbsp;' . simbio_security::escape($label_d['label_desc']) . '
           </span>
           <span class="input-group-text s-labels__icon">
-            <img src="../lib/minigalnano/createthumb.php?filename=' . IMG . '/labels/' . urlencode($label_d['label_image']) . '&amp;width=24" class="' . $label_d['label_name'] . '" id="' . $label_d['label_name'] . '" alt="' . $label_d['label_name'] . '"/>
+            <img src="../lib/minigalnano/createthumb.php?filename=' . IMG . '/labels/' . urlencode($label_d['label_image']) . '&amp;width=24" class="' . simbio_security::escape($label_d['label_name']) . '" id="' . simbio_security::escape($label_d['label_name']) . '" alt="' . simbio_security::escape($label_d['label_name']) . '"/>
           </span>
         </div>
-        <input type="text" value="' . $url . '" placeholder="Enter a website link/URL to make this label clickable" title="Enter a website link/URL to make this label clickable" name="label_urls[' . $label_d['label_name'] . ']" id="label_urls[' . $label_d['label_name'] . ']" class="form-control" aria-label="Url for current label" style="border-left:none;">
+        <input type="text" value="' . simbio_security::escape($url) . '" placeholder="Enter a website link/URL to make this label clickable" title="Enter a website link/URL to make this label clickable" name="label_urls[' . simbio_security::escape($label_d['label_name']) . ']" id="label_urls[' . simbio_security::escape($label_d['label_name']) . ']" class="form-control" aria-label="Url for current label" style="border-left:none;">
         </div>';
     }
     $form->addAnything('Label', $str_input);
@@ -1162,7 +1182,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
     // edit mode messagge
     if ($form->edit_mode) {
         echo '<div class="s-alert infoBox">'
-            . __('You are going to edit biblio data') . ' : <b>' . $rec_d['title'] . '</b>  <br />' . __('Last Updated') . '&nbsp;' . date('d F Y h:i:s', strtotime($rec_d['last_update'])); //mfc
+            . __('You are going to edit biblio data') . ' : <b>' . simbio_security::escape($rec_d['title']) . '</b>  <br />' . __('Last Updated') . '&nbsp;' . date('d F Y h:i:s', strtotime($rec_d['last_update'])); //mfc
         if (isset($rec_d['image'])) {
             if (file_exists(IMGBS . 'docs/' . $rec_d['image'])) {
                 $upper_dir = '';
@@ -1313,11 +1333,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                 if (!isbn) {
                     var toastrObj = (typeof parent !== 'undefined' && parent.toastr) ? parent.toastr : (typeof toastr !== 'undefined' ? toastr : null);
                     if (toastrObj) {
-                        toastrObj.warning('<?php echo __('Please fill in the ISBN/ISSN field first.') ?>', 'Open Library', {
+                        toastrObj.warning(<?php echo simbio_security::jsString(__('Please fill in the ISBN/ISSN field first.')) ?>, 'Open Library', {
                             "closeButton": true, "timeOut": 4000, "positionClass": "toast-top-right"
                         });
                     } else {
-                        alert('<?php echo __('Please fill in the ISBN/ISSN field first.') ?>');
+                        alert(<?php echo simbio_security::jsString(__('Please fill in the ISBN/ISSN field first.')) ?>);
                     }
                     return;
                 }
@@ -1335,7 +1355,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                             $('#base64picstring').val(data.image);
                             $('#imageFilename img').attr('src', data.message);
                             $('#getUrl').val(coverUrl);
-                            if (toastrObj) toastrObj.success('<?php echo __('Cover found and loaded from Open Library!') ?>', 'Open Library', {
+                            if (toastrObj) toastrObj.success(<?php echo simbio_security::jsString(__('Cover found and loaded from Open Library!')) ?>, 'Open Library', {
                                 "closeButton": true, "timeOut": 4000, "positionClass": "toast-top-right"
                             });
                         } else {
@@ -1349,7 +1369,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                     .fail(function (xhr) {
                         console.error('[FetchCover] AJAX error:', xhr.status, xhr.responseText);
                         var toastrObj = (typeof parent !== 'undefined' && parent.toastr) ? parent.toastr : (typeof toastr !== 'undefined' ? toastr : null);
-                        if (toastrObj) toastrObj.error('<?php echo __('Connection error. Check your internet connection.') ?>', 'Open Library', {
+                        if (toastrObj) toastrObj.error(<?php echo simbio_security::jsString(__('Connection error. Check your internet connection.')) ?>, 'Open Library', {
                             "closeButton": true, "timeOut": 5000, "positionClass": "toast-top-right"
                         });
                     })
@@ -1367,11 +1387,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
                 if (!title || title.trim() === '') {
                     var toastrObj = (typeof parent !== 'undefined' && parent.toastr) ? parent.toastr : (typeof toastr !== 'undefined' ? toastr : null);
                     if (toastrObj) {
-                        toastrObj.warning('<?php echo __('Please fill in the Title field first.') ?>', 'Google Images', {
+                        toastrObj.warning(<?php echo simbio_security::jsString(__('Please fill in the Title field first.')) ?>, 'Google Images', {
                             "closeButton": true, "timeOut": 4000, "positionClass": "toast-top-right"
                         });
                     } else {
-                        alert('<?php echo __('Please fill in the Title field first.') ?>');
+                        alert(<?php echo simbio_security::jsString(__('Please fill in the Title field first.')) ?>);
                     }
                     return;
                 }
@@ -1422,22 +1442,18 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         // table spec
         $table_spec = 'search_biblio AS `index` LEFT JOIN item ON `index`.biblio_id=item.biblio_id';
         $str_criteria = 'index.biblio_id IS NOT NULL';
-        if ($can_read AND $can_write) {
-            $datagrid->setSQLColumn('index.biblio_id', 'index.title AS \'' . __('Title') . '\'', 'index.labels', 'index.image',
-                'index.author',
-                'index.edition AS \'' . __('Edition') . '\'',
-                'index.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
-                'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
-                'index.last_update AS \'' . __('Last Update') . '\'');
-            $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
-        } else {
-            $datagrid->setSQLColumn('index.biblio_id', 'index.title AS \'' . __('Title') . '\'', 'index.author', 'index.labels', 'index.image',
-                'index.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
-                'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
-                'index.last_update AS \'' . __('Last Update') . '\'');
-            $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
-        }
-        $datagrid->invisible_fields = array(1, 2, 3);
+        $datagrid->setSQLColumn('index.biblio_id', 'index.title AS \'' . __('Title') . '\'', 'index.labels', 'index.image',
+            'index.author',
+            'index.edition AS \'' . __('Edition') . '\'',
+            'index.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
+            'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
+            'index.last_update AS \'' . __('Last Update') . '\'');
+        $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
+        // labels, image and author are printed by the title column. An editable
+        // list drops the ID column itself and counts from the title column
+        $datagrid->invisible_fields = ($can_read && $can_write) ? array(1, 2, 3) : array(0, 2, 3, 4);
+        // the copies column prints its own markup when there is no copy
+        $datagrid->html_fields = array(7);
         $datagrid->setSQLorder('index.last_update DESC');
 
         // set group by
@@ -1459,12 +1475,14 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
         if ($can_read AND $can_write) {
             $datagrid->setSQLColumn('biblio.biblio_id', 'biblio.biblio_id AS bid',
                 'biblio.title AS \'' . __('Title') . '\'',
+                'biblio.edition AS \'' . __('Edition') . '\'',
                 'biblio.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
                 'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
                 'biblio.last_update AS \'' . __('Last Update') . '\'');
             $datagrid->modifyColumnContent(2, 'callback{showTitleAuthors}');
         } else {
             $datagrid->setSQLColumn('biblio.biblio_id AS bid', 'biblio.title AS \'' . __('Title') . '\'',
+                'biblio.edition AS \'' . __('Edition') . '\'',
                 'biblio.isbn_issn AS \'' . __('ISBN/ISSN') . '\'',
                 'IF(COUNT(item.item_id)>0, COUNT(item.item_id), \'<strong style="color: #f00;">' . __('None') . '</strong>\') AS \'' . __('Copies') . '\'',
                 'biblio.last_update AS \'' . __('Last Update') . '\'');
@@ -1472,6 +1490,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
             $datagrid->modifyColumnContent(1, 'callback{showTitleAuthors}');
         }
         $datagrid->invisible_fields = array(0);
+        // the copies column prints its own markup when there is no copy
+        $datagrid->html_fields = array(($can_read && $can_write) ? 5 : 4);
         $datagrid->setSQLorder('biblio.last_update DESC');
 
         // set group by
@@ -1488,11 +1508,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'history') {
 
     // is there any search
     if (isset($_GET['keywords']) AND $_GET['keywords']) {
-        $keywords = $dbs->escape_string(trim($_GET['keywords']));
+        $keywords = str_replace('"', '\"', trim($_GET['keywords']));
         $keywords = preg_replace($stopwords, ' ', $keywords);
         $searchable_fields = array('title', 'author', 'subject', 'isbn', 'publisher');
-        if ($_GET['field'] != '0' AND in_array($_GET['field'], $searchable_fields)) {
-            $field = $_GET['field'];
+        $field = $_GET['field'] ?? '0';
+        if (in_array($field, $searchable_fields, true)) {
             $search_str = $field . '=' . $keywords;
         } else {
             $search_str = '';

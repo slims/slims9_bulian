@@ -72,7 +72,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             // remove input date
             unset($data['input_date']);
             // filter update record ID
-            $updateRecordID = $dbs->escape_string(trim($_POST['updateRecordID']));
+            $updateRecordID = (integer)$_POST['updateRecordID'];
             // update the data
             $update = $sql_op->update('mst_gmd', $data, 'gmd_id='.$updateRecordID);
             if ($update) {
@@ -213,7 +213,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit gmd data').' : <b>'.$rec_d['gmd_name'].'</b>  <br />'.__('Last Update').' '.$rec_d['last_update'].'</div>'; //mfc
+        echo '<div class="infoBox">'.__('You are going to edit gmd data').' : <b>'.simbio_security::escape($rec_d['gmd_name']).'</b>  <br />'.__('Last Update').' '.$rec_d['last_update'].'</div>'; //mfc
     }
     // print out the form object
     echo $form->printOut();

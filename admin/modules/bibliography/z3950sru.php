@@ -71,6 +71,11 @@ if (isset($_GET['z3950_SRU_source'])) {
 }
 
 /* RECORD OPERATION */
+// saving needs the write privilege
+if (isset($_POST['zrecord']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['zrecord']) && isset($_SESSION['z3950result'])) {
 
   require MDLBS.'bibliography/biblio_utils.inc.php';
@@ -95,6 +100,8 @@ if (isset($_POST['zrecord']) && isset($_SESSION['z3950result'])) {
           $sql_op = new simbio_dbop($dbs);
           // escape all string value
           foreach ($record as $field => $content) { if (is_string($content)) { $biblio[$field] = $dbs->escape_string(trim($content)); } }
+          // notes come from a remote server and are shown as HTML in the OPAC
+          if (isset($record['notes'])) $biblio['notes'] = utility::purifyNotes($record['notes']);
           // gmd
           $biblio['gmd_id'] = utility::getID($dbs, 'mst_gmd', 'gmd_id', 'gmd_name', $record['gmd']??'', $gmd_cache);
           unset($biblio['gmd']);
@@ -212,12 +219,20 @@ if (isset($_GET['keywords']) AND $can_read) {
     }
 
     $sru_server = $zserver.'?version=1.1&operation=searchRetrieve&query='.$keywords.'&startRecord=1&maximumRecords=20&recordSchema=mods';
-    // parse SRU Server XML
-    $sru_xml = new SimpleXMLElement($sru_server, LIBXML_NSCLEAN, true);
+    // Fetch and parse the remote SRU response. A server that is unreachable,
+    // times out or does not return valid SRU XML must show a message, not an
+    // uncaught error (issue #295). The @ keeps libxml's load/parse warning from
+    // being turned into a 500 by the global handler before the exception below.
+    try {
+      $sru_xml = @new SimpleXMLElement($sru_server, LIBXML_NSCLEAN, true);
+    } catch (\Throwable $e) {
+      echo '<div class="errorBox">' . htmlspecialchars(isDev() ? $e->getMessage() : __('Failed to retrieve data from the Z3950 SRU Server. Please check the server address and your connection.')) . '</div>';
+      die();
+    }
     // below is for debugging purpose
     // echo '<pre>'; var_dump($sru_xml); echo '</pre>'; exit();
     $zs_xml = $sru_xml->children('http://www.loc.gov/zing/srw/');
-    $hits = $zs_xml->numberOfRecords;
+    $hits = (int)$zs_xml->numberOfRecords;
 
     if ($hits > 0) {
       echo '<div class="infoBox">' . str_replace('{hits}', $hits,__('Found {hits} records from Z3950 SRU Server.')) . '</div>';
@@ -239,8 +254,8 @@ if (isset($_GET['keywords']) AND $can_read) {
         // save it to session vars for retrieving later
         $_SESSION['z3950result'][$row] = $mods;
 
-        // authors
-        $authors = array(); foreach ($mods['authors']??[] as $auth) { $authors[] = $auth['name']; }
+        // the record comes from a remote server: escape everything that is printed
+        $authors = array(); foreach ($mods['authors']??[] as $auth) { $authors[] = htmlspecialchars((string)$auth['name']); }
 
         $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
 
@@ -248,17 +263,17 @@ if (isset($_GET['keywords']) AND $can_read) {
 
         $title_content = '<div class="media">
                       <div class="media-body">
-                        <div class="title">'.stripslashes($mods['title']).'</div><div class="authors">'.implode(' - ', $authors).'</div>
+                        <div class="title">'.htmlspecialchars(stripslashes($mods['title'])).'</div><div class="authors">'.implode(' - ', $authors).'</div>
                       </div>
                     </div>';
 
         $table->appendTableRow(array($cb,
           $title_content,
-          ($mods['isbn_issn']??'-'),
-          ($mods['gmd']??'-'),
-          ($mods['collation']??'-'),
-          ($mods['publisher']??'-'),
-          ($mods['publish_year']??'-'),
+          htmlspecialchars($mods['isbn_issn']??'-'),
+          htmlspecialchars($mods['gmd']??'-'),
+          htmlspecialchars($mods['collation']??'-'),
+          htmlspecialchars($mods['publisher']??'-'),
+          htmlspecialchars($mods['publish_year']??'-'),
         ));
         // set cell attribute
         $row_class = ($row%2 == 0)?'alterCell':'alterCell2';
@@ -277,7 +292,7 @@ if (isset($_GET['keywords']) AND $can_read) {
     } else if ($errors) {
       echo '<div class="errorBox"><ul>';
       foreach ($errors as $errmsg) {
-          echo '<li>'.$errmsg.'</li>';
+          echo '<li>'.htmlspecialchars((string)$errmsg).'</li>';
       }
       echo '</ul></div>';
     } else {

@@ -74,6 +74,11 @@ if (Engine::active() == SearchBiblioEngine::class) {
   $indexer = new biblio_indexer($dbs);
 }
 
+// saving needs the write privilege
+if (isset($_POST['doImport']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['doImport'])) {
   // check for form validity
   if (!$_FILES['importFile']['name']) {
@@ -312,6 +317,7 @@ if (isset($_POST['doImport'])) {
             }
           }
         }
+        $data['notes'] = utility::purifyNotes($data['notes']);
       }
 
       // insert biblio data

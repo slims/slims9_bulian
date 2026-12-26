@@ -179,7 +179,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit Subject data').' : <b>'.$rec_d['rt_desc'].'</div>';
+        echo '<div class="infoBox">'.__('You are going to edit Subject data').' : <b>'.simbio_security::escape($rec_d['rt_desc']).'</div>';
     }
     // print out the form object
     echo $form->printOut();
@@ -218,7 +218,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 			$concat_sql .= ') ';
 			$sql_criteria .= $concat_sql;
 		}else{
-			$sql_criteria .= " AND rt.rt_id LIKE '%$keyword%' OR rt_desc LIKE '%$keyword%' ";
+			$sql_criteria .= " AND (rt.rt_id LIKE '%$keyword%' OR rt.rt_desc LIKE '%$keyword%') ";
 		}
 	}
 

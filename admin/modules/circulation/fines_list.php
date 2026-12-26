@@ -58,6 +58,11 @@ $page_title = 'Member Loan List';
 
 // start the output buffering
 ob_start();
+// saving needs the write privilege
+if (isset($_POST['saveData']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* RECORD OPERATION */
 if (isset($_POST['saveData'])) {
     $debet = preg_replace('@[.,\-a-z ]@i', '', $_POST['debet']);
@@ -183,7 +188,7 @@ if ((isset($_GET['detail']) && isset($_GET['itemID'])) || (isset($_GET['action']
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<br><div class="infoBox">'.__('You are going to edit fines data').' : <b>'.$rec_d['description'].'</b></div>'; //mfc
+        echo '<br><div class="infoBox">'.__('You are going to edit fines data').' : <b>'.simbio_security::escape($rec_d['description']).'</b></div>'; //mfc
     }
     // print out the form object
     echo $form->printOut();
@@ -260,7 +265,7 @@ if ((isset($_GET['detail']) && isset($_GET['itemID'])) || (isset($_GET['action']
     $datagrid_result = $datagrid->createDataGrid($dbs, $table_spec, 20, true);
     if (isset($_GET['keywords']) AND $_GET['keywords']) {
         $msg = str_replace('{result->num_rows}', $datagrid->num_rows, __('Found <strong>{result->num_rows}</strong> from your keywords')); //mfc
-        echo '<div class="infoBox">'.$msg.' : "'.$_GET['keywords'].'"</div>';
+        echo '<div class="infoBox">'.$msg.' : "'.simbio_security::escape($_GET['keywords']).'"</div>';
     }
 
     echo $datagrid_result;

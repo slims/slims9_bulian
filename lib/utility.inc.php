@@ -170,7 +170,9 @@ class utility
                 $_value = static::unserialize(stripslashes($_setting_data['setting_value']));
                 if (is_array($_value)) {
 
-                    if (is_array($sysconf[$_setting_data['setting_name']] ?? null)) {
+                    // A saved list (e.g. allowed_counter_ip) replaces the default list;
+                    // merging would append the defaults again on every load and save.
+                    if (is_array($sysconf[$_setting_data['setting_name']] ?? null) && !array_is_list($_value)) {
                         $sysconf[$_setting_data['setting_name']] = array_merge($sysconf[$_setting_data['setting_name']], $_value);
                     } else {
                         $sysconf[$_setting_data['setting_name']] = $_value;
@@ -837,12 +839,29 @@ class utility
         $data['setting_value'] = $dbs->real_escape_string(json_encode($value));
         $query = $dbs->query("SELECT setting_value FROM setting WHERE setting_name = '{$name}'");
         if ($query->num_rows > 0) {
-            $sql_op->update('setting', $data, "setting_name='{$name}'");
+            return $sql_op->update('setting', $data, "setting_name='{$name}'");
         } else {
             // insert
             $data['setting_name'] = $name;
-            $sql_op->insert('setting', $data);
+            return $sql_op->insert('setting', $data);
         }
+    }
+
+    /**
+     * Clean bibliographic notes before saving. The OPAC prints notes as HTML,
+     * so only basic formatting tags are kept, without any attribute.
+     */
+    public static function purifyNotes($notes): string
+    {
+        if (!is_string($notes) || trim($notes) === '') return '';
+        static $purifier = null;
+        if ($purifier === null) {
+            $config = \HTMLPurifier_Config::createDefault();
+            $config->set('HTML.Allowed', 'br,p,div,span,i,em,strong,b,code');
+            $config->set('Cache.DefinitionImpl', null);
+            $purifier = new \HTMLPurifier($config);
+        }
+        return trim($purifier->purify($notes));
     }
 
 }

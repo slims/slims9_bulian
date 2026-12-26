@@ -79,11 +79,11 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
             // remove input date
             unset($data['created_at']);
             // filter update record ID
-            $updateRecordID = $dbs->escape_string(trim($_POST['updateRecordID']));
+            $updateRecordID = (integer)$_POST['updateRecordID'];
             // update the data
             $update = $sql_op->update('mst_visitor_room', $data, 'id='.$updateRecordID);
             if ($update) {
-                toastr(__('Data Successfully Updated'))->succes();
+                toastr(__('Data Successfully Updated'))->success();
                 echo '<script type="text/javascript">parent.jQuery(\'#mainContent\').simbioAJAX(parent.jQuery.ajaxHistory[0].url);</script>';
             } else { toastr(__('Data FAILED to Updated. Please Contact System Administrator')."\nDEBUG : ".$sql_op->error)->error(); }
             exit();
@@ -191,7 +191,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit visitor room data').' : <b>'.$rec_d['name'].'</b>  <br />'.__('Last Update').' '.$rec_d['updated_at'].'</div>'; //mfc
+        echo '<div class="infoBox">'.__('You are going to edit visitor room data').' : <b>'.simbio_security::escape($rec_d['name']).'</b>  <br />'.__('Last Update').' '.$rec_d['updated_at'].'</div>'; //mfc
     }
     // print out the form object
     echo $form->printOut();
@@ -216,7 +216,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     #$datagrid->modifyColumnContent(2, 'mimpikah');
     function getLink($db, $data)
     {
-        return '<a href="#" class="btn btn-link notAJAX copylink" data-code="'.$data[2].'" title="' . __('Copy this room link') . '"><i class="fa fa-clipboard"></i> ' . $data[2] . '</a>';
+        return '<a href="#" class="btn btn-link notAJAX copylink" data-code="'.simbio_security::escape($data[2]).'" title="' . __('Copy this room link') . '"><i class="fa fa-clipboard"></i> ' . simbio_security::escape($data[2]) . '</a>';
     }
 
     $datagrid->modifyColumnContent(2, 'callback{getLink}');
@@ -251,7 +251,7 @@ $(document).ready(function() {
         e.preventDefault()
         navigator.clipboard.writeText(`<?= Url::getSlimsBaseUri() ?>?p=visitor&room=${$(this).data('code')}`)
                 .then(() => {
-                    top.toastr.info('<?= __('Success copied visitor room link') ?>');
+                    top.toastr.info(<?= simbio_security::jsString(__('Success copied visitor room link')) ?>);
                 })
                 .catch(err => {
                     top.toastr.error(err);

@@ -330,10 +330,10 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
     /* Form Element(s) */
     // title
     if (!$in_pop_up) {
-        $str_input = $b_title;
+        $str_input = simbio_security::escape($b_title);
         $str_input .= '<div class="makeHidden"><a class="s-btn btn btn-default notAJAX openPopUp" href="' . MWB . 'bibliography/pop_biblio.php?inPopUp=true&action=detail&itemID=' . ($rec_d['biblio_id'] ?? '') . '&itemCollID=' . ($rec_d['item_id'] ?? '') . '" width="750" height="500" title="' . __('Edit Biblographic data') . '">' . __('Edit Biblographic data') . '</a></div>';
     } else {
-        $str_input = $b_title;
+        $str_input = simbio_security::escape($b_title);
     }
     $form->addAnything(__('Title'), $str_input);
     $form->addHidden('biblioTitle', $b_title);
@@ -412,7 +412,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="s-alert infoBox">' . __('You are going to edit Item data') . ': <b>' . $rec_d['title'] . '</b> ' //mfc
+        echo '<div class="s-alert infoBox">' . __('You are going to edit Item data') . ': <b>' . simbio_security::escape($rec_d['title']) . '</b> ' //mfc
             . '<br />' . __('Last Updated') . '&nbsp;' . date('d F Y h:i:s', strtotime($rec_d['last_update']));
         echo '</div>' . "\n";
     }
@@ -441,7 +441,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
                 $_authors .= $_biblio_d[1] . ' - ';
             }
             $_authors = substr_replace($_authors, '', -3);
-            $_output = '<div style="float: left;"><span class="title">' . $_title . '</span><div class="authors">' . $_authors . '</div></div>';
+            $_output = '<div style="float: left;"><span class="title">' . simbio_security::escape($_title) . '</span><div class="authors">' . simbio_security::escape($_authors) . '</div></div>';
             return $_output;
         }
 
@@ -485,7 +485,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
         function showTitleAuthors($obj_db, $array_data)
         {
             global $title_field_idx;
-            $_output = '<div style="float: left;"><span class="title">' . $array_data[$title_field_idx] . '</span><div class="authors">' . $array_data[$title_field_idx + 1] . '</div></div>';
+            $_output = '<div style="float: left;"><span class="title">' . simbio_security::escape($array_data[$title_field_idx]) . '</span><div class="authors">' . simbio_security::escape($array_data[$title_field_idx + 1]) . '</div></div>';
             return $_output;
         }
 
@@ -534,7 +534,7 @@ if (isset($_POST['detail']) or (isset($_GET['action']) and $_GET['action'] == 'd
 
     // is there any search
     if (isset($_GET['keywords']) && $_GET['keywords']) {
-        $keywords = utility::filterData('keywords', 'get', true, true, true);
+        $keywords = str_replace('"', '\"', utility::filterData('keywords', 'get', false, true, true));
         $searchable_fields = array('title', 'author', 'subject', 'itemcode');
         $search_str = '';
         // if no qualifier in fields

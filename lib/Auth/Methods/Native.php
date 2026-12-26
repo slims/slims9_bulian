@@ -60,7 +60,7 @@ class Native extends Contract
         $verified = password_verify($this->password, $this->data['mpasswd'] ?? '');
         if (!$verified) {
             //check if md5
-            if ($this->data['mpasswd'] == md5($this->password)) {
+            if (hash_equals((string)($this->data['mpasswd'] ?? ''), md5($this->password))) {
                 $update_password = DB::query("UPDATE member SET mpasswd = ?, last_update = CURDATE() WHERE member_id = ?", [password_hash($this->password, PASSWORD_BCRYPT), $this->username]);
                 // error check
                 if (!$update_password->isAffected()) throw new Exception(__('Failed to query user data from database with error: ') . $update_password->getError(), 500);

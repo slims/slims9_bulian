@@ -76,6 +76,11 @@ if (version_compare(phpversion(), '5.4', '<')) {
     }
 }
 
+// saving needs the write privilege
+if (isset($_POST['removeImage']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* REMOVE IMAGE */
 if (isset($_POST['removeImage']) && isset($_POST['mimg']) && isset($_POST['img'])) {
     // validate post image
@@ -88,10 +93,7 @@ if (isset($_POST['removeImage']) && isset($_POST['mimg']) && isset($_POST['img']
             $image = Storage::images();
             $postImage = stripslashes($_POST['img']);
             $postImage = str_replace('/', '', $postImage);
-            $imagePath = sprintf('persons/%s', $postImage);
-            if (!empty($postImage) && $image->isExists($imagePath)) {
-                @Storage::images()->delete($imagePath);
-            }
+            $image->deleteFile('persons', $postImage);
             $safePostImage = htmlspecialchars($postImage, ENT_QUOTES, 'UTF-8');
             exit('<script type="text/javascript">alert(\''.str_replace('{imageFilename}', $safePostImage, __('{imageFilename} successfully removed!')).'\'); $(\'#memberImage, #imageFilename\').remove();</script>');
         }
@@ -233,8 +235,11 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
             if ($valid) {
                 $imageDisk->put('persons/'.$new_filename, $filedata);
                 if ($imageDisk->isExists('persons/'.$new_filename)) {
-                    if (isset($_POST['old_member_image']) && !empty($_POST['old_member_image']) && $_POST['old_member_image'] != $new_filename) {
-                        @$imageDisk->delete('persons/'.$_POST['old_member_image']);
+                    // the old file name comes from the database, never from the request
+                    if (isset($_POST['updateRecordID'])) {
+                        $old_image_q = $dbs->query(sprintf("SELECT member_image FROM member WHERE member_id='%s'", $dbs->escape_string(trim($_POST['updateRecordID']))));
+                        $old_image = (string)($old_image_q->fetch_row()[0] ?? '');
+                        if ($old_image != $new_filename) $imageDisk->deleteFile('persons', $old_image);
                     }
                     
                     $data['member_image'] = $new_filename;
@@ -255,10 +260,8 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                 $image->isLimitExceeded($sysconf['max_image_upload']*1024);
                 // Is it really image file
                 $image->isImageFile();
-                // destroy it if failed
-                if (!empty($image->getError())) $image->destroyIfFailed();
-                // remove exif from image
-                if (empty($image->getError())) $image->cleanExifInfo();
+                // redraw the image: removes exif data and anything hidden in the file
+                $image->sanitizeImageWithGD();
             })->as('persons/' . 'member_'.$data['member_id']);
             if ($upload->getUploadStatus()) {
                 $data['member_image'] = $upload->getUploadedFileName();
@@ -319,7 +322,7 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                         toastr(__('Image Uploaded Successfully'))->success();
                     } else {
                         // write log
-                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$data['member_image'].', with error ('.$upload->error.')', 'Member Image', 'Upload failed');
+                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$data['member_image'].', with error ('.$upload->getError().')', 'Member Image', 'Upload failed');
                         toastr(__('Image FAILED to upload'))->error();
                     }
                 }
@@ -355,14 +358,14 @@ if (isset($_POST['saveData']) && $can_read && $can_write) {
                     if ($upload_status == UPLOAD_SUCCESS) {
                         // write log
                         if (isset($upload)) {
-                            writeLog('staff', $_SESSION['uid'], 'membership', $_SESSION['realname'].' upload image file '.$upload->new_filename, 'Member Image', 'Upload success');
+                            writeLog('staff', $_SESSION['uid'], 'membership', $_SESSION['realname'].' upload image file '.$upload->getUploadedFileName(), 'Member Image', 'Upload success');
                         } else {
                             writeLog('staff', $_SESSION['uid'], 'membership', $_SESSION['realname'].' taken image photo ('.$memberName.') with ID ('.$memberID.')', 'Member Image', 'Take Photo');
                         }
                         toastr(__('Image Uploaded Successfully'))->success();
                     } else {
                         // write log
-                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$upload->new_filename.', with error ('.$upload->error.')', 'member Image', 'Upload failed');
+                        writeLog('staff', $_SESSION['uid'], 'membership', 'ERROR : '.$_SESSION['realname'].' FAILED TO upload image file '.$upload->getUploadedFileName().', with error ('.$upload->getError().')', 'member Image', 'Upload failed');
                         toastr(__('Image FAILED to upload'))->error();
                     }
                 }
@@ -494,7 +497,8 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     /* RECORD FORM */
     $itemID = $dbs->escape_string(trim(isset($_POST['itemID'])?$_POST['itemID']:'0'));
     $rec_d = [];
-    if (!empty($itemID))
+    // old data may hold a member with an empty ID: open it, so the ID can be corrected
+    if (isset($_POST['itemID']))
     {
       $rec_q = $dbs->query("SELECT * FROM member WHERE member_id='$itemID'");
       $rec_d = $rec_q->fetch_assoc();
@@ -510,10 +514,12 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     $form->table_content_attr = 'class="alterCell2"';
 
     // edit mode flag set
-    if (!empty($itemID) && $rec_q->num_rows > 0) {
+    if (isset($_POST['itemID']) && $rec_q->num_rows > 0) {
         $form->edit_mode = true;
         // record ID for delete process
         $form->record_id = $itemID;
+        // the form leaves out an empty record ID
+        if (empty($itemID)) $form->addHidden('updateRecordID', $itemID);
         // form record title
         $form->record_title = $rec_d['member_name'];
         // submit button attribute
@@ -539,7 +545,6 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
             $form->addCheckBox('extend', __('Extend Membership'), $chbox_array);
             $expired_message = '<strong class="text-danger">('.__('Membership Already Expired').')</strong>';
         }
-        $form->addHidden('old_member_image', $rec_d['member_image'] ?? ''); 
     }
 
     // include custom fields file
@@ -623,7 +628,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
         $str_input .= '<img src="'.SWB.'lib/minigalnano/createthumb.php?filename=images/persons/'.urlencode(($rec_d['member_image']??'photo.png')).'&width=600&v='.date('this').'" class="img-fluid rounded" id="current_image_preview" alt="Image cover">';
         $str_input .= '</a>';
         // Tombol Remove
-        $str_input .= '<a href="'.MWB.'membership/index.php" postdata="removeImage=true&mimg='.$itemID.'&img='.($rec_d['member_image']??'photo.png').'" loadcontainer="imageFilename" class="s-margin__bottom-1 s-btn btn btn-danger btn-block rounded-0 makeHidden removeImage">'.__('Remove Image').'</a>';
+        $str_input .= '<a href="'.MWB.'membership/index.php" postdata="removeImage=true&mimg='.$itemID.'&img='.simbio_security::escape($rec_d['member_image']??'photo.png').'" loadcontainer="imageFilename" class="s-margin__bottom-1 s-btn btn btn-danger btn-block rounded-0 makeHidden removeImage">'.__('Remove Image').'</a>';
     } else {
         $str_input .= '<img src="'.SWB.'images/persons/person.png'.'?'.date('this').'" class="img-fluid rounded" id="current_image_preview" alt="Image cover">';
     }
@@ -690,11 +695,11 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     if ($form->edit_mode) {
         if (isset($rec_d['member_image'])) {
             if (Storage::images()->isExists('persons/'.$rec_d['member_image'])) {
-                echo '<div id="memberImage"><img src="'.SWB.'lib/minigalnano/createthumb.php?filename=images/persons/'.urlencode($rec_d['member_image']).'&width=120&v='.date('his').'" alt="'.$rec_d['member_name'].'" /></div>';
+                echo '<div id="memberImage"><img src="'.SWB.'lib/minigalnano/createthumb.php?filename=images/persons/'.urlencode($rec_d['member_image']).'&width=120&v='.date('his').'" alt="'.simbio_security::escape($rec_d['member_name']).'" /></div>';
             }
         }
         echo '<div class="infoBox">
-                <div>'.__('You are going to edit member data').' : <strong>'.$rec_d['member_name'].'</strong></div>
+                <div>'.__('You are going to edit member data').' : <strong>'.simbio_security::escape($rec_d['member_name']).'</strong></div>
                 <div>'.__('Last Updated').' '.date('d F Y h:i:s',strtotime($rec_d['last_update'])).' '.$expired_message.'</div>
                 <div>'.__('Leave Password field blank if you don\'t want to change the password').'</div>';
         echo '</div>'."\n";
@@ -785,7 +790,7 @@ $(document).ready(function() {
 <?php
 } else {
     /* MEMBERSHIP LIST */
-    function showMemberImage($obj_db, $array_data) {
+    function showMemberImage($obj_db, $array_data, $index) {
         global $sysconf;
         $imageDisk = Storage::images();
         $image = 'images/persons/photo.png';
@@ -796,15 +801,15 @@ $(document).ready(function() {
             if($_d[0] != NULL){     
                 $image = $imageDisk->isExists('persons/'.$_d[0])?'images/persons/'.$_d[0]:'images/persons/photo.png';
             }
-            $addr  = $_d[2]!=''?'<i class="fa fa-map-marker" aria-hidden="true"></i></i>&nbsp;'.$_d[2]:'';
-            $phone = $_d[3]!=''?'<i class="fa fa-phone" aria-hidden="true"></i>&nbsp;'.$_d[3]:'';
+            $addr  = $_d[2]!=''?'<i class="fa fa-map-marker" aria-hidden="true"></i></i>&nbsp;'.simbio_security::escape($_d[2]):'';
+            $phone = $_d[3]!=''?'<i class="fa fa-phone" aria-hidden="true"></i>&nbsp;'.simbio_security::escape($_d[3]):'';
         }
-        $imageUrl = SWB . 'lib/minigalnano/createthumb.php?filename=' . $image . '&width=600';
+        $imageUrl = SWB . 'lib/minigalnano/createthumb.php?filename=' . simbio_security::escape($image) . '&width=600';
         $_output = '<div class="media"> 
-                    <a href="'.$imageUrl.'" class="openPopUp notAJAX" title="'.$_d[1].'" width="300" height="400" >
+                    <a href="'.$imageUrl.'" class="openPopUp notAJAX" title="'.simbio_security::escape($_d[1]).'" width="300" height="400" >
                     <img class="mr-3 rounded" src="'.$imageUrl.'" alt="cover image" width="60" height: auto;></a>
                     <div class="media-body">
-                      <div class="title">'.$array_data[2].'</div>
+                      <div class="title">'.simbio_security::escape($array_data[$index]).'</div>
                       <div class="sub">'.$phone.'</div>
                       <div class="sub">'.$addr.'</div>
                     </div>
@@ -858,11 +863,11 @@ $(document).ready(function() {
     if ((isset($_GET['keywords']) AND $_GET['keywords']) OR isset($_GET['expire'])) {
         if (isset($_GET['expire'])) {
             echo '<div class="infoBox">';
-            echo '<input type="button" value="'.__('Extend Selected Member(s)').'" onclick="javascript: if (confirm(\''.__('Are you sure to EXTEND membership for selected members?').'\')) { $(\'#mainContent\').simbioAJAX(\''.MWB.'membership/index.php?expire=1\', { method: \'post\', addData: $(\'#memberList\').serialize() + \'&batchExtend=true\' } ); }" class="s-btn btn btn-primary" />';
+            echo '<input type="button" value="'.__('Extend Selected Member(s)').'" onclick="javascript: if (confirm('.simbio_security::escape(simbio_security::jsString(__('Are you sure to EXTEND membership for selected members?'))).')) { $(\'#mainContent\').simbioAJAX(\''.MWB.'membership/index.php?expire=1\', { method: \'post\', addData: $(\'#memberList\').serialize() + \'&batchExtend=true\' } ); }" class="s-btn btn btn-primary" />';
             echo '</div>';
             if (isset($_GET['numExtended']) AND $_GET['numExtended'] > 0) {
                 echo '<div class="infoBox mt-1">';
-                echo '<strong>'.$_GET['numExtended'].'</strong> '.__('members extended!'); //mfc
+                echo '<strong>'.(int)$_GET['numExtended'].'</strong> '.__('members extended!'); //mfc
                 echo '</div>';
             }
         }

@@ -27,7 +27,11 @@ try {
     $filenameinput = pathinfo($filenameInputRaw);
     $storageName = explode('/', $filenameinput['dirname'])[0] ?? 'uknown';
     $filename = str_replace($storageName, '', $filenameinput['dirname']) . '/' . $filenameinput['basename'];
-    $storage = Storage::{$storageName}();
+
+    // anyone can call this file, so it only serves the public images folder.
+    // Attachments in repository have access rules that are not checked here
+    if ($storageName !== 'images') Thumb::setError();
+    $storage = Storage::images();
     // thumb instance need parameter 1st as path to image file
     $thumbnail = new Thumb($storage, $filename);
 
@@ -37,13 +41,6 @@ try {
 
     // Set cache destination
     $thumbnail->setCacheOption('folder', SB . 'images/cache/');
-
-    // Set cache file path
-    $thumbnail->setCacheOption('file', 
-        $thumbnail->getCacheOption('folder') . 
-        $thumbnail->getCacheOption('prefix') . 
-        basename($thumbnail->getFilePath())
-    );
 
     // check image permission and attribution
     $thumbnail->isFileAllow()->orError();

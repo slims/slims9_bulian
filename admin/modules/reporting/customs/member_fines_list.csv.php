@@ -46,25 +46,28 @@ $finesStatement = \SLiMS\DB::getInstance()
                         ->prepare('SELECT f.debet `' . __('Debet') . '`,f.credit `' . __('Credit') . '`, f.fines_date `' . __('Fines Date') . '`, f.description `' . __('Description') . '` 
                                     FROM fines AS f WHERE f.member_id= ? ' . $date_criteria);
 
+// a double quote inside a value is doubled
+$quote = fn($value) => '"' . str_replace('"', '""', \SLiMS\Csv\Formula::escape($value)) . '"';
+
 $columns = '';
 foreach ($_SESSION['csvData']??[] as $memberId => $value) {
     $finesStatement->execute(array_merge([$memberId], $executeDate));
 
     if (empty($columns))
     {
-        $columns .= '"' . __('Member Name') . '";"' . __('Member ID') . '";';
+        $columns .= $quote(__('Member Name')) . ';' . $quote(__('Member ID')) . ';';
         for ($i = 0; $i < $finesStatement->columnCount(); $i++) {
             $col = $finesStatement->getColumnMeta($i);
-            $columns .= '"' . $col['name'] . '";';
+            $columns .= $quote($col['name']) . ';';
         }
         echo $columns . "\n";
     }
 
     $no = 0;
     while ($data = $finesStatement->fetch(PDO::FETCH_NUM)) {
-        if ($no == 0) echo '"' . $value['data'][0] . '";"'.$memberId.'";';
+        if ($no == 0) echo $quote($value['data'][0]) . ';' . $quote($memberId) . ';';
         if ($no > 0) echo '"";"";';
-        echo '"' . implode('";"', $data) . '"'  . "\n";
+        echo implode(';', array_map($quote, $data)) . "\n";
         $no++;
     }
 }

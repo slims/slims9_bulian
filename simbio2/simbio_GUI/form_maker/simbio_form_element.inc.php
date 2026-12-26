@@ -62,7 +62,7 @@ class simbio_fe_text extends abs_simbio_form_element
       $_disabled = ' disabled="disabled"';
     } else { $_disabled = ''; }
     if ($this->element_helptext) {
-      $this->element_attr .= ' title="'.$this->element_helptext.'"';
+      $this->element_attr .= ' title="'.simbio_security::escape($this->element_helptext).'"';
     }
     // maxlength attribute
     if (!stripos($this->element_attr, 'maxlength')) {
@@ -79,19 +79,19 @@ class simbio_fe_text extends abs_simbio_form_element
     // checking element type
     if ($this->element_type == 'textarea') {
       $_buffer .= '<textarea name="'.$this->element_name.'" id="'.$_elID.'" '.$this->element_attr.''.$_disabled.'>';
-      $_buffer .= $this->element_value;
+      $_buffer .= simbio_security::escape($this->element_value);
       $_buffer .= '</textarea>'."\n";
     } else if (stripos($this->element_type, 'date', 0) !== false) {
       // Modified by Eddy Subratha
       // Remove class="dateInput" because it should be defined by $this->element_attr
       // $_buffer .= '<div class="dateField"><input class="dateInput" type="'.$this->element_type.'" name="'.$this->element_name.'" id="'.$_elID.'" ';
       $_buffer .= '<div class="dateField">';
-      $_buffer .= '<input type="'.$this->element_type.'" name="'.$this->element_name.'" id="'.$_elID.'" value="'.$this->element_value.'" '.$this->element_attr.''.$_disabled.' />';
+      $_buffer .= '<input type="'.$this->element_type.'" name="'.$this->element_name.'" id="'.$_elID.'" value="'.simbio_security::escape($this->element_value).'" '.$this->element_attr.''.$_disabled.' />';
       $_buffer .= '<a class="calendarLink notAJAX" onclick="javascript: dateType = \''.$this->element_type.'\'; openCalendar(\''.$_elID.'\');" title="Open Calendar"></a>';
       $_buffer .= '</div>'."\n";
     } else {
       $_buffer .= '<input type="'.$this->element_type.'" name="'.$this->element_name.'" id="'.$_elID.'" ';
-      $_buffer .= 'value="'.$this->element_value.'" '.$this->element_attr.''.$_disabled.' />'."\n";
+      $_buffer .= 'value="'.simbio_security::escape($this->element_value).'" '.$this->element_attr.''.$_disabled.' />'."\n";
     }
 
      return $_buffer;
@@ -112,7 +112,7 @@ class simbio_fe_select extends abs_simbio_form_element
       $_disabled = ' disabled="disabled"';
     } else { $_disabled = ''; }
     if ($this->element_helptext) {
-      $this->element_attr .= ' title="'.$this->element_helptext.'"';
+      $this->element_attr .= ' title="'.simbio_security::escape($this->element_helptext).'"';
     }
     $_buffer = '<select name="'.$this->element_name.'" id="'.$this->element_name.'" '.$this->element_attr.''.$_disabled.'>'."\n";
     foreach ($this->element_options as $option) {
@@ -120,19 +120,19 @@ class simbio_fe_select extends abs_simbio_form_element
         // if the selected element is an array then
         // the selected option is also multiple to
         if (is_array($this->element_value)) {
-          $_buffer .= '<option value="'.$option.'" '.(in_array($option, $this->element_value)?'selected':'').'>';
-          $_buffer .= $option.'</option>'."\n";
+          $_buffer .= '<option value="'.simbio_security::escape($option).'" '.(in_array($option, $this->element_value)?'selected':'').'>';
+          $_buffer .= simbio_security::escape($option).'</option>'."\n";
         } else {
-          $_buffer .= '<option value="'.$option.'" '.(($option == $this->element_value)?'selected':'').'>';
-          $_buffer .= $option.'</option>'."\n";
+          $_buffer .= '<option value="'.simbio_security::escape($option).'" '.(($option == $this->element_value)?'selected':'').'>';
+          $_buffer .= simbio_security::escape($option).'</option>'."\n";
         }
       } else {
         if (is_array($this->element_value)) {
-          $_buffer .= '<option value="'.$option[0].'" '.(in_array($option[0], $this->element_value)?'selected':'').'>';
-          $_buffer .= $option[1].'</option>'."\n";
+          $_buffer .= '<option value="'.simbio_security::escape($option[0]).'" '.(in_array($option[0], $this->element_value)?'selected':'').'>';
+          $_buffer .= simbio_security::escape($option[1]).'</option>'."\n";
         } else {
-          $_buffer .= '<option value="'.$option[0].'" '.(($option[0] == $this->element_value)?'selected':'').'>';
-          $_buffer .= $option[1].'</option>'."\n";
+          $_buffer .= '<option value="'.simbio_security::escape($option[0]).'" '.(($option[0] == $this->element_value)?'selected':'').'>';
+          $_buffer .= simbio_security::escape($option[1]).'</option>'."\n";
         }
       }
     }
@@ -155,7 +155,7 @@ class simbio_fe_AJAX_select extends abs_simbio_form_element
 
   public function out()
   {
-    $_buffer = '<input type="text" autocomplete="off" id="'.$this->element_name.'" name="'.$this->element_name.'" class="'.$this->element_css_class.' notAJAX" onkeyup="showDropDown(\''.$this->handler_URL.'\', \''.$this->element_name.'\', \''.$this->additional_params.'\')" value="'.$this->element_value.'" />';
+    $_buffer = '<input type="text" autocomplete="off" id="'.$this->element_name.'" name="'.$this->element_name.'" class="'.$this->element_css_class.' notAJAX" onkeyup="showDropDown(\''.$this->handler_URL.'\', \''.$this->element_name.'\', \''.$this->additional_params.'\')" value="'.simbio_security::escape($this->element_value).'" />';
     $_buffer .= '<ul class="'.$this->element_dd_list_class.'" id="'.$this->element_name.'List"><li style="padding: 2px; font-weight: bold;">'.$this->element_dd_list_default_text.'</li></ul>';
 
     return $_buffer;
@@ -188,7 +188,7 @@ class simbio_fe_checkbox extends abs_simbio_form_element
       $_disabled = ' disabled="disabled"';
     } else { $_disabled = ''; }
     if ($this->element_helptext) {
-      $_helptext .= ' title="'.$this->element_helptext.'"';
+      $_helptext .= ' title="'.simbio_security::escape($this->element_helptext).'"';
     }
     $_buffer = '';
     if ($_elmnt_num <= $_row_column) {
@@ -196,12 +196,12 @@ class simbio_fe_checkbox extends abs_simbio_form_element
         $uniqId = md5($this->element_name . $_cbox[0]);
         if (is_array($this->element_value)) {
           $_buffer .= '<div '.$_helptext.'><input type="checkbox" id="simbio-checkbox-'.$uniqId.'" name="'.$this->element_name.'[]"'
-            .' value="'.$_cbox[0].'" style="border: 0;" '.(in_array($_cbox[0], $this->element_value)?'checked':'').$_disabled.' />'
-            .' <label for="simbio-checkbox-'.$uniqId.'">'.$_cbox[1]."</label></div>\n";
+            .' value="'.simbio_security::escape($_cbox[0]).'" style="border: 0;" '.(in_array($_cbox[0], $this->element_value)?'checked':'').$_disabled.' />'
+            .' <label for="simbio-checkbox-'.$uniqId.'">'.simbio_security::escape($_cbox[1])."</label></div>\n";
         } else {
           $_buffer .= '<div '.$_helptext.'><input type="checkbox" id="simbio-checkbox-'.$uniqId.'" name="'.$this->element_name.'[]"'
-            .' value="'.$_cbox[0].'" style="border: 0;" '.(($_cbox[0] == $this->element_value)?'checked':'').$_disabled.' />'
-            .' <label for="simbio-checkbox-'.$uniqId.'">'.$_cbox[1]."</label></div>\n";
+            .' value="'.simbio_security::escape($_cbox[0]).'" style="border: 0;" '.(($_cbox[0] == $this->element_value)?'checked':'').$_disabled.' />'
+            .' <label for="simbio-checkbox-'.$uniqId.'">'.simbio_security::escape($_cbox[1])."</label></div>\n";
         }
       }
     } else {
@@ -214,12 +214,12 @@ class simbio_fe_checkbox extends abs_simbio_form_element
           $uniqId = md5($this->element_name . $_cbox[0]);
           if (is_array($this->element_value)) {
             $_buffer .= '<div><input type="checkbox" id="simbio-checkbox-'.$uniqId.'" name="'.$this->element_name.'[]"'
-              .' value="'.$_cbox[0].'" style="border: 0;" '.(in_array($_cbox[0], $this->element_value)?'checked':'').$_disabled.' />'
-              .' <label for="simbio-checkbox-'.$uniqId.'">'.$_cbox[1]."</label></div>\n";
+              .' value="'.simbio_security::escape($_cbox[0]).'" style="border: 0;" '.(in_array($_cbox[0], $this->element_value)?'checked':'').$_disabled.' />'
+              .' <label for="simbio-checkbox-'.$uniqId.'">'.simbio_security::escape($_cbox[1])."</label></div>\n";
           } else {
             $_buffer .= '<div><input type="checkbox" id="simbio-checkbox-'.$uniqId.'" name="'.$this->element_name.'[]"'
-              .' value="'.$_cbox[0].'" style="border: 0;" '.(($_cbox[0] == $this->element_value)?'checked':'').$_disabled.' />'
-              .' <label for="simbio-checkbox-'.$uniqId.'">'.$_cbox[1]."</label></div>\n";
+              .' value="'.simbio_security::escape($_cbox[0]).'" style="border: 0;" '.(($_cbox[0] == $this->element_value)?'checked':'').$_disabled.' />'
+              .' <label for="simbio-checkbox-'.$uniqId.'">'.simbio_security::escape($_cbox[1])."</label></div>\n";
           }
         }
         $_buffer .= '</td>'."\n";
@@ -255,7 +255,7 @@ class simbio_fe_radio extends abs_simbio_form_element
     $_helptext = '';
 
     if ($this->element_helptext) {
-      $_helptext .= ' title="'.$this->element_helptext.'"';
+      $_helptext .= ' title="'.simbio_security::escape($this->element_helptext).'"';
     }
 
     // chunk the array into pieces of array
@@ -268,12 +268,12 @@ class simbio_fe_radio extends abs_simbio_form_element
       foreach ($_chunk as $order => $_radio) {
         if ($_radio[0] == $this->element_value) {
           $_buffer .= '<div><input style="cursor:pointer" type="radio" name="'.$this->element_name.'" id="'.$this->element_name.$order.'"'
-            .' value="'.$_radio[0].'" style="border: 0;" checked />'
-            .' <label style="cursor:pointer" for="'.$this->element_name.$order.'">'.$_radio[1]."</label></div>\n";
+            .' value="'.simbio_security::escape($_radio[0]).'" style="border: 0;" checked />'
+            .' <label style="cursor:pointer" for="'.$this->element_name.$order.'">'.simbio_security::escape($_radio[1])."</label></div>\n";
         } else {
           $_buffer .= '<div><input style="cursor:pointer" type="radio" name="'.$this->element_name.'" id="'.$this->element_name.$order.'"'
-            .' value="'.$_radio[0].'" style="border: 0;" />'
-            .' <label style="cursor:pointer" for="'.$this->element_name.$order.'">'.$_radio[1]."</label></div>\n";
+            .' value="'.simbio_security::escape($_radio[0]).'" style="border: 0;" />'
+            .' <label style="cursor:pointer" for="'.$this->element_name.$order.'">'.simbio_security::escape($_radio[1])."</label></div>\n";
         }
       }
       $_buffer .= '</td>';

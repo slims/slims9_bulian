@@ -10513,6 +10513,274 @@ msgstr "Masuk"
 msgid "Put some keyword(s)..."
 msgstr "Masukkan kata kunci..."
 
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Page Margin"
+msgstr "Margin Halaman Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Items Per Row"
+msgstr "Jumlah Barkod per Baris"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Items Margin"
+msgstr "Jarak Antar Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Box Width"
+msgstr "Lebar Kotak Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Box Height"
+msgstr "Tinggi Kotak Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Include Header Text"
+msgstr "Sertakan Teks Header Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Cut Title"
+msgstr "Potong Judul Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Header Text"
+msgstr "Teks Header Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Fonts"
+msgstr "Fonta Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Font Size"
+msgstr "Ukuran Fonta Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Border Size"
+msgstr "Ukuran Garis Tepi Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Page Margin"
+msgstr "Margin Halaman"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Items Per Row"
+msgstr "Jumlah Item per Baris"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Items Margin"
+msgstr "Jarak Antar Item"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Header Text"
+msgstr "Sertakan Teks Header"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Header Text"
+msgstr "Teks Header"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Fonts"
+msgstr "Fonta"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Font Size"
+msgstr "Ukuran Fonta"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Border Size"
+msgstr "Ukuran Garis Tepi"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Template"
+msgstr "Templat"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Id Label"
+msgstr "Sertakan Label ID"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Name Label"
+msgstr "Sertakan Label Nama"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Pin Label"
+msgstr "Sertakan Label Nomor Identitas"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Inst Label"
+msgstr "Sertakan Label Institusi"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Email Label"
+msgstr "Sertakan Label Surel"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Address Label"
+msgstr "Sertakan Label Alamat"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Barcode Label"
+msgstr "Sertakan Label Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Include Expired Label"
+msgstr "Sertakan Label Masa Berlaku"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Front Logo Width"
+msgstr "Lebar Logo Depan"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Front Logo Height"
+msgstr "Tinggi Logo Depan"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Front Logo Left"
+msgstr "Posisi Kiri Logo Depan"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Front Logo Top"
+msgstr "Posisi Atas Logo Depan"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Back Logo Width"
+msgstr "Lebar Logo Belakang"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Back Logo Height"
+msgstr "Tinggi Logo Belakang"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Back Logo Left"
+msgstr "Posisi Kiri Logo Belakang"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Back Logo Top"
+msgstr "Posisi Atas Logo Belakang"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Photo Left"
+msgstr "Posisi Kiri Foto"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Photo Top"
+msgstr "Posisi Atas Foto"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Photo Width"
+msgstr "Lebar Foto"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Photo Height"
+msgstr "Tinggi Foto"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Bio Font Size"
+msgstr "Ukuran Fonta Biodata"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Bio Font Weight"
+msgstr "Ketebalan Fonta Biodata"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Bio Label Width"
+msgstr "Lebar Label Biodata"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Officials Id"
+msgstr "Nomor Identitas Petugas"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Stamp File"
+msgstr "Berkas Stempel"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Signature File"
+msgstr "Berkas Tanda Tangan"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Stamp Left"
+msgstr "Posisi Kiri Stempel"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Stamp Top"
+msgstr "Posisi Atas Stempel"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Stamp Width"
+msgstr "Lebar Stempel"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Stamp Height"
+msgstr "Tinggi Stempel"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Exp Left"
+msgstr "Posisi Kiri Masa Berlaku"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Exp Top"
+msgstr "Posisi Atas Masa Berlaku"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Exp Width"
+msgstr "Lebar Masa Berlaku"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Exp Height"
+msgstr "Tinggi Masa Berlaku"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Left"
+msgstr "Posisi Kiri Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Top"
+msgstr "Posisi Atas Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Width"
+msgstr "Lebar Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Barcode Height"
+msgstr "Tinggi Barkod"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Address Left"
+msgstr "Posisi Kiri Alamat"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Address Top"
+msgstr "Posisi Atas Alamat"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Shelf List Card"
+msgstr "Kartu Shelf List"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Title Card"
+msgstr "Kartu Judul"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Author Card"
+msgstr "Kartu Pengarang"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Subject Card"
+msgstr "Kartu Subjek"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "(options)"
+msgstr "(pilihan)"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Member Card"
+msgstr "Kartu Anggota"
+
+#: admin/modules/bibliography/print_settings.php
+msgid "Catalog"
+msgstr "Katalog"
+
 #~ msgid "Create database connection"
 #~ msgstr "Membuat koneksi pangkalan data"
 
@@ -10789,9 +11057,6 @@ msgstr "Masukkan kata kunci..."
 #~ msgid "Add to print queue"
 #~ msgstr "Tambahkan dalam antrian cetak?"
 
-#~ msgid "Fonts"
-#~ msgstr "Fonta"
-
 #~ msgid "Georgia"
 #~ msgstr "Georgia"
 
@@ -10834,26 +11099,7 @@ msgstr "Masukkan kata kunci..."
 #~ msgstr "Lucida Console"
 
 #, fuzzy
-#~| msgid "Rules Font Size"
-#~ msgid "Font Size"
-#~ msgstr "Ukurang Fonta Aturan"
-
-#~ msgid "Page Margin"
-#~ msgstr "Marjin Halaman"
-
-#~ msgid "Items Per Row"
-#~ msgstr "Item per Baris"
-
-#, fuzzy
-#~| msgid "Item Location"
-#~ msgid "Items Margin"
-#~ msgstr "Lokasi Eksemplar"
-
-#, fuzzy
 #~| msgid "Barcode Size"
-#~ msgid "Border Size"
-#~ msgstr "Ukuran Barkod"
-
 #~ msgid "Border Color<br><small>hex color</small>"
 #~ msgstr "Warna Garis Batas<br><small>Kode Hex Warna</small>"
 
@@ -10883,16 +11129,6 @@ msgstr "Masukkan kata kunci..."
 #~| msgid "Rules Font Size"
 #~ msgid "Callnumber Fonts Size"
 #~ msgstr "Ukurang Fonta Aturan"
-
-#, fuzzy
-#~| msgid "Back Header1 Text"
-#~ msgid "Include Header Text"
-#~ msgstr "Teks Belakang Header1"
-
-#, fuzzy
-#~| msgid "Back Header1 Text"
-#~ msgid "Header Text"
-#~ msgstr "Teks Belakang Header1"
 
 #, fuzzy
 #~| msgid "Back Header1 Font Size"

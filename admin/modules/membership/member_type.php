@@ -57,7 +57,7 @@ if (isset($_POST['saveData']) AND $can_read AND $can_write) {
         utility::jsToastr(__('Member Type'),__('Member Type Name can\'t be empty'),'error'); //mfc
         exit();
     } else {
-        $data['member_type_name'] = $dbs->escape_string($memberTypeName);
+        $data['member_type_name'] = $memberTypeName;
         # loan_limit
         if (isset($_POST['loanLimit'])) {
             if ( (is_numeric($_POST['loanLimit'])) AND ($_POST['loanLimit'] > 0) ) {
@@ -315,7 +315,7 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
 
     // edit mode messagge
     if ($form->edit_mode) {
-        echo '<div class="infoBox">'.__('You are going to edit member data').' : <b>'.$rec_d['member_type_name'].'</b> <br />'.__('Last Updated').' '.$rec_d['last_update'].'</div>'."\n"; //mfc
+        echo '<div class="infoBox">'.__('You are going to edit member data').' : <b>'.simbio_security::escape($rec_d['member_type_name']).'</b> <br />'.__('Last Updated').' '.$rec_d['last_update'].'</div>'."\n"; //mfc
     }
     // print out the form object
     echo $form->printOut();

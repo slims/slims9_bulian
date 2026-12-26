@@ -149,9 +149,15 @@ if ( $files_disk->isExists($csv_file) ) :
             $table->appendTableRow(explode(',', $header));
 
             // iterate field data
-            $reader->each(function(&$field, $row, $index, $column_value) use($table) {
+            $section = $_SESSION['csv']['section'];
+            $reader->each(function(&$field, $row, $index, $column_value) use($table, $section) {
+                $field[$index] = htmlspecialchars($field[$index] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                // long bibliographic notes scroll inside their cell
+                if ($section === 'biblio' && $index === 12 && strlen($column_value ?? '') > 50) {
+                    $field[$index] = '<div style="height: 250px; overflow-y: auto;">' . $field[$index] . '</div>';
+                }
+
                 // set cell attribute
-                if ($index != 12) $field[$index] = htmlspecialchars($field[$index]);
 
                 $table->setCellAttr($row, $index+1, 'class="alterCell" valign="top" style="width: '.strlen($column_value).'px;"');
 
@@ -206,7 +212,7 @@ if ( $files_disk->isExists($csv_file) ) :
             $('.perpage').change(function(){
                 let number = $(this).val()
 
-                if (number == 0 && !confirm('<?= __('Loading all the data in the preview section may take longer. Would you like to continue the process?') ?>'))
+                if (number == 0 && !confirm(<?= simbio_security::jsString(__('Loading all the data in the preview section may take longer. Would you like to continue the process?')) ?>))
                 {
                     $(this).val() = 5
                     return;

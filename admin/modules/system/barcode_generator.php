@@ -114,13 +114,13 @@ if (isset($_POST['saveData']) AND $can_write) {
     foreach ($_POST['barcode'] as $barcode_text) {
       if (!empty($barcode_text)) {
         $barcode_text = trim($barcode_text);
-        echo '$.ajax({url: \''.SWB.'lib/phpbarcode/barcode.php?code='.$barcode_text.'&encoding='.$sysconf['barcode_encoding'].'&scale='.$size.'&mode=png\', type: \'GET\', error: function() { alert(\''.__('Error creating barcode!').'\'); } });'."\n";
+        echo '$.ajax({url: \''.SWB.'lib/phpbarcode/barcode.php?code='.$barcode_text.'&encoding='.$sysconf['barcode_encoding'].'&scale='.$size.'&mode=png\', type: \'GET\', error: function() { alert('.simbio_security::jsString(__('Error creating barcode!')).'); } });'."\n";
         // add to sessions
         $_SESSION['barcodes'][] = $barcode_text;
       }
     }
 
-    echo 'alert(\''.__('Barcode generation finished').'\')'."\n";
+    echo 'alert('.simbio_security::jsString(__('Barcode generation finished')).')'."\n";
     echo 'location.href = \''.$_SERVER['PHP_SELF'].'\''."\n";
     echo '</script>';
   }

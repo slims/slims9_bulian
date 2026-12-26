@@ -1,4 +1,4 @@
-FROM php:8.3.13-apache
+FROM php:8.5-apache
 
 RUN apt-get update \
     && apt-get install -y libicu-dev libxml2-dev libzip-dev libpng-dev libonig-dev libjpeg62-turbo libjpeg62-turbo-dev libfreetype6-dev \
@@ -19,6 +19,7 @@ COPY . /var/www/html
 
 RUN composer install
 
+RUN chown -R www-data:www-data /var/www/html/config
 RUN chown -R www-data:www-data /var/www/html/files
 RUN chown -R www-data:www-data /var/www/html/images
 RUN chown -R www-data:www-data /var/www/html/repository

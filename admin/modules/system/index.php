@@ -46,13 +46,15 @@ require LIB.'ip_based_access.inc.php';
 do_checkIP('smc');
 do_checkIP('smc-system');
 
+// check session first, so anonymous requests are sent to the login page
+require SB.'admin/default/session_check.inc.php';
+
 // only administrator have privileges to change global settings
 if ($_SESSION['uid'] != 1) {
     header('Location: '.MWB.'system/content.php');
     die();
 }
 
-require SB.'admin/default/session_check.inc.php';
 require SIMBIO.'simbio_FILE/simbio_directory.inc.php';
 require SIMBIO.'simbio_GUI/form_maker/simbio_form_table_AJAX.inc.php';
 require SIMBIO.'simbio_GUI/table/simbio_table.inc.php';
@@ -232,7 +234,7 @@ if (isset($_POST['updateData'])) {
 
     $allowed_counter_ip = utility::filterData('allowed_counter_ip', 'post', true, true, true);
     $allowed_counter_ip = explode(';', $allowed_counter_ip);
-    $allowed_counter_ip = array_map(function ($ip) {return trim($ip);}, $allowed_counter_ip);
+    $allowed_counter_ip = array_values(array_unique(array_filter(array_map('trim', $allowed_counter_ip), 'strlen')));
     utility::addOrUpdateSetting('allowed_counter_ip', $allowed_counter_ip);
 
     // reserve
@@ -466,7 +468,7 @@ $options = null;
 $options[] = array('0', __('Disable'));
 $options[] = array('1', __('Enable'));
 $form->addSelectList('enable_counter_by_ip', __('Visitor Counter by IP'), $options, $sysconf['enable_counter_by_ip']?'1':'0','class="form-control col-3"');
-$ip_value = is_array($sysconf['allowed_counter_ip']) ? $sysconf['allowed_counter_ip'] : [];
+$ip_value = is_array($sysconf['allowed_counter_ip']) ? array_unique($sysconf['allowed_counter_ip']) : [];
 $form->addTextField('textarea','allowed_counter_ip', __('Allowed Counter IP'), implode('; ', $ip_value),'style="width: 100%;" class="form-control"', __('Separate ip with ;'));
 
 $form->addSelectList('enable_visitor_limitation', __('Visitor Limitation by Time'), $options, $sysconf['enable_visitor_limitation']?'1':'0','class="form-control col-3"');

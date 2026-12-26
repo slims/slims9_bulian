@@ -64,7 +64,7 @@ foreach ($dataset as $key => $value) {
     <div class="s-dashboard-legend">
     <?php
     foreach ($legend as $labels => $color) {
-        echo '<i class="fa fa-square" style="color:'.$color.';"></i>&nbsp;'.__(ucfirst(str_replace('_', ' ',$labels))).'&nbsp;';
+        echo '<i class="fa fa-square" style="color:'.$color.';"></i>&nbsp;'.simbio_security::escape(__(ucfirst(str_replace('_', ' ',$labels)))).'&nbsp;';
     }
     ?>
     </div>           
@@ -74,8 +74,8 @@ foreach ($dataset as $key => $value) {
 $(function(){  
 	var ct = $('#chartjs').get(0).getContext("2d");
     var lineChartData = {
-      labels : <?php echo json_encode($label)?>,
-      datasets : <?php echo json_encode($data)?>
+      labels : <?php echo json_encode($label, JSON_HEX_TAG)?>,
+      datasets : <?php echo json_encode($data, JSON_HEX_TAG)?>
     }
     $(window).resize( respondCanvas );
     function respondCanvas(){ 

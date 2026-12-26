@@ -76,6 +76,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'download_sample')
 // max chars in line for file operations
 $max_chars = 1024*100;
 
+// saving needs the write privilege
+if (isset($_POST['doImport']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['doImport'])) {
     if ( empty($_FILES['importFile']['name']) && !isset($_SESSION['csv']['name']) ) {  
         utility::jsToastr(__('Import Tool'), __('No CSV file selected to import, please choose CSV file first!'), 'error');
@@ -200,6 +205,7 @@ if (isset($_POST['doImport'])) {
                     // get an array of field
                     $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
                     if ($field) {
+                        $field = array_map(['SLiMS\Csv\Formula', 'unescape'], $field);
                         // preprocess fields
                         $item_code = $field[0];
                         $title = $field[18];
@@ -230,6 +236,7 @@ if (isset($_POST['doImport'])) {
                             array_unshift($field, $biblio_id);
                             // echo "<pre>".print_r($field, true)."<pre>";
                             $state_insert->execute($field);
+                            $updated_row += $state_insert->rowCount();
                         } else {
                             unset($field[0], $field[18]);
                             $field[] = $item_code;
@@ -237,6 +244,7 @@ if (isset($_POST['doImport'])) {
                             $field = array_values($field);
                             // echo "<pre>".print_r($field, true)."<pre>";
                             $state_update->execute($field);
+                            $updated_row++;
                         }
                         /*
                         // strip escape chars from all fields
@@ -346,7 +354,7 @@ if (isset($_POST['doImport'])) {
         $end_time = time();
         $import_time_sec = $end_time-$start_time;
         writeLog('staff', $_SESSION['uid'], 'bibliography', 'Importing '.$updated_row.' item records from file : '.$fileName);
-        $label = str_replace(['{row_count}','{time_to_finish}'], [$row_count, $import_time_sec], __('Success imported <strong>{row_count}</strong> title in <strong>{time_to_finish}</strong> second'));
+        $label = str_replace(['{row_count}','{time_to_finish}'], [$updated_row, $import_time_sec], __('Success imported <strong>{row_count}</strong> title in <strong>{time_to_finish}</strong> second'));
         exit(<<<HTML
         <script>
         parent.\$('.infoBox').html('{$label}')

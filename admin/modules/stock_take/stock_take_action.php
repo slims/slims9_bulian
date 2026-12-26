@@ -50,7 +50,7 @@ if (isset($_POST['itemCode'])) {
     $item_code = utility::filterData('itemCode', 'post', true, true, true);
     if (!$item_code) {
         echo '<script type="text/javascript">'."\n";
-        echo 'parent.$(\'#stError\').html(\''.__('Please enter a valid item code/barcode. You enter a BLANK code!').'\')';
+        echo 'parent.$(\'#stError\').text('.simbio_security::jsString(__('Please enter a valid item code/barcode. You enter a BLANK code!')).')';
         echo '.css( {\'display\': \'block\'} );'."\n";
         echo 'parent.$(\'#itemCode\').val(\'\').focus();'."\n";
         echo '</script>';
@@ -65,13 +65,13 @@ if (isset($_POST['itemCode'])) {
             // record to log
             writeLog('staff', $_SESSION['uid'], 'stock_take', 'Stock Take ERROR : '.sprintf(__('Item %s (%s) is currently ON LOAN'),$item_check_d['title'],$item_check_d['item_code']), 'Error', 'On Loan');
             echo '<script type="text/javascript">'."\n";
-            echo 'parent.$(\'#stError\').html(\''.sprintf(__('Item %s is currently ON LOAN'), $item_code).'\')';
+            echo 'parent.$(\'#stError\').text('.simbio_security::jsString(sprintf(__('Item %s is currently ON LOAN'), $item_check_d['item_code'])).')';
             echo '.css( {\'display\': \'block\'} );'."\n";
             echo 'parent.$(\'#itemCode\').val(\'\').focus();'."\n";
             echo '</script>';
         } else if ($item_check_d['status'] == 'e') {
             echo '<script type="text/javascript">'."\n";
-            echo 'parent.$(\'#stError\').html(\''.sprintf(__('Item %s is already SCANNED!'), $item_code).'\')';
+            echo 'parent.$(\'#stError\').text('.simbio_security::jsString(sprintf(__('Item %s is already SCANNED!'), $item_check_d['item_code'])).')';
             echo '.css( {\'display\': \'block\'} );'."\n";
             echo 'parent.$(\'#itemCode\').val(\'\').focus();'."\n";
             echo '</script>';
@@ -82,7 +82,7 @@ if (isset($_POST['itemCode'])) {
             }
             // current time
             $curr_time = date('Y-m-d H:i:s');
-            $update = $dbs->query("UPDATE stock_take_item SET status='e', checked_by='".$_SESSION['realname']."', last_update='".$curr_time."' WHERE item_code='$item_code'");
+            $update = $dbs->query("UPDATE stock_take_item SET status='e', checked_by='".$dbs->escape_string($_SESSION['realname'])."', last_update='".$curr_time."' WHERE item_code='$item_code'");
             $update = $dbs->query("UPDATE stock_take SET total_item_lost=total_item_lost-1, total_item_exists=total_item_exists+1 WHERE is_active=1");
             // execute registered hook
             \SLiMS\Plugins::run(\SLiMS\Plugins::STOCKTAKE_AFTER_ITEM_CHECKED, [$item_code]);
@@ -96,12 +96,12 @@ if (isset($_POST['itemCode'])) {
             if($_q->num_rows > 0){
                 $_d = $_q->fetch_row()[0];
                 if($_d == NULL){
-                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$stock_take_users."' WHERE is_active=1");
+                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$dbs->escape_string($stock_take_users)."' WHERE is_active=1");
                 }else{
                     $user = unserialize($_d);
                     $user[$_SESSION['realname']] = $_SESSION['realname'];
                     $stock_take_users = serialize($user);
-                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$stock_take_users."' WHERE is_active=1");
+                    $update = $dbs->query("UPDATE stock_take SET stock_take_users='".$dbs->escape_string($stock_take_users)."' WHERE is_active=1");
                 }
             }
             echo '<script type="text/javascript">'."\n";
@@ -116,16 +116,16 @@ if (isset($_POST['itemCode'])) {
                      WHERE item.item_code = '%s' AND mst_item_status.skip_stock_take=1", $item_code));
         if ($status_q->num_rows > 0) {
             $message = 'Stock Take ERROR : '.sprintf(__('Item Code (%s) have rule to skipped by stock take'),$item_code);
-            $alert = sprintf(__('Item Code %s have rule to skipped by stock take'),$item_code);
+            $alert = sprintf(__('Item Code %s have rule to skipped by stock take'),stripslashes($item_code));
         } else {
             $message = 'Stock Take ERROR : '.sprintf(__('Item Code (%s) doesnt exists in stock take data. Invalid Item Code OR Maybe out of Stock Take range'),$item_code);
-            $alert = sprintf(__('Item Code %s doesnt exists in stock take data.\\nInvalid Item Code OR Maybe out of Stock Take range'),$item_code);
+            $alert = sprintf(__('Item Code %s doesnt exists in stock take data.\\nInvalid Item Code OR Maybe out of Stock Take range'),stripslashes($item_code));
         }
 
         // record to log
         writeLog('staff', $_SESSION['uid'], 'stock_take',$message, 'Error', 'No Item');
         echo '<script type="text/javascript">'."\n";
-        echo 'parent.$(\'#stError\').html(\''.$alert.'\')';
+        echo 'parent.$(\'#stError\').text('.simbio_security::jsString(str_replace('\n', ' ', $alert)).')';
         echo '.css( {\'display\': \'block\'} );'."\n";
         echo 'parent.$(\'#itemCode\').val(\'\').focus();'."\n";
         echo '</script>';

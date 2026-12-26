@@ -79,10 +79,10 @@ trait HasCustomField
 
         foreach (self::getCustomField($custom_field_key) as $field) {
             $cf_dbfield = $field['dbfield'];
-            $cf_label = $field['label'];
+            $cf_label = \simbio_security::escape($field['label']);
             $cf_default = $field['default'];
-            $cf_class = $field['class'] ?? '';
-            $cf_note = $field['note'] ?? '';
+            $cf_class = \simbio_security::escape($field['class'] ?? '');
+            $cf_note = \simbio_security::escape($field['note'] ?? '');
             $cf_data = (isset($field['data']) && $field['data']) ? unserialize($field['data']) : array();
 
             // get data field record
@@ -99,8 +99,8 @@ trait HasCustomField
 
             // custom field processing
             if (in_array($field['type'], array('text', 'longtext', 'numeric'))) {
-                $cf_max = isset($field['max']) ? $field['max'] : '200';
-                $cf_width = isset($field['width']) ? $field['width'] : '50';
+                $cf_max = isset($field['max']) ? (int)$field['max'] : '200';
+                $cf_width = isset($field['width']) ? (int)$field['width'] : '50';
                 $this->addTextField(($field['type'] == 'longtext') ? 'textarea' : 'text', $cf_dbfield, $cf_label, $rec_cust_d[$cf_dbfield] ?? $cf_default, ' class="form-control ' . $cf_class . '" style="width: ' . $cf_width . '%;" maxlength="' . $cf_max . '"', $cf_note);
             } else if ($field['type'] == 'dropdown') {
                 $this->addSelectList($cf_dbfield, $cf_label, $cf_data, $rec_cust_d[$cf_dbfield] ?? $cf_default, ' class="form-control ' . $cf_class . '"');

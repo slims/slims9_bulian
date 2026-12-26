@@ -62,7 +62,7 @@ $report_q = $dbs->query('SELECT gmd_name, COUNT(loan_id) FROM loan AS l
 $report_d = '<div class="chartLink"><a class="btn btn-success notAJAX openPopUp" href="'.MWB.'reporting/charts_report.php?chart=total_loan_gmd" width="700" height="470" title="'.__('Total Loan By GMD/Medium').'">'.__('Show in chart/plot').'</a></div>';
 $stat_d = '';
 while ($data = $report_q->fetch_row()) {
-    $stat_d .= $data[0] . ' (<strong>'.$data[1].'</strong>),';
+    $stat_d .= simbio_security::escape($data[0]).' (<strong>'.$data[1].'</strong>),';
 }
 $report_d .= substr($stat_d,0,-1);
 $loan_report[__('Total Loan By GMD/Medium')] = $report_d;
@@ -76,7 +76,7 @@ $report_q = $dbs->query('SELECT coll_type_name, COUNT(loan_id) FROM loan AS l
 $report_d = '<div class="chartLink"><a class="btn btn-success notAJAX openPopUp" href="'.MWB.'reporting/charts_report.php?chart=total_loan_colltype" width="700" height="470" title="'.__('Total Loan By Collection Type').'">'.__('Show in chart/plot').'</a></div>';
 $stat_d = '';
 while ($data = $report_q->fetch_row()) {
-    $stat_d .= $data[0].' (<strong>'.$data[1].'</strong>),';
+    $stat_d .= simbio_security::escape($data[0]).' (<strong>'.$data[1].'</strong>),';
 }
 $report_d .= substr($stat_d,0,-1);
 $loan_report[__('Total Loan By Collection Type')] = $report_d;

@@ -76,6 +76,9 @@ class simbio_datagrid extends simbio_table
     # are we using AJAX or not
     public $using_AJAX = true;
     public $invisible_fields = array();
+    # numbers of the SQL columns which contain HTML written by the program itself
+    # (never a stored value): these columns are printed as they are
+    public $html_fields = array();
     public $disable_paging = false;
 
     /**
@@ -209,7 +212,7 @@ class simbio_datagrid extends simbio_table
                 }
                 $varvalue = urlencode($varvalue);
                 if ($varname != $this->table_ID.'fld' AND $varname != 'dir') {
-                    $_url_query_str .= $varname.'='.$varvalue.'&';
+                    $_url_query_str .= urlencode($varname).'='.$varvalue.'&';
                 }
             }
         }
@@ -277,11 +280,20 @@ class simbio_datagrid extends simbio_table
                         } else { $this->grid_result_rows[$_row][$_field_num] = $_callback_func; }
                     } else {
                         // replace the "{column_value}" marker with real column value
-                        $this->grid_result_rows[$_row][$_field_num] = str_replace('{column_value}', $this->grid_result_rows[$_row][$_field_num], trim($_new_content));
+                        $this->grid_result_rows[$_row][$_field_num] = str_replace('{column_value}', simbio_security::escape($this->grid_result_rows[$_row][$_field_num]), trim($_new_content));
                     }
                 }
             }
             
+            // print stored values as text. A callback function receives the raw
+            // values, so it must escape every value which it puts in its HTML
+            foreach ($this->grid_result_rows[$_row] as $_field_num => $_value) {
+                if (is_string($_value) AND !isset($this->modified_content[$_field_num])
+                    AND !in_array($_field_num, $this->html_fields, true)) {
+                    $this->grid_result_rows[$_row][$_field_num] = simbio_security::escape($_value);
+                }
+            }
+
             // if the table is editable
             // make delete checkbox and edit button
             if ($this->editable) {
@@ -417,7 +429,7 @@ class simbio_datagrid extends simbio_table
             }
             $_buffer .= $_button_grp.$this->printTable().$_button_grp
                 .'<input type="hidden" name="itemAction" value="true" />'
-                .'<input type="hidden" name="lastQueryStr" value="'.$_SERVER['QUERY_STRING'].'" />'."\n"
+                .'<input type="hidden" name="lastQueryStr" value="'.simbio_security::escape($_SERVER['QUERY_STRING']).'" />'."\n"
                 .'</form>'."\n";
             if (ENVIRONMENT !== 'development') $_buffer .= $_iframe;
         } else {
@@ -455,7 +467,12 @@ class simbio_datagrid extends simbio_table
             foreach ($columns as $_field) {
                 $_column_alias = '';
                 $_real_column = '';
-                if (preg_match('/\sAS\s/i', $_field)) {
+                if (preg_match("/^(.*\sAS\s+)'(.*)'\s*$/s", $_field, $_match)) {
+                    // the column title is a translated text which may contain a quote
+                    $_real_column = $_match[1];
+                    $_column_alias = $_match[2];
+                    $_field = $_real_column."'".str_replace(array('\\', "'"), array('\\\\', "''"), $_column_alias)."'";
+                } else if (preg_match('/\sAS\s/i', $_field)) {
                     $_field_n_alias = explode(' AS ', $_field);
                     $_real_column = $_field_n_alias[0];
                     $_column_alias = str_replace("'", '', $_field_n_alias[1]);
@@ -526,7 +543,9 @@ class simbio_datagrid extends simbio_table
 
 
     /**
-     * Method to modify column content of field in datagrid
+     * Method to modify column content of field in datagrid. The value of a
+     * modified column is printed as HTML: a callback function must escape the
+     * stored values with simbio_security::escape()
      *
      * @param   integer $int_column_no
      * @param   string  $str_new_value

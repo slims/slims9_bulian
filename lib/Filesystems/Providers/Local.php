@@ -66,13 +66,19 @@ class Local extends Contract
             // Write file 
             $this->filesystem->writeStream($this->uploadedFile, $resource);
 
-            // Make a validation
-            $validation($this);
-
-            // Close resource
-            if (is_resource($resource)) fclose($resource);
+            // Make a validation. A refused file must not stay on the disk,
+            // also when the validation itself stops with an error
+            $validated = false;
+            try {
+                $validation($this);
+                $validated = $this->uploadStatus;
+            } finally {
+                if (is_resource($resource)) fclose($resource);
+                if (!$validated) $this->filesystem->delete($this->uploadedFile);
+            }
 
         } catch (FilesystemException | UnableToWriteFile $e) {
+            $this->uploadStatus = false;
             $this->error = $e->getMessage();
         }
         
@@ -89,8 +95,15 @@ class Local extends Contract
     {
         if ($this->uploadStatus)
         {
-            $this->filesystem->move($this->uploadedFile, $newName . $this->getExt($this->uploadedFile));
-            $this->uploadedFile = $newName . $this->getExt($this->uploadedFile);
+            try {
+                $this->filesystem->move($this->uploadedFile, $newName . $this->getExt($this->uploadedFile));
+                $this->uploadedFile = $newName . $this->getExt($this->uploadedFile);
+            } catch (FilesystemException $e) {
+                // the target can not be written: do not leave the file behind
+                $this->uploadStatus = false;
+                $this->error = $e->getMessage();
+                $this->filesystem->delete($this->uploadedFile);
+            }
         }
         
         return $this;

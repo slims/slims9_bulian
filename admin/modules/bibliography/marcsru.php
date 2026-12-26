@@ -7,6 +7,7 @@
 # @Last modified time: 2017-09-22T11:01:48+07:00
 
 /* Perpustakaan Nasional SRU Web Services section */
+use SLiMS\Filesystems\RemoteFile;
 
 // key to authenticate
 define('INDEX_AUTH', '1');
@@ -91,6 +92,11 @@ $author_cache = array();
 $subject_cache = array();
 $frequency_cache = array();
 
+// saving needs the write privilege
+if (isset($_POST['saveZ']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 /* RECORD OPERATION */
 if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
   require MDLBS.'bibliography/biblio_utils.inc.php';
@@ -106,10 +112,10 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
     $a = $record->getField(245);
     if ($a) {
       // set title
-      $title = addslashes($a->getSubfield('a') . ' ' . $a->getSubfield('b') . ' ' . $a->getSubfield('l'));
-      $data['title'] = preg_replace("/(?<=)+(\/)$/m", "", trim($dbs->escape_string(strip_tags($title))));
+      $title = $a->getSubfield('a') . ' ' . $a->getSubfield('b') . ' ' . $a->getSubfield('l');
+      $data['title'] = preg_replace("/(?<=)+(\/)$/m", "", trim(strip_tags($title)));
       // set SOR
-      $data['sor']   = $a->getSubfield('c')?trim($dbs->escape_string(strip_tags($a->getSubfield('c')))) : '';
+      $data['sor']   = $a->getSubfield('c')?trim(strip_tags($a->getSubfield('c'))) : '';
       // set GMD
       $data['gmd_id'] = 1;
       if ($a->getSubfield('h')) {
@@ -178,7 +184,7 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
     if ($ii) {
       $notes .= '<br/>'.($ii->getSubfield('a')) ? $ii->getSubfield('a') : '';
     }    
-    $data['notes'] = trim($dbs->escape_string(strip_tags($notes)));
+    $data['notes'] = trim(strip_tags($notes));
     // set frequency
   	$j= $record->getField(310);
   	if ($j) {
@@ -190,20 +196,12 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
     $k =  $record->getField('856');
     if ($k) {
       if($k->getSubfield('x')){
-        $url_image = $k->getSubfield('x');
-        $url_image = str_replace('http','https',str_replace(' ', '%20', $url_image));
-        $data_image = pathinfo($url_image);
-        $image_name = explode('?', $data_image['basename'])[0];
-        $image_path = IMGBS . 'docs' . DS . $image_name;
-        $arrContextOptions = array(
-            "ssl" => array(
-              "verify_peer" => false,
-              "verify_peer_name" => false,
-            ),
-          );
-        $img = file_put_contents($image_path, file_get_contents($url_image, false, stream_context_create($arrContextOptions)));
-        if($img){
-          $data['image'] = $image_name;    
+        // the address comes from a remote server. A cover that can not be
+        // used must not stop the record from being saved
+        try {
+          $data['image'] = RemoteFile::storeCover(RemoteFile::fetchPublic(str_replace(' ', '%20', $k->getSubfield('x'))));
+        } catch (Exception $e) {
+          toastr(__('Image Uploaded Failed') . ' : ' . htmlspecialchars($e->getMessage()))->warning();
         }
       }
     }
@@ -341,7 +339,7 @@ if (isset($_GET['keywords'])) {
   $marc = new \Marc\XMLParser($request);
 
   if ($marc->isError()) {
-    echo '<div class="errorBox">' . __($marc->getMessage()) . '</div>';
+    echo '<div class="errorBox">' . htmlspecialchars(__($marc->getMessage())) . '</div>';
     die();
   }
 
@@ -388,14 +386,17 @@ if (isset($_GET['keywords'])) {
         }
       }
 
+      // the record comes from a remote server: escape everything that is printed,
+      // and only load a cover from a web address
+      if ($url_image !== '../images/default/image.png' && !preg_match('@^https?://@i', (string)$url_image)) $url_image = '../images/default/image.png';
       $title_content = '<div class="media">
-                    <img class="mr-3 rounded" src="'.$url_image.'" alt="cover image" style="height:70px;">
+                    <img class="mr-3 rounded" src="'.htmlspecialchars((string)$url_image).'" alt="cover image" style="height:70px;">
                     <div class="media-body">
-                      <div class="title">'.stripslashes($title).'</div><div class="authors">'.$authors.'</div>
+                      <div class="title">'.htmlspecialchars(stripslashes($title)).'</div><div class="authors">'.htmlspecialchars((string)$authors).'</div>
                     </div>
                   </div>';
       
-      $table->appendTableRow(array($cb,$title_content,$isbn,$gmd));
+      $table->appendTableRow(array($cb,$title_content,htmlspecialchars((string)$isbn),htmlspecialchars($gmd)));
       // set cell attribute
       $row_class = ($i%2 == 0)?'alterCell':'alterCell2';
       $table->setCellAttr($i, 0, 'class="'.$row_class.'" valign="top" style="width: 5px;"');

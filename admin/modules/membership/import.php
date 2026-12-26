@@ -75,6 +75,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'download_sample')
 // max chars in line for file operations
 $max_chars = 4096;
 
+// saving needs the write privilege
+if (isset($_POST['doImport']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['doImport'])) {
     if ( empty($_FILES['importFile']['name']) && !isset($_SESSION['csv']['name']) ) {
         utility::jsToastr(__('Import Tool'), __('No CSV file selected to import, please choose CSV file first!'), 'error');
@@ -153,6 +158,7 @@ if (isset($_POST['doImport'])) {
         $mtype_id_cache = array();
         // read file line by line
         $inserted_row = 0;
+        $skipped_row = 0;
         $csv = 'temp' . DS . $_SESSION['csv']['name'] . '.csv';
         $file = $files_disk->readStream($csv);
         $fileNumber = $files_disk->readStream($csv);
@@ -204,9 +210,18 @@ if (isset($_POST['doImport'])) {
                 // get an array of field
                 $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
                 if ($field) {
+                    $field = array_map(['SLiMS\Csv\Formula', 'unescape'], $field);
+                    // same rule as the member form: a member without ID cannot be managed
+                    $field[0] = trim((string)$field[0]);
+                    if (empty($field[0])) {
+                        $skipped_row++;
+                        $row_count++;
+                        importProgress(round($row_count/$lineNumber * 100));
+                        continue;
+                    }
                     // pre-process some fields
                     $field[3] = utility::getID($dbs, 'mst_member_type', 'member_type_id', 'member_type_name', $field[3], $mtype_id_cache);
-                    $field[17] = ( isset($field[18]) && !empty($field[17]) ) ? $field[17] : null;
+                    $field[17] = !empty($field[17]) ? $field[17] : null;
                     
                     // if last field is password field, hash it
                     $withPassword = isset($_SESSION['csv']['password']) && $_SESSION['csv']['password'] == 1;
@@ -219,6 +234,8 @@ if (isset($_POST['doImport'])) {
                     // echo "<pre>".print_r($field, true)."<pre>"; die();
 
                     $state->execute($field);
+                    // INSERT IGNORE: count only the members which are really saved
+                    $inserted_row += $state->rowCount();
 
                     /* process fields
 
@@ -319,6 +336,9 @@ if (isset($_POST['doImport'])) {
         $import_time_sec = $end_time-$start_time;
         writeLog('staff', $_SESSION['uid'], 'membership', 'Importing '.$inserted_row.' members data from file : '.$fileName, 'Import', 'Add');
         $label = str_replace(['{row_count}','{time_to_finish}'], [$inserted_row, $import_time_sec], __('Success imported <strong>{row_count}</strong> title in <strong>{time_to_finish}</strong> second'));
+        if ($skipped_row > 0) {
+            $label .= '<br/>' . addslashes(sprintf(__('%d rows without member ID were skipped'), $skipped_row));
+        }
         exit(<<<HTML
         <script>
         parent.\$('.infoBox').html('{$label}')

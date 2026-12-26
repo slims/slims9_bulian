@@ -139,7 +139,8 @@ class simbio_form_table_AJAX extends simbio_form_maker
           // delete button exists if the record_id properties exists
           if ($this->record_id && $this->delete_button) {
               // create delete button
-              $_delete_button = '<input type="button" value="'.$_del_value.'" class="s-btn btn btn-danger confirmSubmit" onclick="confSubmit(\'deleteForm\', \'' . addslashes(str_replace('{recordTitle}', $this->record_title, __('Are you sure to delete {recordTitle}?'))) . '\n' . addslashes(__('Once deleted, it cannot be restored!')) .'\')" />';
+              $_del_message = str_replace('{recordTitle}', (string)$this->record_title, __('Are you sure to delete {recordTitle}?')) . "\n" . __('Once deleted, it cannot be restored!');
+              $_delete_button = '<input type="button" value="'.$_del_value.'" class="s-btn btn btn-danger confirmSubmit" onclick="confSubmit(\'deleteForm\', ' . htmlspecialchars(json_encode($_del_message, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8') . ')" />';
           }
       }
 
@@ -167,7 +168,7 @@ class simbio_form_table_AJAX extends simbio_form_maker
       // update ID hidden elements
       if ($this->edit_mode AND $this->record_id) {
           // add hidden form element flag for detail editing purpose
-          $_buffer .= '<input type="hidden" name="updateRecordID" value="'.$this->record_id.'" />';
+          $_buffer .= '<input type="hidden" name="updateRecordID" value="'.simbio_security::escape($this->record_id).'" />';
       }
 
       // check if form tag is included
@@ -195,7 +196,7 @@ class simbio_form_table_AJAX extends simbio_form_maker
                 .'" name="'.$form_name.'" id="'.$form_name.'" target="blindSubmit" method="post" class="form-inline">';
       $form .= '<input type="hidden" name="csrf_token" value="'.$form_token.'" />';
       $form .= '<input type="hidden" name="form_name" value="'.$form_name.'" />';
-      $form .= '<input type="hidden" name="itemID" value="'.$this->record_id.'" /><input type="hidden" name="itemAction" value="true" /></form>';
+      $form .= '<input type="hidden" name="itemID" value="'.simbio_security::escape($this->record_id).'" /><input type="hidden" name="itemAction" value="true" /></form>';
 
       // add token to session
       self::addTokenToPool($form_name, $form_token);

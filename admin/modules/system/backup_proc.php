@@ -81,6 +81,27 @@ function outputWithFlush($message)
     }
 }
 
+/**
+ * Compress a file with gzip. An incomplete result is removed.
+ */
+function compressFile(string $source, string $destination): bool
+{
+    $in = @fopen($source, 'rb');
+    $out = $in ? @gzopen($destination, 'wb') : false;
+    $success = $out !== false;
+
+    while ($success && !feof($in)) {
+        $chunk = fread($in, 1048576);
+        $success = $chunk !== false && gzwrite($out, $chunk) === strlen($chunk);
+    }
+
+    if ($in) fclose($in);
+    if ($out) $success = gzclose($out) && $success;
+    if (!$success) @unlink($destination);
+
+    return $success;
+}
+
 // if backup process is invoked
 if (isset($_POST['start']) && isset($_POST['tkn']) && $_POST['tkn'] === $_SESSION['token']) {
     outputWithFlush(color(__('Starting...')));
@@ -97,37 +118,29 @@ if (isset($_POST['start']) && isset($_POST['tkn']) && $_POST['tkn'] === $_SESSIO
             // set for unlimited time
             ini_set('max_execution_time', 0);
 
-            // time string to append to filename
-            $time2append = (date('Ymd_His'));
+            // the directory can be reachable from the web, so the name must not be guessable
+            $backup_file = rtrim($sysconf['backup_dir'], '/\\').DS.'backup_'.date('Ymd_His').'_'.bin2hex(random_bytes(16)).'.sql';
+            // the dump may already be compressed by the backup configuration
+            $dump_compression = config('database_backup.options.compress', IMysqldump\Mysqldump::NONE);
+            if ($dump_compression === IMysqldump\Mysqldump::GZIP) $backup_file .= '.gz';
             $dump = DB::backup();
-            $dump->start($sysconf['backup_dir'].DS.'backup_'.$time2append.'.sql');
+            $dump->start($backup_file);
 
-            $data['user_id'] = $_SESSION['uid'];
-            $data['backup_time'] = date('Y-m-d H:i"s');
-            $data['backup_file'] = $dbs->escape_string($sysconf['backup_dir'].'backup_'.$time2append.'.sql');
             $output = sprintf(__('Backup SUCCESSFUL, backup files saved to %s !'),str_replace('\'', '/',$sysconf['backup_dir']));
 
-            if (!preg_match('@^WIN.*@i', PHP_OS)) {
-                // get current directory path
-                $curr_dir = getcwd();
-                // change current PHP working dir
-                @chdir($sysconf['backup_dir']);
-                // compress the backup using tar gz
-                if(function_exists('exec')){
-                    outputWithFlush(color(__('Compressing...')));
-                    sleep(1);
-                    exec('tar cvzf backup_'.$time2append.'.sql.tar.gz backup_'.$time2append.'.sql', $outputs, $status);
-                    if ($status == COMMAND_SUCCESS) {
-                        // delete the original file
-                        @unlink($data['backup_file']);
-                        $output .= __("File is compressed using tar gz archive format");
-                        $data['backup_file'] = $dbs->escape_string($sysconf['backup_dir'].'backup_'.$time2append.'.sql.tar.gz');
-                        outputWithFlush(color(__('Compressing Success'), 'success'));
-                    }
+            if ($dump_compression === IMysqldump\Mysqldump::NONE && function_exists('gzopen')) {
+                outputWithFlush(color(__('Compressing...')));
+                if (compressFile($backup_file, $backup_file.'.gz')) {
+                    // delete the original file
+                    @unlink($backup_file);
+                    $backup_file .= '.gz';
+                    outputWithFlush(color(__('Compressing Success'), 'success'));
                 }
-                // return to previous PHP working dir
-                @chdir($curr_dir);
             }
+
+            $data['user_id'] = $_SESSION['uid'];
+            $data['backup_time'] = date('Y-m-d H:i:s');
+            $data['backup_file'] = $dbs->escape_string($backup_file);
             // input log to database
             $sql_op = new simbio_dbop($dbs);
             $sql_op->insert('backup_log', $data);

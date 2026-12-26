@@ -36,6 +36,11 @@ class Url
     private string $scopeResult = '';
 
     /**
+     * Generate https urls in the current request
+     */
+    public static bool $forceHttps = false;
+
+    /**
      * Retrieve server name from $_SERVER
      *
      * @return string
@@ -46,6 +51,32 @@ class Url
         $domain = $loadBalance && $loadBalance['env'] ? $loadBalance['options']['host'] : $_SERVER['SERVER_NAME'];
         if (!in_array(self::getPort(), [80,443]) && $strict) return $domain . ':' . self::getPort();
         return $domain;
+    }
+
+    /**
+     * The domain usually comes from the Host header, which the client controls.
+     * Check it before sending a link to someone else, e.g. by e-mail.
+     *
+     * @return boolean true if the domain is set in the config or was used by the super administrator
+     */
+    public static function isKnownDomain(): bool
+    {
+        if (self::getConfig('loadbalanced.env')) return true;
+        $hosts = array_merge((array)self::getConfig('url.hosts'), (array)self::getConfig('site_hosts'));
+        return in_array(strtolower(self::getDomain()), array_map(fn($host) => strtolower((string)$host), $hosts), true);
+    }
+
+    /**
+     * Save the current domain as an address of this site.
+     * Call it for the super administrator only, see isKnownDomain()
+     *
+     * @return void
+     */
+    public static function rememberDomain(): void
+    {
+        $domain = strtolower(self::getDomain());
+        if (self::isKnownDomain() || !preg_match('/^[a-z0-9.:_\[\]-]+$/D', $domain)) return;
+        Config::createOrUpdate('site_hosts', array_merge(array_values((array)self::getConfig('site_hosts')), [$domain]));
     }
 
     private static function getConfig(string $path)
@@ -71,7 +102,7 @@ class Url
      */
     public static function getScheme()
     {
-        $forceHttps = self::getConfig('url.force_https');
+        $forceHttps = self::$forceHttps || self::getConfig('url.force_https');
         $loadBalance = self::getConfig('loadbalanced');
         return ($forceHttps ? 'https' : ($loadBalance && $loadBalance['env'] ? $loadBalance['options']['scheme'] : 'http')) . '://';
     }

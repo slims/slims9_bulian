@@ -54,13 +54,16 @@ ob_start();
 if (isset($_POST['resetPass'])) {
     $email = $dbs->escape_string($_POST['currentmail']);
     if (!$email) {
-        echo '<script type="text/javascript">alert(\''.__('Please supply valid username and password').'\');</script>';
+        echo '<script type="text/javascript">alert('.simbio_security::jsString(__('Please supply valid username and password')).');</script>';
     } else {
         # <!-- Captcha form processing - start -->
         if ($captcha->isSectionActive()) {    
             try {
                 if ($captcha->isValid() === false) throw new Exception(__('Captcha incorrect.'));
                     
+                // the link in the email must point to this site
+                if (!Url::isKnownDomain()) throw new Exception(__('Password reset is not available at this address yet. The main administrator must log in here once.'));
+
                 // Validate current email
                 $_q = $dbs->query("SELECT user_id, realname FROM user WHERE email='{$email}'");
 
@@ -71,7 +74,8 @@ if (isset($_POST['resetPass'])) {
                 $name = $file_d['realname'];
                 /// Generate a token for forgot password
                 $salt = password_hash($email, PASSWORD_DEFAULT);
-                $_sql_update_salt = sprintf("UPDATE user SET forgot = '{$salt}', last_update = CURDATE() WHERE email = '%s'", $email);
+                // only the token hash (64 characters) followed by its expiry time is stored, see newpass.inc.php
+                $_sql_update_salt = sprintf("UPDATE user SET forgot = '%s', last_update = CURDATE() WHERE email = '%s'", hash('sha256', $salt).(time() + 3600), $email);
                 // write log
                 writeLog('staff', $name, 'Forgot Password', $name.' has been requested a new password.', 'Password', 'Request');
                 $_update_q = $dbs->query($_sql_update_salt);

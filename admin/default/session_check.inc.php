@@ -31,7 +31,7 @@ $validator = new \SLiMS\Auth\Validator(config('auth.methods.' . config('auth.sec
 $unauthorized = !$validator->isUserLoggedIn();
 if ($unauthorized) {
     $msg = '<script type="text/javascript">'."\n";
-    $msg .= 'alert(\''.__('You are not authorized to view this section').'\');'."\n";
+    $msg .= 'alert('.simbio_security::jsString(__('You are not authorized to view this section')).');'."\n";
     $msg .= 'top.location.href = \''.SWB.'index.php?p=login\';'."\n";
     $msg .= '</script>'."\n";
     

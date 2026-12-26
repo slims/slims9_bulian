@@ -77,7 +77,7 @@ ob_start();
 <div id="receiptBody">
     <div class="receiptHeader">
       <div id="receiptTitle"><?php echo $sysconf['library_name'] ?><br /><?php echo $sysconf['library_subname'] ?></div></td>
-        <td><div id="receiptMember"><?php echo $_SESSION['receipt_record']['memberName'] ?> (<?php echo $_SESSION['receipt_record']['memberID'] ?>)</div>
+        <td><div id="receiptMember"><?php echo simbio_security::escape($_SESSION['receipt_record']['memberName']) ?> (<?php echo simbio_security::escape($_SESSION['receipt_record']['memberID']) ?>)</div>
         <div id="receiptDate"><?php echo $_SESSION['receipt_record']['date'] ?></div>
     </div>
 
@@ -91,8 +91,8 @@ ob_start();
         if (isset($_SESSION['receipt_record']['loan'])) {
             foreach ($_SESSION['receipt_record']['loan'] as $loan) {
                 echo '<div class="receiptLoans">';
-                echo '<div class="receiptItemCode">'.$loan['itemCode'].'</div>';
-                echo '<div class="receiptItemTitle">'.substr($loan['title'], 0, $sysconf['print']['receipt']['receipt_titleLength']);
+                echo '<div class="receiptItemCode">'.simbio_security::escape($loan['itemCode']).'</div>';
+                echo '<div class="receiptItemTitle">'.simbio_security::escape(substr($loan['title'], 0, $sysconf['print']['receipt']['receipt_titleLength']));
                 if (strlen($loan['title']) > $sysconf['print']['receipt']['receipt_titleLength']) {
                     echo ' ...';
                 }
@@ -107,10 +107,10 @@ ob_start();
         if (isset($_SESSION['receipt_record']['extend'])) {
             foreach ($_SESSION['receipt_record']['extend'] as $ext) {
                 echo '<div class="receiptLoans">';
-                echo '<div class="receiptItemCode">'.$ext['itemCode'].'</div>';
+                echo '<div class="receiptItemCode">'.simbio_security::escape($ext['itemCode']).'</div>';
                 #echo '<td>'.substr($ext['title'], 0, 50).'...<br />-- extended --</td>';
 
-                echo '<div class="receiptItemTitle">'.substr($ext['title'], 0, $sysconf['print']['receipt']['receipt_titleLength']);
+                echo '<div class="receiptItemTitle">'.simbio_security::escape(substr($ext['title'], 0, $sysconf['print']['receipt']['receipt_titleLength']));
                 if (strlen($ext['title']) > $sysconf['print']['receipt']['receipt_titleLength']) {
                     echo ' ...';
                 }
@@ -143,8 +143,8 @@ ob_start();
         <?php
         foreach ($_SESSION['receipt_record']['return'] as $ret) {
             echo '<div class="receiptReturns">';
-            echo '<div class="receiptItemCode">'.$ret['itemCode'].'</div>';
-            echo '<div class="receiptItemTitle">'.substr($ret['title'], 0, $sysconf['print']['receipt']['receipt_titleLength']);
+            echo '<div class="receiptItemCode">'.simbio_security::escape($ret['itemCode']).'</div>';
+            echo '<div class="receiptItemTitle">'.simbio_security::escape(substr($ret['title'], 0, $sysconf['print']['receipt']['receipt_titleLength']));
             if (strlen($ret['title']) > $sysconf['print']['receipt']['receipt_titleLength']) {
                 echo ' ...';
             }
@@ -161,8 +161,8 @@ ob_start();
     </div>
     <hr size="1" noshade="noshade" />
     <div class="receiptFooter">
-      <div class="receiptLibraryStaff">Library Staf<p><?php echo $_SESSION['realname']; ?></p></div>
-      <div class="receiptLibraryMember">Library member<p><?php echo $_SESSION['receipt_record']['memberName']; ?></p></div>
+      <div class="receiptLibraryStaff">Library Staf<p><?php echo simbio_security::escape($_SESSION['realname']) ?></p></div>
+      <div class="receiptLibraryMember">Library member<p><?php echo simbio_security::escape($_SESSION['receipt_record']['memberName']) ?></p></div>
     </div>
 </div>
 <?php $buffer_receipt = ob_get_contents(); ob_end_clean(); echo $buffer_receipt; ?>

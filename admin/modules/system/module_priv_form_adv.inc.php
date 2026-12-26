@@ -77,8 +77,11 @@ HTML;
 
                     foreach ($menu as $id => $item) {
                         if ($item[0] == 'Header') continue;
+                        $saved_menus = $priv_data[$module_data['module_id']]['menus'] ?? [];
+                        // md5(url) is how groups saved before 9.7 stored this menu: saving the form converts it to the key
+                        $is_saved = in_array(md5($item[1]), $saved_menus, true) || (!is_numeric($id) && in_array($id, $saved_menus, true));
                         $id = (!is_numeric($id)) ? $id : md5($item[1]);
-                        $menu_checked = in_array($id, $priv_data[$module_data['module_id']]['menus'] ?? []) ? 'checked' : '';
+                        $menu_checked = $is_saved ? 'checked' : '';
                         $submenu .= <<<HTML
 <li class="list-group-item px-4">
     <div class="px-2">

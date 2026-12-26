@@ -542,6 +542,17 @@ $localisation->registerLanguageFromPlugin();
 // load global settings from database. Uncomment below lines if you dont want to load it
 utility::loadSettings($dbs);
 
+// language codes sent by the browser are printed in pages and used in paths, so accept nothing but a code
+foreach (['select_lang', 'admin_lang', 'default_lang'] as $_lang_key) {
+    foreach ([&$_GET, &$_POST, &$_COOKIE] as &$_lang_input) {
+        if (isset($_lang_input[$_lang_key]) && (!is_string($_lang_input[$_lang_key]) || !preg_match('/^[a-z]{2,8}([_@.-][a-z0-9]{1,16})*$/iD', $_lang_input[$_lang_key]))) {
+            $_lang_input[$_lang_key] = $sysconf['default_lang'];
+        }
+    }
+    unset($_lang_input);
+}
+unset($_lang_key);
+
 // check for user language selection if we are not in admin areas
 if (stripos($_SERVER['PHP_SELF'], '/admin') === false) {
     if (isset($_GET['select_lang'])) {
@@ -563,7 +574,7 @@ if (stripos($_SERVER['PHP_SELF'], '/admin') === false) {
 }
 
 // load localisation
-$localisation->load(function($memory) use($dbs, &$sysconf) {
+$localisation->load(function($memory) use(&$sysconf) {
     // For Admin Area
     if (\SLiMS\Url::isAdmin()) {
         if (isset($_POST['select_lang'])) {
@@ -571,20 +582,8 @@ $localisation->load(function($memory) use($dbs, &$sysconf) {
         }
 
         if (empty($_SESSION['lang'])) {
-            $lang_dbs = $dbs->query("SELECT setting_value FROM setting WHERE setting_name = 'default_lang'");
-            $lang_dbs_res = $lang_dbs->fetch_assoc();
-            if ($lang_dbs_res && isset($lang_dbs_res['setting_value'])) {
-                $raw_val = $lang_dbs_res['setting_value'];
-
-                if (is_string($raw_val) && preg_match('/^([adObis]):/', $raw_val)) {
-                    $unserialized = @unserialize($raw_val);
-                    $_SESSION['lang'] = ($unserialized !== false) ? $unserialized : 'en_US';
-                } else {
-                    $_SESSION['lang'] = !empty($raw_val) ? $raw_val : 'en_US';
-                }
-            } else {
-                $_SESSION['lang'] = 'en_US'; // Fallback to English
-            }
+            // already decoded by utility::loadSettings()
+            $_SESSION['lang'] = !empty($sysconf['default_lang']) && is_string($sysconf['default_lang']) ? $sysconf['default_lang'] : 'en_US';
         }
 
         if (isset($_POST['default_lang'])) {

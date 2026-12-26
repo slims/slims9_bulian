@@ -171,7 +171,6 @@ if (isset($_POST['process']) AND isset($_POST['loanID'])) {
 
 // add temporary item to session
 if (isset($_POST['tempLoanID'])) {
-    $_POST['tempLoanID'] = $dbs->escape_string($_POST['tempLoanID']);
     // create circulation object
     $circulation = new circulation($dbs, $_SESSION['memberID']);
     // set holiday settings
@@ -184,9 +183,9 @@ if (isset($_POST['tempLoanID'])) {
         echo '<body>';
         if ($sysconf['loan_limit_override']) {
             // hidden form holding item code
-            echo '<form method="post" name="overrideForm" action="'.MWB.'circulation/circulation_action.php"><input type="hidden" name="overrideID" value="'.$_POST['tempLoanID'].'" /></form>';
+            echo '<form method="post" name="overrideForm" action="'.MWB.'circulation/circulation_action.php"><input type="hidden" name="overrideID" value="'.simbio_security::escape($_POST['tempLoanID']).'" /></form>';
             echo '<script type="text/javascript">';
-            echo 'var confOverride = confirm(\''.__('Loan Limit Reached!').'\' + "\n" + \''.__('Do You Want To Overide This?').'\');';
+            echo 'var confOverride = confirm('.simbio_security::jsString(__('Loan Limit Reached!')).' + "\n" + '.simbio_security::jsString(__('Do You Want To Overide This?')).');';
             echo 'if (confOverride) { ';
             echo 'document.overrideForm.submit();';
             echo '} else { self.location.href = \'loan.php\';}';
@@ -205,9 +204,9 @@ if (isset($_POST['tempLoanID'])) {
         echo '<html>';
         echo '<body>';
         echo '<form method="post" name="overrideForm" action="'.MWB.'circulation/circulation_action.php">';
-        echo '<input type="hidden" name="overrideID" value="'.$_POST['tempLoanID'].'" /></form>';
+        echo '<input type="hidden" name="overrideID" value="'.simbio_security::escape($_POST['tempLoanID']).'" /></form>';
         echo '<script type="text/javascript">';
-        echo 'var confOverride = confirm(\''.__('WARNING! This Item is reserved by another member').'\' + "\n" + \''.__('Do You Want To Overide This?').'\');';
+        echo 'var confOverride = confirm('.simbio_security::jsString(__('WARNING! This Item is reserved by another member')).' + "\n" + '.simbio_security::jsString(__('Do You Want To Overide This?')).');';
         echo 'if (confOverride) { ';
         echo 'document.overrideForm.submit();';
         echo '} else { self.location.href = \'loan.php\';}';
@@ -259,7 +258,7 @@ if (isset($_POST['overrideID']) AND !empty($_POST['overrideID'])) {
     $circulation->holiday_dayname = $_SESSION['holiday_dayname'];
     $circulation->holiday_date = $_SESSION['holiday_date'];
     // add item to loan session
-    $add = $circulation->addLoanSession($dbs->escape_string(trim($_POST['overrideID'])));
+    $add = $circulation->addLoanSession(trim($_POST['overrideID']));
     echo '<script type="text/javascript">';
     echo 'location.href = \'loan.php\';';
     echo '</script>';
@@ -282,14 +281,13 @@ if (isset($_GET['removeID'])) {
 
 // quick return proccess
 if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
-    $_POST['quickReturnID'] = $dbs->escape_string($_POST['quickReturnID']);
     // get loan data
     $loan_info_q = $dbs->query("SELECT l.*,m.member_id,m.member_name,b.title, b.classification, mt.member_type_name FROM loan AS l
         LEFT JOIN item AS i ON i.item_code=l.item_code
         LEFT JOIN biblio AS b ON i.biblio_id=b.biblio_id
         LEFT JOIN member AS m ON l.member_id=m.member_id
         LEFT JOIN mst_member_type AS mt ON m.member_type_id=mt.member_type_id
-        WHERE l.item_code='".$_POST['quickReturnID']."' AND is_lent=1 AND is_return=0");
+        WHERE l.item_code='".$dbs->escape_string($_POST['quickReturnID'])."' AND is_lent=1 AND is_return=0");
     if ($loan_info_q->num_rows < 1) {
         echo '<div class="errorBox">'.__('This is item already returned or not exists in loan database').'</div>';
     } else {
@@ -305,12 +303,16 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
         $circulation->holiday_date = $_SESSION['holiday_date'];
         /* end of modification */
 
+        // title printed in the loan information below
+        $title_info = simbio_security::escape($loan_d['title']);
         // check for overdue
         $overdue = $circulation->countOverdueValue($loan_d['loan_id'], $return_date);
         // check overdue
         if ($overdue) {
             $msg = str_replace('{overdueDays}', $overdue['days'],__('OVERDUED for {overdueDays} days(s) with fines value of')); //mfc
-            $loan_d['title'] .= '<div style="color: red; font-weight: bold;">'.$msg.$overdue['value'].'</div>';
+            $overdue_info = '<div style="color: red; font-weight: bold;">'.$msg.$overdue['value'].'</div>';
+            $loan_d['title'] .= $overdue_info;
+            $title_info .= $overdue_info;
         }
         // return item
         $return_status = $circulation->returnItem($loan_d['loan_id']);
@@ -324,6 +326,7 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
             $member = $reserve_d[1].' ('.$reserve_d[0].')';
             $reserve_msg = str_replace(array('{itemCode}', '{member}'), array($loan_d['item_code'], $member), __('Item {itemCode} is being reserved by member {member}')); //mfc
             $loan_d['title'] .= '<div>'.$reserve_msg.'</div>';
+            $title_info .= '<div>'.simbio_security::escape($reserve_msg).'</div>';
         }
         // write log
         writeLog('member', $loan_d['member_id'], 'circulation', $dbs->escape_string($_SESSION['realname']).' return item ('.$_POST['quickReturnID'].') with title ('.$loan_d['title'].') with Quick Return method', 'Quick Loan', 'Returned');
@@ -349,9 +352,9 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
         $table = new simbio_table();
         $table->table_attr = 'class="border" style="width: 100%; margin-bottom: 5px;" cellpadding="5" cellspacing="0"';
         // append data to table row
-        $table->appendTableRow(array(str_replace(array('{itemCode}', '{returnDate}'), array($_POST['quickReturnID'], $return_date), __('Item {itemCode} successfully returned on&nbsp;{returnDate}')))); //mfc
-        $table->appendTableRow(array(__('Title'), $loan_d['title']));
-        $table->appendTableRow(array(__('Member Name'), $loan_d['member_name'], __('Member ID'), $loan_d['member_id']));
+        $table->appendTableRow(array(str_replace(array('{itemCode}', '{returnDate}'), array(simbio_security::escape($_POST['quickReturnID']), $return_date), __('Item {itemCode} successfully returned on&nbsp;{returnDate}')))); //mfc
+        $table->appendTableRow(array(__('Title'), $title_info));
+        $table->appendTableRow(array(__('Member Name'), simbio_security::escape($loan_d['member_name']), __('Member ID'), simbio_security::escape($loan_d['member_id'])));
         $table->appendTableRow(array(__('Loan Date'), $loan_d['loan_date'], __('Due Date'), $loan_d['due_date']));
         // set the cell attributes
         $table->setCellAttr(1, 0, 'class="dataListHeader" style="color: #fff; font-weight: bold;" colspan="4"');
@@ -373,7 +376,7 @@ if (isset($_POST['quickReturnID']) AND $_POST['quickReturnID']) {
 
 // add reservation
 if (isset($_POST['reserveItemID'])) {
-    $item_id = $dbs->escape_string(trim($_POST['reserveItemID']));
+    $item_id = trim($_POST['reserveItemID']);
     if (!$item_id) {
         toastr(__('NO DATA Selected to reserve!'))->error();
         echo '<script type="text/javascript">';
@@ -416,14 +419,14 @@ if (isset($_POST['reserveItemID'])) {
     }
     // get the availability status
     $avail_q = $dbs->query('SELECT COUNT(l.loan_id) FROM loan AS l
-        WHERE l.item_code=\''.$item_id.'\' AND l.is_lent=1 AND l.is_return=0 AND l.member_id!=\''.$dbs->escape_string($_SESSION['memberID']).'\'');
+        WHERE l.item_code=\''.$dbs->escape_string($item_id).'\' AND l.is_lent=1 AND l.is_return=0 AND l.member_id!=\''.$dbs->escape_string($_SESSION['memberID']).'\'');
     $avail_d = $avail_q->fetch_row();
     if ($avail_d[0] > 0) {
         // write log
         writeLog('member', $_SESSION['memberID'], 'circulation', $dbs->escape_string($_SESSION['realname']).' reserve item '.$item_id.' for member ('.$_SESSION['memberID'].')', 'Reservation', 'Add');
         // add reservation to database
         $reserve_date = date('Y-m-d H:i:s');
-        $reserved = $dbs->query('INSERT INTO reserve(member_id, biblio_id, item_code, reserve_date) VALUES (\''.$dbs->escape_string($_SESSION['memberID']).'\', \''.$biblio_d[0].'\', \''.$item_id.'\', \''.$reserve_date.'\')');
+        $reserved = $dbs->query('INSERT INTO reserve(member_id, biblio_id, item_code, reserve_date) VALUES (\''.$dbs->escape_string($_SESSION['memberID']).'\', \''.$biblio_d[0].'\', \''.$dbs->escape_string($item_id).'\', \''.$reserve_date.'\')');
         // execute registered hook
         if ($reserved) Plugins::run(Plugins::CIRCULATION_AFTER_RESERVE, [$_SESSION['memberID'], $biblio_d[0], $item_id]);
         toastr(__('Reservation added'))->success();
@@ -553,7 +556,7 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         $html .= '<form id="finishForm" method="post" target="' . (isDev() ? 'submitExec' : 'blindSubmit') . '" action="'.MWB.'circulation/circulation_action.php">'
                . '<input type="hidden" name="finish" value="true" />'
                . '<button type="button" class="btn btn-danger" style="display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .75rem;" id="circFinish" accesskey="T" onclick="confSubmit(\'finishForm\', \''.__('Are you sure want to finish current transaction?').'\', '.config('enable_chbox_confirm', '1').')">'. $svg_cloud_up . __('Finish Transaction').' (Esc)</button>'
-               . '<a class="btn btn-secondary ml-2" style="display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .75rem;" href="'.MWB.'/membership/index.php?itemID='.$member->member_id.'&amp;detail=true" postdata="itemID='.$member->member_id.'&amp;detail=true" title="Edit">'. $svg_person . __('Member Detail').'</a>'
+               . '<a class="btn btn-secondary ml-2" style="display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .75rem;" href="'.MWB.'/membership/index.php?itemID='.rawurlencode($member->member_id).'&amp;detail=true" postdata="itemID='.rawurlencode($member->member_id).'&amp;detail=true" title="Edit">'. $svg_person . __('Member Detail').'</a>'
                . '</form>';
         $html .= '</td>';
         $html .= '</tr>'."\n";
@@ -561,9 +564,9 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         // basic member row (name / id)
         $html .= '<tr>'."\n";
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member Name').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_name.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_name).'</td>';
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member ID').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_id.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_id).'</td>';
 
         // keep image markup here to preserve original placement (outside table cells)
         if ($memberImageHtml) {
@@ -575,17 +578,17 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
         // email / type row
         $html .= '<tr>'."\n";
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member Email').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_email.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_email).'</td>';
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Member Type').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->member_type_name.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->member_type_name).'</td>';
         $html .= '</tr>'."\n";
 
         // register / expiry row
         $html .= '<tr>'."\n";
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Register Date').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->register_date.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->register_date).'</td>';
         $html .= '<td class="alterCell" width="15%"><strong>'.__('Expiry Date').'</strong></td>'
-               . '<td class="alterCell2" width="30%">'.$member->expire_date.' '.$expire_msg.'</td>';
+               . '<td class="alterCell2" width="30%">'.simbio_security::escape($member->expire_date).' '.$expire_msg.'</td>';
         $html .= '</tr>'."\n";
 
         // notes / pending row (only if needed)
@@ -594,7 +597,7 @@ if (isset($_POST['memberID']) OR isset($_SESSION['memberID'])) {
             $html .= '<td class="alterCell" width="15%"><strong>'.__('Notes').'</strong></td>'
                . '<td class="alterCell2" colspan="4">';
             if (!empty($member->member_notes)) {
-            $html .= '<div class="member_notes">'.$member->member_notes.'</div>';
+            $html .= '<div class="member_notes">'.simbio_security::escape($member->member_notes).'</div>';
             }
             if ($_SESSION['is_pending']) {
             $html .= '<div class="error">('.__('Membership currently in pending state, loan transaction is locked.').')</div>';

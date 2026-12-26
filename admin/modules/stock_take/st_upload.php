@@ -104,7 +104,7 @@ if (isset($_POST['stUpload']) && isset($_FILES['stFile'])) {
                 } else if ($item_check_d['status'] == 'e') {
                     continue;
                 } else {
-                    $update = @$dbs->query("UPDATE LOW_PRIORITY stock_take_item SET status='e', checked_by='".$_SESSION['realname']."', last_update='".$curr_time."' WHERE item_code='$item_code'");
+                    $update = @$dbs->query("UPDATE LOW_PRIORITY stock_take_item SET status='e', checked_by='".$dbs->escape_string($_SESSION['realname'])."', last_update='".$curr_time."' WHERE item_code='$item_code'");
                     $update = @$dbs->query("UPDATE LOW_PRIORITY stock_take SET total_item_lost=total_item_lost-1 WHERE is_active=1");
                     // execute registered hook
                     \SLiMS\Plugins::run(\SLiMS\Plugins::STOCKTAKE_AFTER_ITEM_CHECKED, [$item_code]);

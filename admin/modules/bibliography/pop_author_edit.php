@@ -38,6 +38,11 @@ if (isset($_GET['authorID'])) {
 $_GET['inPopUp'] = true;
 
 if(isset($_POST['updateData'])){
+	require SB.'admin/default/session.inc.php';
+	require SB.'admin/default/session_check.inc.php';
+	if (!utility::havePrivilege('bibliography', 'w')) {
+		die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+	}
 	$biblio_id = (integer)$_POST['biblio_id'];
 	$author_id = (integer)$_POST['author_id'];
 	$level = (integer)$_POST['level'];
@@ -49,9 +54,10 @@ if(isset($_POST['updateData'])){
     	echo '<script type="text/javascript">top.jQuery.colorbox.close();</script>';
     }else { 
     	utility::jsAlert( __('Authority Level Data FAILED to Updated. Please Contact System Administrator')."\nDEBUG : ".$update->error.$query); 
-		echo '<script type="text/javascript">top.setIframeContent(\'authorIframe\', \''.MWB.'bibliography/iframe_author.php?biblioID='.$_POST['biblioID'].'\');</script>';
+		echo '<script type="text/javascript">top.setIframeContent(\'authorIframe\', \''.MWB.'bibliography/iframe_author.php?biblioID='.(int)$_POST['biblioID'].'\');</script>';
     	echo '<script type="text/javascript">top.jQuery.colorbox.close();</script>';
     }
+	exit();
 }
 
 ob_start();
@@ -86,9 +92,9 @@ else{
     $form->addHidden('biblio_id',$rec_d['biblio_id']);
     $form->addHidden('author_id',$rec_d['author_id']);
     // biblio title
-    $form->addAnything(__('Title'),  $rec_d['title']);
+    $form->addAnything(__('Title'),  simbio_security::escape($rec_d['title']));
     // author name
-    $form->addAnything(__('Author Name'),  $rec_d['author_name']);
+    $form->addAnything(__('Author Name'),  simbio_security::escape($rec_d['author_name']));
     // authority type
     $form->addAnything(__('Authority Type'),  $sysconf['authority_type'][$rec_d['authority_type']]);
     // authority_level

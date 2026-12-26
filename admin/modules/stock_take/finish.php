@@ -62,7 +62,8 @@ if (isset($_POST['confirmFinish'])) {
   $stk_take_d = $stk_take_q->fetch_row();
   // update stock take finish time
   $finish_time_q = $dbs->query('UPDATE stock_take SET end_date=NOW() WHERE is_active=1');
-  $stk_take_report_filename = strtolower(str_replace(' ', '_', trim($stk_take_d[0]))).'_report.html';
+  // the name is typed by staff: keep the report inside its folder
+  $stk_take_report_filename = strtolower(preg_replace('/[\\\\\/:*?"\'<>|\s\x00-\x1F]/', '_', trim($stk_take_d[0]))).'_report.html';
   if ($dbs->affected_rows) {
     // execute registered hook
     \SLiMS\Plugins::run(\SLiMS\Plugins::STOCKTAKE_BEFORE_FINISH, [$stk_take_d[1], !empty($_POST['purge'])]);
@@ -78,7 +79,7 @@ if (isset($_POST['confirmFinish'])) {
     $update_item_status_to_missing = $dbs->query('UPDATE item SET item_status_id=\'MIS\' WHERE item_code IN (SELECT item_code FROM stock_take_item WHERE status=\'m\')');
     // start output buffering content for report generation
     ob_start();
-    echo '<html><head><title>'.$stk_take_d[0].' ' . __('Stock Take Report') . '</title>';
+    echo '<html><head><title>'.simbio_security::escape($stk_take_d[0]).' ' . __('Stock Take Report') . '</title>';
     echo '<meta http-equiv="Pragma" content="No-Cache">'."\n";
     echo '<meta http-equiv="Cache-Control" content="No-Cache">'."\n";
     echo '<style type="text/css">'."\n";
@@ -93,7 +94,7 @@ if (isset($_POST['confirmFinish'])) {
     echo '<body>'."\n";
     define('REPECT_INCLUDE', true);
     // stock take general report
-    echo '<h3>'.$stk_take_d[0].' - ' . __('Stock Take Report') . '</h3><hr />';
+    echo '<h3>'.simbio_security::escape($stk_take_d[0]).' - ' . __('Stock Take Report') . '</h3><hr />';
     include MDLBS.'stock_take/st_report.php';
 
     // cell row class
@@ -111,9 +112,9 @@ if (isset($_POST['confirmFinish'])) {
         echo '</tr>'."\n";
         while ($lost_item_d = $lost_item_q->fetch_row()) {
             $cellClass = ($cellClass == 'alterCell')?'alterCell2':'alterCell';
-            echo '<tr><td class="'.$cellClass.'">'.$lost_item_d[0].'</td>
-                <td class="'.$cellClass.'">'.$lost_item_d[1].'</td>
-                <td class="'.$cellClass.'">'.$lost_item_d[2].'</td>';
+            echo '<tr><td class="'.$cellClass.'">'.simbio_security::escape($lost_item_d[0]).'</td>
+                <td class="'.$cellClass.'">'.simbio_security::escape($lost_item_d[1]).'</td>
+                <td class="'.$cellClass.'">'.simbio_security::escape($lost_item_d[2]).'</td>';
             echo '</tr>'."\n";
         }
         echo '</table>'."\n";
@@ -133,7 +134,7 @@ if (isset($_POST['confirmFinish'])) {
         while ($error_log_d = $error_log_q->fetch_row()) {
             $cellClass = ($cellClass == 'alterCell')?'alterCell2':'alterCell';
             echo '<tr>';
-            echo '<td class="'.$cellClass.'">'.$error_log_d[0].'</td><td class="'.$cellClass.'">'.$error_log_d[1].'</td>';
+            echo '<td class="'.$cellClass.'">'.$error_log_d[0].'</td><td class="'.$cellClass.'">'.simbio_security::escape($error_log_d[1]).'</td>';
             echo '</tr>';
         }
         echo '</table>';
@@ -145,7 +146,7 @@ if (isset($_POST['confirmFinish'])) {
     $file_write = @file_put_contents(REPBS.$stk_take_report_filename, $html_str);
     if ($file_write) {
         // open result in new window
-        echo '<script type="text/javascript">top.$.colorbox({href: "'.SWB.'/'.FLS.'/'.REP.'/'.$stk_take_report_filename.'", width: 800, height: 500, title: "Stock Take Report"})</script>';
+        echo '<script type="text/javascript">top.$.colorbox({href: '.simbio_security::jsString(SWB.'/'.FLS.'/'.REP.'/'.rawurlencode($stk_take_report_filename)).', width: 800, height: 500, title: "Stock Take Report"})</script>';
     } else { utility::jsAlert(str_replace('{directory}', REPBS, __('ERROR! Stock take report failed to generate, possibly because {directory} directory is not writable'))); }
     // update
     $update_st_q = $dbs->query("UPDATE stock_take SET report_file='".$dbs->escape_string($stk_take_report_filename)."' WHERE is_active=1");
@@ -159,7 +160,7 @@ if (isset($_POST['confirmFinish'])) {
     writeLog('staff', $_SESSION['uid'], 'stock_take', $_SESSION['realname'].' finish stock take ('.$stk_take_d[0].') from address '.$_SERVER['REMOTE_ADDR'], 'Finished', 'OK');
     // send an alert
     echo '<script type="text/javascript">';
-    echo 'alert(\''.__('Stock Take Proccess Finished!').'\');';
+    echo 'alert('.simbio_security::jsString(__('Stock Take Proccess Finished!')).');';
     echo 'parent.location.href = \''.SWB.'admin/index.php?mod=stock_take\';';
     echo '</script>';
   }

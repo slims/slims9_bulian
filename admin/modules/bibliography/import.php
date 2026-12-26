@@ -98,6 +98,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'download_sample') {
 // max chars in line for file operations
 $max_chars = 1024 * 100;
 
+// saving needs the write privilege
+if (isset($_POST['doImport']) && !$can_write) {
+    die('<div class="errorBox">'.__('You don\'t have enough privileges to view this section').'</div>');
+}
+
 if (isset($_POST['doImport'])) {
   if (empty($_FILES['importFile']['name']) && !isset($_SESSION['csv']['name'])) {
     utility::jsToastr(__('Import Tool'), __('No CSV file selected to import, please choose CSV file first!'), 'error');
@@ -227,6 +232,10 @@ if (isset($_POST['doImport'])) {
             $currentValue = empty($currentValue) ? NULL : utility::getID($dbs, 'mst_place', 'place_id', 'place_name', $currentValue);
             break;
 
+          case 12:
+            $currentValue = empty($currentValue) ? NULL : utility::purifyNotes($currentValue);
+            break;
+
           default:
             $currentValue = empty($currentValue) ? NULL : $currentValue;
             break;
@@ -235,7 +244,7 @@ if (isset($_POST['doImport'])) {
 
         // strip escape chars from all fields
         $field[$index] = str_replace('\\', '', trim($currentValue ?? ''));
-      }, processor: function ($reader, $row) use ($dbs, $pdo, $sysconf, $lineNumber, $state) {
+      }, processor: function ($reader, $row) use ($dbs, $pdo, $sysconf, $lineNumber, $state, &$inserted_row) {
 
         $fields = $reader->getFields();
         $fields = array_pop($fields);
@@ -250,6 +259,8 @@ if (isset($_POST['doImport'])) {
         unset($fields[17]);
 
         $state->execute($fields);
+        // INSERT IGNORE: count only the records which are really saved
+        $inserted_row += $state->rowCount();
 
         if ($state) {
           VarDumper::dump(

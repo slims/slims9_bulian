@@ -88,7 +88,7 @@ $count = 1;
 function subscriptionDetail($obj_db, $array_data)
 {
     global $can_read, $can_write, $count;
-    $_output = '<span class="pr-2"><a class="font-weight-bold notAJAX openPopUp" width="780" height="500" title="' . __('Edit Bibliographic data') . '" href="'.MWB.'bibliography/pop_biblio.php?action=detail&inPopUp=true&itemID='.$array_data[0].'&itemCollID=0">'.$array_data[1].'</a> - <em>('.$array_data[2].')</em></span>';
+    $_output = '<span class="pr-2"><a class="font-weight-bold notAJAX openPopUp" width="780" height="500" title="' . __('Edit Bibliographic data') . '" href="'.MWB.'bibliography/pop_biblio.php?action=detail&inPopUp=true&itemID='.$array_data[0].'&itemCollID=0">'.simbio_security::escape($array_data[1]).'</a> - <em>('.simbio_security::escape($array_data[2]).')</em></span>';
     if ($can_read AND $can_write) {
         $_output .= '<a href="#" class="s-btn btn btn-default btn-sm notAJAX" onclick="javascript: $(\'#subscriptionListCont'.$count.'\').show(); setIframeContent(\'subscriptionList'.$count.'\', \''.MWB.'serial_control/subscription.php?biblioID='.$array_data[0].'&detail=true\');" title="'.__('Add New Subscription').'">'.__('Add New Subscription').'</a>';
     }
