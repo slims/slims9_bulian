@@ -219,12 +219,10 @@ if ($stk_query->num_rows < 1) {
         $html_str .= $report_content;
         $html_str .= '<script type="text/javascript">self.print();</script>'."\n";
         $html_str .= '</body></html>'."\n";
-        // write to file
-        $file_write = @file_put_contents(REPBS.'stock_take_print_result.html', $html_str);
-        if ($file_write) {
-            // open result in new window
-            echo '<script type="text/javascript">parent.openWin(\''.\SLiMS\Url::getSlimsBaseUri().FLS.'/'.REP.'/stock_take_print_result.html\', \'popMemberReport\', 800, 500, true)</script>';
-        } else { utility::jsAlert(str_replace('{directory}', REPBS, __('ERROR! Current Stock Take Report failed to generate, possibly because {directory} directory is not writable'))); }
+        // keep the result in the session of this staff member, never in the public files directory
+        $print_url = \SLiMS\PrintResult::store($html_str);
+        // open result in new window
+        echo '<script type="text/javascript">parent.openWin(\'' . $print_url . '\', \'popMemberReport\', 800, 500, true)</script>';
         exit();
     } else {
         echo $report_content;

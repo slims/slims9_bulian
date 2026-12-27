@@ -139,13 +139,12 @@ $page_title = __('Collection Statistic Report');
 if (isset($_GET['print'])) {
     // load print template
     require_once SB.'admin/admin_template/printed.tpl.php';
-    // write to file
-    $file_write = @file_put_contents(REPBS.'biblio_stat_print_result.html', $html_str);
-    if ($file_write) {
-        // open result in new window
-        echo '<script type="text/javascript">
+    // keep the result in the session of this staff member, never in the public files directory
+    $print_url = \SLiMS\PrintResult::store($html_str);
+    // open result in new window
+    echo '<script type="text/javascript">
         top.$.colorbox({
-            href: "'.SWB.FLS.'/'.REP.'/biblio_stat_print_result.html", 
+            href: "' . $print_url . '", 
             height: 500,  
             width: 800,
             iframe : true,
@@ -153,7 +152,6 @@ if (isset($_GET['print'])) {
             title: function(){return "'.$page_title.'";}
         })
         </script>';
-    } else { utility::jsAlert(str_replace('{directory}', REPBS, __('ERROR! Collection Statistic Report failed to generate, possibly because {directory} directory is not writable'))); }
     exit();
 }
 
