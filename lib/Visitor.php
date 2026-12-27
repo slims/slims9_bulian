@@ -44,11 +44,7 @@ class Visitor
      */
     public function accessCheck()
     {
-        foreach ($this->allowedIp as $ip) {
-        // change wildcard
-            $ip = preg_replace('@\*$@i', '.', $ip);
-            if ($ip == ip() || $_SERVER['HTTP_HOST'] == 'localhost' || preg_match("@$ip@i", ip())) $this->accessAllow = true;
-        }
+        $this->accessAllow = ip()->isIn($this->allowedIp);
 
         return $this;
     }
