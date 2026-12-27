@@ -198,12 +198,12 @@ if (isset($_POST['doImport'])) {
                 // go to offset
                 if ($row_count < $record_offset) {
                     // pass and continue to next loop
-                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
+                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc, '');
                     $row_count++;
                     continue;
                 } else {
                     // get an array of field
-                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
+                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc, '');
                     if ($field) {
                         $field = array_map(['SLiMS\Csv\Formula', 'unescape'], $field);
                         // preprocess fields

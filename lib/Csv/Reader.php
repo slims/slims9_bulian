@@ -59,7 +59,8 @@ class Reader
             if ($this->limit > 0 && ($this->limit + 1) === $row) break;
 
             // Get csv data
-            $csv = fgetcsv($this->resource, $length, $this->standart['separator'], $this->standart['enclosed_with']);
+            // no escape character: the export doubles the encloser and writes a backslash as it is
+            $csv = fgetcsv($this->resource, $length, $this->standart['separator'], $this->standart['enclosed_with'], '');
 
             // data must be an array
             if (!is_array($csv)) continue;

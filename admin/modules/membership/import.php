@@ -195,20 +195,20 @@ if (isset($_POST['doImport'])) {
                 // skip first line if it is column header
                 if ($_SESSION['csv']['header'] && $row_count == 0) {
                     // pass and continue to next loop
-                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
+                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc, '');
                     $_SESSION['csv']['header'] = false;
                     continue;
                 }
                 // go to offset
                 if ($row_count < $record_offset) {
                     // pass and continue to next loop
-                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
+                    $field = fgetcsv($file, $max_chars, $field_sep, $field_enc, '');
                     $row_count++;
                     continue;
                 }
 
                 // get an array of field
-                $field = fgetcsv($file, $max_chars, $field_sep, $field_enc);
+                $field = fgetcsv($file, $max_chars, $field_sep, $field_enc, '');
                 if ($field) {
                     $field = array_map(['SLiMS\Csv\Formula', 'unescape'], $field);
                     // same rule as the member form: a member without ID cannot be managed
