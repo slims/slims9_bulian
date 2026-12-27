@@ -138,7 +138,7 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['z3950result'])) {
             continue;
         }
         // insert author
-        if ($author_main) {
+        if (trim((string)$author_main)) {
             // author
             $author_id = utility::getID($dbs, 'mst_author', 'author_id', 'author_name', $author_main, $author_cache);
             @$dbs->query("INSERT IGNORE INTO biblio_author (biblio_id, author_id, level) VALUES ($biblio_id, $author_id, 1)");

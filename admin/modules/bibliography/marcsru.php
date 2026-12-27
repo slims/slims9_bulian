@@ -193,7 +193,7 @@ if (isset($_POST['saveZ']) AND isset($_SESSION['marcresult'])) {
     $data['notes'] = trim(strip_tags($notes));
     // set frequency
   	$j= $record->getField(310);
-  	if ($j) {
+  	if ($j && trim($j->getSubfield('a'))) {
   		$frequency_id = $j->getSubfield('a');
   		$data['frequency_id'] = utility::getID($dbs, 'mst_frequency', 'frequency_id', 'frequency', $frequency_id, $frequency_cache);
   	}

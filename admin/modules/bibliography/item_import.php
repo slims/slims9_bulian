@@ -211,8 +211,9 @@ if (isset($_POST['doImport'])) {
                         $title = $field[18];
                         $field[2] = utility::getID($dbs, 'mst_coll_type', 'coll_type_id', 'coll_type_name', $field[2], $ct_id_cache);
                         $field[5] = utility::getID($dbs, 'mst_supplier', 'supplier_id', 'supplier_name', $field[5], $spl_id_cache);
-                        $field[7] = utility::getID($dbs, 'mst_location', 'location_id', 'location_name', $field[7], $loc_id_cache);
-                        $field[9] = utility::getID($dbs, 'mst_item_status', 'item_status_id', 'item_status_name', $field[9], $stat_id_cache);
+                        // names are saved up to the column size: look them up the same way
+                        $field[7] = utility::getID($dbs, 'mst_location', 'location_id', 'location_name', mb_substr(trim($field[7]), 0, 100), $loc_id_cache);
+                        $field[9] = utility::getID($dbs, 'mst_item_status', 'item_status_id', 'item_status_name', mb_substr(trim($field[9]), 0, 30), $stat_id_cache);
                         $field[4] = !empty($field[4])?$field[4]:date('Y-m-d H:i:s');
                         $field[8] = !empty($field[8])?$field[8]:date('Y-m-d H:i:s');
                         $field[15] = !empty($field[15])?$field[15]:date('Y-m-d H:i:s');

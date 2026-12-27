@@ -273,6 +273,7 @@ if (isset($_POST['doImport'])) {
             $authors = explode('><', trim($authors, '<>'));
             foreach ($authors as $author) {
               $author = trim(str_replace(array('>', '<'), '', $author));
+              if ($author === '') continue;
               $author_id = utility::getID($dbs, 'mst_author', 'author_id', 'author_name', $author);
               $biblio_author_sql->execute([$biblio_id, $author_id, 2]);
             }
@@ -283,6 +284,7 @@ if (isset($_POST['doImport'])) {
             $subjects = explode('><', trim($subjects, '<>'));
             foreach ($subjects as $subject) {
               $subject = trim(str_replace(array('>', '<'), '', $subject));
+              if ($subject === '') continue;
               $subject_id = utility::getID($dbs, 'mst_topic', 'topic_id', 'topic', $subject);
               $biblio_subject_sql->execute([$biblio_id, $subject_id, 2]);
             }
