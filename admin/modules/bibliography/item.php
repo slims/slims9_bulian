@@ -135,9 +135,18 @@ if (isset($_POST['saveData']) and $can_read and $can_write) {
             if ($updateRecordID < 1) {
                 die("Invalid updateRecordID");
             }
+            // get the current item code before it is changed
+            $old_item_q = $dbs->query('SELECT item_code FROM item WHERE item_id=' . $updateRecordID);
+            $old_item_code = $old_item_q->fetch_row()[0] ?? null;
             // update the data
             $update = $sql_op->update('item', $data, "item_id=" . $updateRecordID);
             if ($update) {
+                // update other tables contain this item code
+                if ($old_item_code !== null && $old_item_code !== $data['item_code']) {
+                    foreach (['loan', 'loan_history', 'reserve'] as $table) {
+                        $sql_op->update($table, ['item_code' => $data['item_code']], 'item_code=?', [$old_item_code]);
+                    }
+                }
                 // save custom data
                 if (FormAjaxWithCustomField::cf_available('item')) {
                     FormAjaxWithCustomField::saveCustomData('item_custom', 'item',  'item_id', $updateRecordID);
