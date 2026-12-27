@@ -650,6 +650,12 @@ class circulation extends member
                 $data['last_update'] = date("Y-m-d H:i:s");
                 $data['uid'] = $_SESSION['uid'];
                 try {
+                    // the item may have been lent in another session since it was added to this one
+                    $_avail_q = $this->obj_db->query("SELECT item_code FROM loan AS L
+                        WHERE L.item_code='".$this->obj_db->escape_string((string)$data['item_code'])."' AND L.is_lent=1 AND L.is_return=0");
+                    if ($_avail_q->num_rows > 0) {
+                        throw new Exception($data['item_code'].': '.__('This Item is currently not available'));
+                    }
                     $sql_op = new simbio_dbop($this->obj_db);
                     if ($sql_op->insert('loan', $data)) {
                         # get last insert id (loan_id)
@@ -681,7 +687,7 @@ class circulation extends member
                         throw new Exception($sql_op->error);
                     }
                 } catch (Exception $e) {
-                    $this->error = $e->getMessage();
+                    $this->error .= ($error_num ? "\n" : '').$e->getMessage();
                     $error_num++;
                 }
             }
