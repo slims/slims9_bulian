@@ -116,7 +116,6 @@ class simbio_date
     public static function countHolidayBetween($str_start_date, $str_end_date, $array_holiday_dayname = array('Sun'), $array_holiday_date = array())
     {
         $_holiday_count = 0;
-        $_one_day = 3600*24;
         $_parsed_start_date = @date_parse($str_start_date);
         $_parsed_end_date = @date_parse($str_end_date);
         $_start_mktime = mktime(0, 0, 0, $_parsed_start_date['month'], $_parsed_start_date['day'], $_parsed_start_date['year']);
@@ -125,7 +124,9 @@ class simbio_date
             if (in_array(strtolower(date('D', $_start_mktime)), $array_holiday_dayname) OR in_array(date('Y-m-d', $_start_mktime), $array_holiday_date)) {
                 $_holiday_count += 1;
             }
-            $_start_mktime += $_one_day;
+            // go to the next date with mktime, a day is not always 24 hours long (daylight saving time)
+            $_parsed_start_date['day']++;
+            $_start_mktime = mktime(0, 0, 0, $_parsed_start_date['month'], $_parsed_start_date['day'], $_parsed_start_date['year']);
         }
 
         return $_holiday_count;
