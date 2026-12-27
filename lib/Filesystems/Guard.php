@@ -42,11 +42,63 @@ trait Guard
     {
         if (!$this->uploadStatus) return false;
 
-        $this->uploadStatus = in_array($this->getExt($this->path . $this->uploadedFile)??'', ($allowedExtension ? $allowedExtension : config('allowed_file_att')));
+        // A phone or a desktop sends the extension in whatever case the user typed,
+        // so compare both sides without case. .PDF and .pdf are the same file type.
+        $extension = strtolower((string)$this->getExt($this->path . $this->uploadedFile));
+        $allowed = array_map('strtolower', $allowedExtension ? $allowedExtension : config('allowed_file_att'));
+
+        $this->uploadStatus = in_array($extension, $allowed, true);
 
         if (!$this->uploadStatus) $this->error = str_replace('{extension}', $this->getExt($this->path . $this->uploadedFile), __('Extension {extension} is not allowed!'));
 
         return $this->uploadStatus;
+    }
+
+    /**
+     * Read the EXIF orientation of an uploaded photo
+     *
+     * The tag describes how the camera was held, not how the pixels are stored:
+     * a photo taken with the phone upright is saved sideways and relies on this
+     * tag to be shown upright. Re-encoding the image below drops the tag, so the
+     * rotation has to be applied first.
+     *
+     * @param string $file_path
+     * @return int 1 when there is no usable orientation
+     */
+    protected function getExifOrientation(string $file_path)
+    {
+        if (!function_exists('exif_read_data')) return 1;
+
+        $exif = @exif_read_data($file_path);
+        if (!is_array($exif) || !isset($exif['Orientation'])) return 1;
+
+        $orientation = (int)$exif['Orientation'];
+
+        return in_array($orientation, [1, 3, 6, 8], true) ? $orientation : 1;
+    }
+
+    /**
+     * Rotate an image resource so it is upright according to its EXIF orientation
+     *
+     * Values 3, 6 and 8 cover the rotations a camera writes; the mirrored values
+     * (2, 4, 5, 7) are rare and are left as they are.
+     *
+     * @param \GdImage|resource $image
+     * @param int $orientation
+     * @return \GdImage|resource
+     */
+    protected function rotateToExifOrientation($image, int $orientation)
+    {
+        $angle = [3 => 180, 6 => -90, 8 => 90][$orientation] ?? null;
+        if ($angle === null) return $image;
+
+        // imagerotate() counts counter-clockwise, so -90 turns the image clockwise
+        $rotated = @imagerotate($image, $angle, 0);
+        if ($rotated === false) return $image;
+
+        imagedestroy($image);
+
+        return $rotated;
     }
 
     /**
@@ -105,6 +157,7 @@ trait Guard
             case 'image/jpg':
                 $img = @imagecreatefromjpeg($file_path);
                 if ($img) {
+                    $img = $this->rotateToExifOrientation($img, $this->getExifOrientation($file_path));
                     imagejpeg($img, $file_path, 90);
                 }
                 break;
