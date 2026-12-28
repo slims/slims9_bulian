@@ -49,15 +49,32 @@ if ($librarian_q->num_rows > 0) {
     echo '<div class="row-fluid"><div class="span3 key">'.__('E-Mail').'</div><div class="span7">'.$librarian['email'].'</div></div>';
     echo '<div class="row-fluid"><div class="span3 key">'.__('Social').'</div><div class="span9">';
     $social = array();
-    if ($librarian['social_media']){
-      $social = @unserialize($librarian['social_media']);
-      echo '<ul class="librarian-social">';
-      foreach ($sysconf['social'] as $id => $social_media) {
-        if (isset($social[$id])) {
-          echo '<li>'.$sysconf['social'][$id].': &nbsp; '.$social[$id].'</li>';  
+    if (!empty($librarian['social_media'])) {
+      $raw_social = $librarian['social_media'];
+      try {
+        $unserialized = @unserialize($raw_social, ['allowed_classes' => false]);
+      } catch (\Throwable $e) {
+        $unserialized = false;
+      }
+      if ($unserialized === false && strpos($raw_social, '\"') !== false) {
+        try {
+          $unserialized = @unserialize(stripslashes($raw_social), ['allowed_classes' => false]);
+        } catch (\Throwable $e) {
+          $unserialized = false;
         }
       }
-      echo '</ul>';
+      if (is_array($unserialized)) {
+        $social = $unserialized;
+      }
+      if ($social) {
+        echo '<ul class="librarian-social">';
+        foreach ($sysconf['social'] as $id => $social_media) {
+          if (isset($social[$id])) {
+            echo '<li>'.$sysconf['social'][$id].': &nbsp; '.htmlspecialchars((string)$social[$id], ENT_QUOTES, 'UTF-8').'</li>';
+          }
+        }
+        echo '</ul>';
+      }
     }
     echo '</div></div>';
     echo '</div>';

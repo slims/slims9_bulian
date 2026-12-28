@@ -155,14 +155,18 @@ if (isset($_POST['saveData'])) { //echo '<pre>'; var_dump($_SESSION); echo '</pr
         $data['user_type'] = (integer)$_POST['userType'];
         $data['email'] = $dbs->escape_string(trim($_POST['eMail']));
         $social_media = array();
-        foreach ($_POST['social'] as $id => $social) {
-          $social_val = $dbs->escape_string(trim($social));
-          if ($social_val != '') {
-            $social_media[$id] = $social_val;
+        if (isset($_POST['social']) && is_array($_POST['social'])) {
+          foreach ($_POST['social'] as $id => $social) {
+            $social_val = trim($social);
+            if ($social_val != '') {
+              $social_media[$id] = $social_val;
+            }
           }
         }
         if ($social_media) {
-          $data['social_media'] = $dbs->escape_string(serialize($social_media));
+          $data['social_media'] = serialize($social_media);
+        } else {
+          $data['social_media'] = 'literal{NULL}';
         }
         // only update group data if the flag is set, and user have enough privileges
         if (isset($_POST['noChangeGroup']) AND !$changecurrent AND $can_read AND $can_write) {
@@ -460,12 +464,28 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     // social media link
     $str_input = '';
     $social_media = array();
-    if (isset($rec_d['social_media'])) {
-      $social_media = @unserialize($rec_d['social_media']);
+    if (!empty($rec_d['social_media'])) {
+      $raw_social = $rec_d['social_media'];
+      try {
+        $unserialized = @unserialize($raw_social, ['allowed_classes' => false]);
+      } catch (\Throwable $e) {
+        $unserialized = false;
+      }
+      if ($unserialized === false && strpos($raw_social, '\"') !== false) {
+        try {
+          $unserialized = @unserialize(stripslashes($raw_social), ['allowed_classes' => false]);
+        } catch (\Throwable $e) {
+          $unserialized = false;
+        }
+      }
+      if (is_array($unserialized)) {
+        $social_media = $unserialized;
+      }
     }
     $str_input = '<div class="row">';
     foreach ($sysconf['social'] as $id => $social) {
-      $str_input .= '<div class="social-input col-4"><span class="social-form"><input type="text" name="social['.$id.']" value="'.(isset($social_media[$id])?$social_media[$id]:'').'" placeholder="'.$social.'" class="form-control" /></span></div>'."\n";
+      $val = isset($social_media[$id]) ? htmlspecialchars((string)$social_media[$id], ENT_QUOTES, 'UTF-8') : '';
+      $str_input .= '<div class="social-input col-4"><span class="social-form"><input type="text" name="social['.$id.']" value="'.$val.'" placeholder="'.$social.'" class="form-control" /></span></div>'."\n";
     }
     $str_input .= '</div>';
     $form->addAnything(__('Social Media'), $str_input);
