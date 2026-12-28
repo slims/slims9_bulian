@@ -704,7 +704,7 @@ $(() => {
     
     // Skip non-AJAX links
     if ($anchor.hasClass('notAJAX') || 
-        $anchor.closest('.cke, .mceEditor, .chzn-container').length ||
+        $anchor.closest('.cke, .ck, .ck-content, [contenteditable="true"], .mceEditor, .chzn-container').length ||
         $anchor.hasClass('sf-dump-toggle') || 
         $anchor.hasClass('sf-dump-str-toggle')) {
       return true;
