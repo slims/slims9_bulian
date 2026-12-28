@@ -397,10 +397,19 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
                 }
             })
 
+            // Prevent SLiMS simbioAJAX (#mainContent) from intercepting link clicks inside CKEditor 5
+            $('#outerContent').on('click', 'a', function(e) {
+                e.stopPropagation();
+            });
+
             let editorInstance = '';
             DecoupledEditor
                 .create(document.querySelector('#contentDesc'),{  
                     toolbar: {shouldNotGroupWhenFull: true},
+                    link: {
+                        addTargetToExternalLinks: true,
+                        defaultProtocol: 'https://'
+                    },
                     ckfinder: {uploadUrl: '<?php echo $_SERVER['PHP_SELF'];?>'}
 
                 })
