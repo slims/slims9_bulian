@@ -484,8 +484,9 @@ if (isset($_POST['detail']) OR (isset($_GET['action']) AND $_GET['action'] == 'd
     // is there any search
     $criteria = 'c.content_id IS NOT NULL ';
     if (isset($_GET['keywords']) AND $_GET['keywords']) {
-       $keywords = utility::filterData('keywords', 'get', true, true, true);
-       $criteria .= " AND MATCH(content_title, content_desc) AGAINST('{$dbs->escape_string($keywords)}')";
+        $keywords = utility::filterData('keywords', 'get', true, true, true);
+        $kw = $dbs->escape_string($keywords);
+        $criteria .= " AND (MATCH(content_title) AGAINST('{$kw}') OR MATCH(content_desc) AGAINST('{$kw}'))";
     }
     $datagrid->setSQLCriteria($criteria);
 
