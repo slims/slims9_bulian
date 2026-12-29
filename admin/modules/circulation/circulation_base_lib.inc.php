@@ -414,8 +414,9 @@ class circulation extends member
             // check for grace periode
             if (!empty($this->grace_periode)) {
                 $_due_plus_grace_date = simbio_date::getNextDate($this->grace_periode, $_loan_d[0]);
+                // compareDates() gives null for the same date, so the last day of the grace period counts too
                 $_latest_date = simbio_date::compareDates($str_return_date, $_due_plus_grace_date);
-                if ($_latest_date == $_due_plus_grace_date) {
+                if ($_latest_date !== $str_return_date) {
                     $_on_grace_periode = true;
                 }
             }
@@ -428,7 +429,7 @@ class circulation extends member
                 if (!empty($_loan_rules_d[1])) {
                     $_due_plus_grace_date = simbio_date::getNextDate($_loan_rules_d[1], $_loan_d[0]);
                     $_latest_date = simbio_date::compareDates($str_return_date, $_due_plus_grace_date);
-                    if ($_latest_date == $_due_plus_grace_date) {
+                    if ($_latest_date !== $str_return_date) {
                         $_on_grace_periode = true;
                     }
                 }
