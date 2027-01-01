@@ -84,7 +84,9 @@ class serial
                     $_entry_date = date('Y-m-d', mktime(0, 0, 0, $_month, $_day+($this->frequency_increment*7*$_k), $_year));
                 break;
                 case 'month':
-                    $_entry_date = date('Y-m-d', mktime(0, 0, 0, $_month+($this->frequency_increment*$_k), $_day, $_year));
+                    $_target_month = $_month + ($this->frequency_increment * $_k);
+                    $_last_day = date('t', mktime(0, 0, 0, $_target_month, 1, $_year));
+                    $_entry_date = date('Y-m-d', mktime(0, 0, 0, $_target_month, min($_day, $_last_day), $_year));
                 break;
                 case 'year':
                     $_entry_date = date('Y-m-d', mktime(0, 0, 0, $_month, $_day, $_year+($this->frequency_increment*$_k)));
